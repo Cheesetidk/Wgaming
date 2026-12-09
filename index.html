@@ -495,6 +495,90 @@
       color: var(--green);
     }
 
+    .fit-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .fit-pill.safe {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .fit-pill.tight {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+    .fit-pill.exceeds {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .unload-header-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .unload-header-btn:hover {
+      opacity: 0.85;
+    }
+
+    .persona-pills-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .persona-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .persona-chip:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+    .persona-chip.active {
+      background: var(--action-bg);
+      color: var(--action-fg);
+      border-color: var(--action-bg);
+    }
+
+    .options-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .panel-select, .panel-input, .panel-textarea {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding: 2px 0;
+    }
+
     .custom-mlc-box {
       margin-top: 6px;
       padding-top: 8px;
@@ -1304,9 +1388,19 @@
               <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
               <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
             </svg>
-            <span>Generation Settings</span>
+            <span>AI Options &amp; Low-Mem</span>
           </span>
         </button>
+
+        <div style="display: flex; gap: 4px; padding: 2px 2px;">
+          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="exportAllChatsJson()" title="Backup all chats to JSON">
+            Export JSON
+          </button>
+          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="document.getElementById('import-json-input').click()" title="Import chats from JSON">
+            Import JSON
+          </button>
+          <input id="import-json-input" type="file" accept=".json" class="hidden" onchange="importChatsJson(event)" />
+        </div>
 
         <button class="sidebar-footer-btn" onclick="toggleTheme()">
           <span class="sidebar-footer-left">
@@ -1343,13 +1437,16 @@
           <div class="model-dropdown-anchor">
             <button id="model-pill-btn" class="model-pill-btn" onclick="toggleModelPopover(event)">
               <span id="header-model-name">SmolLM2 360M</span>
-              <span id="header-engine-tag" class="engine-subtag">Universal</span>
+              <span id="header-engine-tag" class="engine-subtag">Universal · Safe</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--text-muted);">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
 
             <div id="model-popover" class="model-popover hidden" onclick="event.stopPropagation()">
+              <div style="padding: 4px 4px 8px;">
+                <input id="model-filter-input" type="text" class="panel-input" placeholder="Search curated or all WebLLM models..." oninput="renderModelPopover()" />
+              </div>
               <div id="model-popover-list"></div>
 
               <!-- Collapsible Custom MLC Model ID Input -->
@@ -1359,7 +1456,7 @@
                   <span>+</span>
                 </button>
                 <div id="custom-mlc-form" class="custom-mlc-form hidden">
-                  <input id="custom-mlc-input" type="text" placeholder="e.g. Gemma-2-2b-it-q4f16_1-MLC" />
+                  <input id="custom-mlc-input" type="text" placeholder="e.g. Llama-3.1-8B-Instruct-q3f16_1-MLC" />
                   <button class="hero-load-btn" onclick="loadCustomMlcModel()">Load</button>
                 </div>
               </div>
@@ -1368,27 +1465,130 @@
         </div>
 
         <div class="header-right">
+          <button id="header-unload-btn" class="unload-header-btn hidden" onclick="unloadActiveModel()" title="Free VRAM / RAM immediately">
+            Unload
+          </button>
+
           <button class="hw-badge-btn" onclick="toggleFloatingPanel('hw-panel')" title="Hardware & Engine Diagnostics">
             <span id="header-hw-dot" class="status-dot"></span>
             <span id="header-hw-text">WASM</span>
           </button>
 
-          <button class="icon-btn" onclick="toggleFloatingPanel('params-panel')" title="Model Parameters">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button class="hw-badge-btn" onclick="toggleFloatingPanel('params-panel')" title="AI Options & Low-Memory Mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
               <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
               <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
             </svg>
+            <span class="hidden sm:inline">AI Options</span>
           </button>
         </div>
       </header>
-
-      <!-- Floating Hardware Diagnostics Popover -->
-      <div id="hw-panel" class="floating-panel hidden" onclick="event.stopPropagation()">
+      <!-- Floating Model Parameters & Low-Memory Mode Popover -->
+      <div id="params-panel" class="floating-panel hidden" style="width: 370px;" onclick="event.stopPropagation()">
         <div class="panel-title-row">
-          <span>Hardware &amp; Engine Diagnostics</span>
+          <span>AI Options &amp; Low-Memory Mode</span>
           <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeFloatingPanels()">✕</button>
         </div>
+
+        <div class="options-section-title">Low-Memory &amp; Device Optimization</div>
+
+        <div class="param-field">
+          <div class="param-row"><span>Low-Memory Mode (3B–8B Helper)</span><strong id="lbl-lowMemBadge">Auto</strong></div>
+          <select id="sel-lowMemMode" class="panel-select" onchange="onLowMemModeChange(this.value)">
+            <option value="auto">Auto (Recommended for Device)</option>
+            <option value="on">On (3-Bit / Low KV-Cache / Small Chunks)</option>
+            <option value="off">Off (Full Context &amp; Standard Buffers)</option>
+          </select>
+        </div>
+
+        <div class="param-field">
+          <div class="param-row"><span>Compute Backend</span></div>
+          <select id="sel-backendOverride" class="panel-select" onchange="onBackendOverrideChange(this.value)">
+            <option value="auto">Auto (Best Available)</option>
+            <option value="webgpu-f16">WebGPU FP16 (Fastest GPU)</option>
+            <option value="webgpu-f32">WebGPU FP32 Safe (No shader-f16)</option>
+            <option value="wasm">Universal WASM / CPU (Bypasses GPU Caps)</option>
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="param-field">
+            <div class="param-row"><span>Context Window</span></div>
+            <select id="sel-contextWindow" class="panel-select" onchange="onParamSlide('contextWindow', this.value)">
+              <option value="512">512 (Ultra Low)</option>
+              <option value="1024">1024 (Low VRAM)</option>
+              <option value="1536">1536 (Balanced)</option>
+              <option value="2048">2048 (Standard)</option>
+              <option value="4096">4096 (High VRAM)</option>
+            </select>
+          </div>
+
+          <div class="param-field">
+            <div class="param-row"><span>Prefill Chunk</span></div>
+            <select id="sel-prefillChunk" class="panel-select" onchange="onParamSlide('prefillChunkSize', this.value)">
+              <option value="64">64 tok (Min Peak)</option>
+              <option value="128">128 tok (Low-Mem)</option>
+              <option value="256">256 tok (Medium)</option>
+              <option value="512">512 tok (Default)</option>
+              <option value="1024">1024 tok (Fast)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Auto Sliding-Window History Trim</span>
+          <input id="chk-slidingWindow" type="checkbox" checked onchange="onToggleOption('slidingWindow', this.checked)" />
+        </label>
+
+        <label class="toggle-row">
+          <span>Show Performance Telemetry</span>
+          <input id="chk-showTelemetry" type="checkbox" checked onchange="onToggleOption('showTelemetry', this.checked)" />
+        </label>
+
+        <div class="options-section-title">System Persona &amp; Prompt</div>
+
+        <div class="param-field">
+          <select id="sel-panelPersona" class="panel-select" onchange="onPersonaChange(this.value)">
+            <option value="default">Default Assistant</option>
+            <option value="coder">Senior Software Engineer</option>
+            <option value="concise">Concise &amp; Direct</option>
+            <option value="thinker">Deep Analytical Thinker</option>
+            <option value="creative">Creative Writer</option>
+          </select>
+          <textarea id="txt-systemPrompt" class="panel-textarea" rows="3" placeholder="Custom system prompt..." oninput="onSystemPromptEdit(this.value)"></textarea>
+        </div>
+
+        <div class="options-section-title">Sampling Parameters</div>
+
+        <div class="param-field">
+          <div class="param-row"><span>Temperature</span><strong id="lbl-temp">0.7</strong></div>
+          <input id="rng-temp" type="range" min="0" max="2" step="0.05" value="0.7" oninput="onParamSlide('temperature', this.value)" />
+        </div>
+
+        <div class="param-field">
+          <div class="param-row"><span>Top-P</span><strong id="lbl-top_p">0.9</strong></div>
+          <input id="rng-top_p" type="range" min="0.05" max="1" step="0.05" value="0.9" oninput="onParamSlide('top_p', this.value)" />
+        </div>
+
+        <div class="param-field">
+          <div class="param-row"><span>Repetition Penalty</span><strong id="lbl-repPenalty">1.05</strong></div>
+          <input id="rng-repPenalty" type="range" min="1" max="1.5" step="0.02" value="1.05" oninput="onParamSlide('repetitionPenalty', this.value)" />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="param-field">
+            <div class="param-row"><span>Max Tokens</span></div>
+            <input id="num-maxTokens" type="number" class="panel-input" min="64" max="4096" step="64" value="1024" onchange="onParamSlide('max_tokens', this.value)" />
+          </div>
+          <div class="param-field">
+            <div class="param-row"><span>Seed (-1 = Random)</span></div>
+            <input id="num-seed" type="number" class="panel-input" min="-1" max="2147483647" step="1" value="-1" onchange="onParamSlide('seed', this.value)" />
+          </div>
+        </div>
+
+        <button class="modal-btn" style="width: 100%;" onclick="resetParams()">Reset All Options to Defaults</button>
+      </div>
         <p id="hw-diag-summary" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;"></p>
         <div id="hw-diag-grid" class="diag-grid"></div>
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
@@ -1481,116 +1681,36 @@
 
             <div class="composer-bottom-bar">
               <div class="composer-tools-left">
-                <select id="persona-select" class="persona-select" onchange="onPersonaChange(this.value)" title="System Persona">
-                  <option value="default">Default</option>
-                  <option value="coder">Helpful Coder</option>
-                  <option value="concise">Concise</option>
-                  <option value="creative">Creative Writer</option>
-                </select>
+                <div id="persona-pills-bar" class="persona-pills-bar">
+                  <button type="button" class="persona-chip active" data-persona="default" onclick="onPersonaChange('default')">Default</button>
+                  <button type="button" class="persona-chip" data-persona="coder" onclick="onPersonaChange('coder')">Coder</button>
+                  <button type="button" class="persona-chip" data-persona="concise" onclick="onPersonaChange('concise')">Concise</button>
+                  <button type="button" class="persona-chip" data-persona="thinker" onclick="onPersonaChange('thinker')">Deep Thinker</button>
+                  <button type="button" class="persona-chip" data-persona="creative" onclick="onPersonaChange('creative')">Creative</button>
+                </div>
 
-                <span id="composer-mem-status" class="mem-status-chip">Ready to load</span>
+                <span id="composer-mem-status" class="mem-status-chip">Ready</span>
+                <span id="ctx-budget-pill" class="perf-badge" title="Estimated tokens in sliding context window">0 / 1536 ctx</span>
               </div>
 
               <!-- Circular Send (↑) / Stop (■) Action Button -->
-              <button id="circle-action-btn" class="circle-action-btn empty" onclick="onActionBtnClick()" title="Send message">
-                <svg id="icon-arrow-up" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5"></line>
-                  <polyline points="5 12 12 5 19 12"></polyline>
-                </svg>
-                <svg id="icon-stop-sq" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- 4 Subtle ChatGPT-style Starter Prompt Pills (Shown when chat is empty) -->
-          <div id="starter-pills-row" class="starter-pills-row">
-            <button class="starter-pill" onclick="sendStarter('Explain quantum computing in simple, everyday terms')">Explain a complex topic</button>
-            <button class="starter-pill" onclick="sendStarter('Write a clean, well-commented Python binary search function')">Write clean Python code</button>
-            <button class="starter-pill" onclick="sendStarter('Draft a concise, professional follow-up email after a job interview')">Draft a professional email</button>
-            <button class="starter-pill" onclick="sendStarter('Brainstorm 5 creative weekend project ideas I can build offline')">Brainstorm creative ideas</button>
-          </div>
-
-          <div class="composer-disclaimer">
-            Runs 100% locally in your browser. Models are cached offline for private inference.
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- =====================================================================
-       OFFLINE CACHE MANAGER MODAL
-       ===================================================================== -->
-  <div id="cache-modal" class="modal-backdrop hidden" onclick="closeCacheModal()">
-    <div class="modal-dialog" onclick="event.stopPropagation()">
-      <div class="panel-title-row">
-        <span>Offline Browser Model Cache</span>
-        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeCacheModal()">✕</button>
-      </div>
-      <p style="font-size: 13px; color: var(--text-secondary);">
-        Models stored in your browser's Cache API run 100% offline with zero network traffic.
-      </p>
-      <div id="cache-quota-box" style="font-size: 12.5px; padding: 10px 12px; border-radius: 12px; background: var(--bg-main); border: 1px solid var(--border-subtle);">
-        Calculating storage quota...
-      </div>
-      <div id="cache-items-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
-      <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button class="modal-btn" onclick="refreshCacheStatus()">Refresh</button>
-        <button class="modal-btn primary" onclick="closeCacheModal()">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Custom Prompt Edit / Rename Modal -->
-  <div id="edit-modal" class="modal-backdrop hidden" onclick="closeEditModal()">
-    <div class="modal-dialog" style="max-width: 440px;" onclick="event.stopPropagation()">
-      <div class="panel-title-row">
-        <span id="edit-modal-title">Edit</span>
-        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeEditModal()">✕</button>
-      </div>
-      <textarea id="edit-modal-textarea" rows="4" style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; resize: vertical;"></textarea>
-      <div style="display: flex; justify-content: flex-end; gap: 8px;">
-        <button class="modal-btn" onclick="closeEditModal()">Cancel</button>
-        <button id="edit-modal-save" class="modal-btn primary">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Pill -->
-  <div id="toast-pill" class="toast-pill hidden"></div>
-
-  <!-- =====================================================================
-       DUAL-ENGINE IN-BROWSER INFERENCE SCRIPT (ONNX WASM/GPU + WEBLLM)
-       ===================================================================== -->
-  <script type="module">
-    import * as webllm from "https://esm.run/@mlc-ai/web-llm";
-    import {
-      pipeline,
-      env as transformersEnv,
-      TextStreamer,
-      InterruptableStoppingCriteria
-    } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0";
-
-    transformersEnv.allowLocalModels = false;
-    transformersEnv.useBrowserCache = true;
-
-    // 1. Curated Dual-Engine Model Catalog
+    // 1. Curated Dual-Engine Model Catalog (With Low-Memory 3B–8B Variants)
     const CURATED_MODELS = [
-      // Group 1: Universal Engine (Works on All Devices · CPU/GPU)
+      // Group 1: Universal Engine (ONNX — Runs on CPU/WASM or WebGPU)
       {
         id: "HuggingFaceTB/SmolLM2-135M-Instruct",
         name: "SmolLM2 135M",
         engine: "onnx",
+        estMB: 160,
         sizeLabel: "~135 MB",
-        desc: "Ultra-fast, instant responses",
+        desc: "Ultra-fast, instant responses on any device",
         dtype: "q4"
       },
       {
         id: "HuggingFaceTB/SmolLM2-360M-Instruct",
         name: "SmolLM2 360M",
         engine: "onnx",
+        estMB: 280,
         sizeLabel: "~240 MB",
         desc: "Default balanced everyday chat",
         dtype: "q4"
@@ -1599,51 +1719,129 @@
         id: "onnx-community/Qwen2.5-0.5B-Instruct",
         name: "Qwen 2.5 0.5B",
         engine: "onnx",
+        estMB: 440,
         sizeLabel: "~380 MB",
-        desc: "Strong reasoning & coding for size",
+        desc: "Strong reasoning & coding for compact size",
         dtype: "q4"
       },
       {
         id: "onnx-community/Llama-3.2-1B-Instruct",
         name: "Llama 3.2 1B",
         engine: "onnx",
+        estMB: 850,
         sizeLabel: "~750 MB",
         desc: "High quality general assistant",
         dtype: "q4"
       },
-
-      // Group 2: WebGPU Accelerated (Requires Compatible GPU; auto-converts f16->f32 if needed)
       {
-        id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
-        basePrefix: "Qwen2.5-1.5B-Instruct",
-        name: "Qwen 2.5 1.5B",
+        id: "onnx-community/Qwen2.5-1.5B-Instruct",
+        name: "Qwen 2.5 1.5B (Universal)",
+        engine: "onnx",
+        estMB: 1250,
+        sizeLabel: "~1.1 GB",
+        desc: "Runs on CPU/WASM even if GPU buffer is capped",
+        dtype: "q4"
+      },
+      {
+        id: "onnx-community/Qwen2.5-3B-Instruct",
+        name: "Qwen 2.5 3B (Universal)",
+        engine: "onnx",
+        estMB: 2200,
+        sizeLabel: "~1.9 GB",
+        desc: "3B model via system RAM/WASM or WebGPU",
+        dtype: "q4"
+      },
+
+      // Group 2: WebGPU Accelerated (Auto-selects 3-bit q3f16_1 in Low-Memory Mode)
+      {
+        id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+        lowMemId: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+        name: "Llama 3.2 1B",
         engine: "webllm",
-        sizeLabel: "~1.0 GB",
-        desc: "Fast GPU inference"
+        estMB: 900,
+        lowMemEstMB: 850,
+        sizeLabel: "~880 MB",
+        desc: "Fast WebGPU starter model"
+      },
+      {
+        id: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+        lowMemId: "SmolLM2-1.7B-Instruct-q4f16_1-MLC",
+        name: "SmolLM2 1.7B",
+        engine: "webllm",
+        estMB: 1150,
+        lowMemEstMB: 1050,
+        sizeLabel: "~1.1 GB",
+        desc: "Compact & punchy GPU model"
       },
       {
         id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
-        basePrefix: "DeepSeek-R1-Distill-Qwen-1.5B",
+        lowMemId: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC",
         name: "DeepSeek R1 Distill 1.5B",
         engine: "webllm",
+        estMB: 1250,
+        lowMemEstMB: 1100,
         sizeLabel: "~1.1 GB",
         desc: "Step-by-step <think> reasoning"
       },
       {
+        id: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+        lowMemId: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+        name: "Qwen 2.5 3B",
+        engine: "webllm",
+        estMB: 2100,
+        lowMemEstMB: 1750,
+        sizeLabel: "~1.9 GB",
+        desc: "Strong 3B coding & logic (Low-Mem friendly)"
+      },
+      {
         id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
-        basePrefix: "Llama-3.2-3B-Instruct",
+        lowMemId: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
         name: "Llama 3.2 3B",
         engine: "webllm",
-        sizeLabel: "~1.9 GB",
-        desc: "Capable desktop GPU model"
+        estMB: 2250,
+        lowMemEstMB: 1850,
+        sizeLabel: "~2.0 GB",
+        desc: "Capable 3B assistant with low-KV support"
       },
       {
         id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
-        basePrefix: "Phi-3.5-mini-instruct",
+        lowMemId: "Phi-3.5-mini-instruct-q4f16_1-MLC",
         name: "Phi-3.5 Mini 3.8B",
         engine: "webllm",
+        estMB: 2500,
+        lowMemEstMB: 2050,
         sizeLabel: "~2.2 GB",
-        desc: "Advanced reasoning & coding"
+        desc: "3.8B reasoning & STEM powerhouse"
+      },
+      {
+        id: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+        lowMemId: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
+        name: "Qwen 2.5 7B",
+        engine: "webllm",
+        estMB: 4500,
+        lowMemEstMB: 3650,
+        sizeLabel: "~3.8–4.4 GB",
+        desc: "7B flagship (Use Low-Mem 1024 ctx)"
+      },
+      {
+        id: "Mistral-7B-Instruct-v0.3-q4f16_1-MLC",
+        lowMemId: "Mistral-7B-Instruct-v0.3-q3f16_1-MLC",
+        name: "Mistral 7B v0.3 (3-Bit Low-Mem)",
+        engine: "webllm",
+        estMB: 4400,
+        lowMemEstMB: 3150,
+        sizeLabel: "~3.1 GB (3-bit)",
+        desc: "3-bit quantized 7B for 8GB devices"
+      },
+      {
+        id: "Llama-3.1-8B-Instruct-q4f16_1-MLC",
+        lowMemId: "Llama-3.1-8B-Instruct-q3f16_1-MLC",
+        name: "Llama 3.1 8B (3-Bit Low-Mem)",
+        engine: "webllm",
+        estMB: 4900,
+        lowMemEstMB: 3450,
+        sizeLabel: "~3.4 GB (3-bit)",
+        desc: "3-bit quantized 8B for 8GB+ unified RAM"
       }
     ];
 
@@ -1651,6 +1849,7 @@
       default: "You are a helpful, accurate, and friendly AI assistant running 100% locally inside the user's browser.",
       coder: "You are an expert software engineer. Provide clean, well-structured code with clear explanations and edge-case handling.",
       concise: "You are a concise assistant. Give direct, accurate answers with minimal fluff.",
+      thinker: "You are an analytical problem solver. Break problems down step by step, verify assumptions, and present clear reasoning.",
       creative: "You are an imaginative creative writer with vivid language and engaging storytelling."
     };
 
@@ -1664,11 +1863,18 @@
     const DEFAULT_SETTINGS = {
       selectedModelId: "HuggingFaceTB/SmolLM2-360M-Instruct",
       persona: "default",
+      systemPrompt: PERSONAS.default,
+      lowMemMode: "auto", // "auto" | "on" | "off"
+      backendOverride: "auto", // "auto" | "webgpu-f16" | "webgpu-f32" | "wasm"
       temperature: 0.7,
       top_p: 0.9,
+      repetitionPenalty: 1.05,
       max_tokens: 1024,
-      contextWindow: 2048,
-      historyLimit: 12,
+      seed: -1,
+      contextWindow: 1536,
+      prefillChunkSize: 128,
+      slidingWindow: true,
+      showTelemetry: true,
       customModels: []
     };
 
@@ -1698,6 +1904,9 @@
         maxBufferMB: 0,
         maxStorageMB: 0,
         deviceMemoryGB: navigator.deviceMemory || 0,
+        cpuCores: navigator.hardwareConcurrency || 4,
+        safeBudgetMB: 1800,
+        isLowEndDevice: true,
         adapterName: "CPU / WebAssembly",
         summary: "Probing hardware..."
       }
@@ -1726,10 +1935,15 @@
 
     async function probeHardware() {
       const hw = state.hw;
+      const ramMB = hw.deviceMemoryGB ? hw.deviceMemoryGB * 1024 : 8192;
+
       if (!("gpu" in navigator)) {
         hw.webgpu = false;
         hw.shaderF16 = false;
-        hw.summary = "WebGPU is unavailable in this browser. Universal ONNX Engine runs smoothly via WebAssembly on all devices.";
+        hw.safeBudgetMB = Math.min(2400, Math.round(ramMB * 0.35));
+        hw.isLowEndDevice = true;
+        hw.summary = "WebGPU unavailable. Universal ONNX Engine runs via WebAssembly SIMD using system RAM.";
+        applyAutoLowMemDefaults();
         updateHardwareBadges();
         return;
       }
@@ -1749,22 +1963,51 @@
 
         const info = adapter.info || {};
         hw.adapterName = info.description || info.architecture || info.vendor || "WebGPU Adapter";
+
+        // Estimate safe browser tab VRAM/RAM ceiling
+        const gpuCap = Math.min(hw.maxBufferMB * 2.2, ramMB * 0.52);
+        hw.safeBudgetMB = Math.max(900, Math.min(6500, Math.round(gpuCap)));
+        hw.isLowEndDevice = !hw.shaderF16 || hw.safeBudgetMB <= 3600 || (hw.deviceMemoryGB && hw.deviceMemoryGB <= 8);
+
         hw.summary = hw.shaderF16
-          ? `WebGPU + FP16 shaders active (${hw.adapterName}). Both Universal ONNX and WebGPU Accelerated models are supported.`
-          : `WebGPU detected without 'shader-f16' (${hw.adapterName}). WebLLM models will automatically convert -q4f16_1-MLC to -q4f32_1-MLC.`;
+          ? `WebGPU + FP16 active (${hw.adapterName}). Estimated safe budget: ~${(hw.safeBudgetMB / 1024).toFixed(1)} GB. ${hw.isLowEndDevice ? "Low-Memory Mode recommended for 3B–8B models." : "Ready for 3B–8B models."}`
+          : `WebGPU active without 'shader-f16' (${hw.adapterName}). Automatically using FP32 safe weights or Universal WASM.`;
       } catch (err) {
         hw.webgpu = false;
         hw.shaderF16 = false;
+        hw.safeBudgetMB = Math.min(2400, Math.round(ramMB * 0.35));
+        hw.isLowEndDevice = true;
         hw.summary = `WebGPU unavailable (${err.message}). Universal ONNX WebAssembly mode is active.`;
       }
+
+      applyAutoLowMemDefaults();
       updateHardwareBadges();
+    }
+
+    function isLowMemActive() {
+      if (state.settings.lowMemMode === "on") return true;
+      if (state.settings.lowMemMode === "off") return false;
+      return state.hw.isLowEndDevice;
+    }
+
+    function applyAutoLowMemDefaults() {
+      if (state.settings.lowMemMode === "auto") {
+        if (state.hw.isLowEndDevice) {
+          state.settings.contextWindow = Math.min(state.settings.contextWindow, 1536);
+          state.settings.prefillChunkSize = Math.min(state.settings.prefillChunkSize, 128);
+        }
+      }
+      syncParamsUI();
     }
 
     function updateHardwareBadges() {
       const hw = state.hw;
-      const badgeText = hw.webgpu ? (hw.shaderF16 ? "WebGPU" : "WebGPU F32") : "WASM";
+      const lowMem = isLowMemActive();
+      const badgeText = hw.webgpu
+        ? (lowMem ? "WebGPU · Low-Mem" : "WebGPU")
+        : "WASM · Low-Mem";
       document.getElementById("header-hw-text").textContent = badgeText;
-      document.getElementById("sidebar-hw-tag").textContent = badgeText;
+      document.getElementById("sidebar-hw-tag").textContent = lowMem ? "Low-Mem" : "Standard";
 
       const dotClass = hw.webgpu ? "status-dot" : "status-dot amber";
       document.getElementById("header-hw-dot").className = dotClass;
@@ -1772,11 +2015,22 @@
 
       document.getElementById("hw-diag-summary").textContent = hw.summary;
       document.getElementById("hw-diag-grid").innerHTML = `
-        <div class="diag-cell"><div class="diag-k">WebGPU API</div><div class="diag-v">${hw.webgpu ? "Available" : "Unavailable"}</div></div>
-        <div class="diag-cell"><div class="diag-k">shader-f16</div><div class="diag-v">${hw.shaderF16 ? "Supported" : "F32 Fallback"}</div></div>
-        <div class="diag-cell"><div class="diag-k">Max Buffer</div><div class="diag-v">${hw.maxBufferMB ? hw.maxBufferMB + " MB" : "N/A (WASM)"}</div></div>
-        <div class="diag-cell"><div class="diag-k">Device RAM</div><div class="diag-v">${hw.deviceMemoryGB ? hw.deviceMemoryGB + " GB" : "Protected"}</div></div>
+        <div class="diag-cell"><div class="diag-k">WebGPU / FP16</div><div class="diag-v">${hw.webgpu ? (hw.shaderF16 ? "Yes / FP16" : "Yes / FP32") : "WASM Fallback"}</div></div>
+        <div class="diag-cell"><div class="diag-k">Safe Budget</div><div class="diag-v">~${(hw.safeBudgetMB / 1024).toFixed(1)} GB</div></div>
+        <div class="diag-cell"><div class="diag-k">Max Buffer</div><div class="diag-v">${hw.maxBufferMB ? hw.maxBufferMB + " MB" : "RAM Bound"}</div></div>
+        <div class="diag-cell"><div class="diag-k">RAM / Cores</div><div class="diag-v">${hw.deviceMemoryGB ? hw.deviceMemoryGB + " GB" : "Protected"} · ${hw.cpuCores}c</div></div>
       `;
+    }
+
+    function computeModelFit(estMB, engine) {
+      const budget = state.hw.safeBudgetMB;
+      const effectiveEst = isLowMemActive() ? Math.round(estMB * 0.85) : estMB;
+      if (engine === "webllm" && !state.hw.webgpu && state.settings.backendOverride !== "wasm") {
+        return { status: "exceeds", label: "Needs GPU" };
+      }
+      if (effectiveEst <= budget * 0.72) return { status: "safe", label: "Safe" };
+      if (effectiveEst <= budget * 1.15) return { status: "tight", label: "Tight Fit" };
+      return { status: "exceeds", label: "Heavy" };
     }
 
     // =========================================================================
@@ -1784,16 +2038,22 @@
     // =========================================================================
     async function refreshModelCatalog() {
       const prebuilt = webllm.prebuiltAppConfig?.model_list || [];
+      const lowMem = isLowMemActive();
       const resolved = [];
 
       for (const item of CURATED_MODELS) {
-        let resolvedId = item.id;
+        let resolvedId = (lowMem && item.lowMemId) ? item.lowMemId : item.id;
+        let estMB = (lowMem && item.lowMemEstMB) ? item.lowMemEstMB : item.estMB;
+
         if (item.engine === "webllm") {
-          // Convert -q4f16_1-MLC to -q4f32_1-MLC automatically when GPU lacks shader-f16
-          if (!state.hw.shaderF16 && resolvedId.includes("-q4f16_1-MLC")) {
-            const f32Id = resolvedId.replace("-q4f16_1-MLC", "-q4f32_1-MLC");
-            if (prebuilt.some(p => p.model_id === f32Id)) {
-              resolvedId = f32Id;
+          const forceF32 = state.settings.backendOverride === "webgpu-f32" || !state.hw.shaderF16;
+          if (forceF32) {
+            const f32Candidate = resolvedId
+              .replace("-q3f16_1-MLC", "-q4f32_1-MLC")
+              .replace("-q4f16_1-MLC", "-q4f32_1-MLC");
+            if (prebuilt.some(p => p.model_id === f32Candidate)) {
+              resolvedId = f32Candidate;
+              estMB = Math.round(estMB * 1.3);
             }
           }
         }
@@ -1802,9 +2062,13 @@
           ? await checkOnnxCached(resolvedId)
           : await checkWebllmCached(resolvedId);
 
+        const fit = computeModelFit(estMB, item.engine);
+
         resolved.push({
           ...item,
           id: resolvedId,
+          estMB,
+          fit,
           cached
         });
       }
@@ -1817,8 +2081,10 @@
             id: customId,
             name: customId,
             engine: "webllm",
+            estMB: 2200,
             sizeLabel: "Custom MLC",
             desc: "Custom WebLLM model ID",
+            fit: computeModelFit(2200, "webllm"),
             cached
           });
         }
@@ -1869,24 +2135,33 @@
       const m = getSelectedModel();
       if (!m) return;
       document.getElementById("header-model-name").textContent = m.name;
-      document.getElementById("header-engine-tag").textContent = m.engine === "onnx" ? "Universal" : "WebGPU";
+      const engLabel = m.engine === "onnx" ? "Universal" : "WebGPU";
+      document.getElementById("header-engine-tag").textContent = `${engLabel} · ${m.fit?.label || "Ready"}`;
     }
 
     function renderModelPopover() {
       const listEl = document.getElementById("model-popover-list");
-      const universal = state.models.filter(m => m.engine === "onnx");
-      const gpuModels = state.models.filter(m => m.engine === "webllm");
+      const query = (document.getElementById("model-filter-input")?.value || "").trim().toLowerCase();
+
+      const match = (m) => !query || m.name.toLowerCase().includes(query) || m.id.toLowerCase().includes(query) || (m.desc || "").toLowerCase().includes(query);
+
+      const universal = state.models.filter(m => m.engine === "onnx" && match(m));
+      const gpuModels = state.models.filter(m => m.engine === "webllm" && match(m));
 
       const buildGroup = (title, items) => {
         if (!items.length) return "";
         const rows = items.map(m => {
           const isSelected = m.id === state.settings.selectedModelId;
+          const fitBadge = m.fit
+            ? `<span class="fit-pill ${m.fit.status}">${m.fit.label}</span>`
+            : "";
           return `
             <button class="model-option-row" onclick="selectModel('${escapeHtml(m.id)}')">
               <div class="model-opt-info">
                 <div class="model-opt-title">
                   <span>${escapeHtml(m.name)}</span>
-                  <span style="font-size: 11.5px; font-weight: 400; color: var(--text-muted);">${escapeHtml(m.sizeLabel)}</span>
+                  <span style="font-size: 11px; font-weight: 400; color: var(--text-muted);">${escapeHtml(m.sizeLabel)}</span>
+                  ${fitBadge}
                   ${m.cached ? `<span class="cached-pill">Cached</span>` : ""}
                 </div>
                 <div class="model-opt-desc">${escapeHtml(m.desc)}</div>
@@ -1899,6 +2174,40 @@
         }).join("");
         return `<div class="popover-group-header">${title}</div>${rows}`;
       };
+
+      let extraPrebuiltHtml = "";
+      if (query.length >= 2) {
+        const allPrebuilt = webllm.prebuiltAppConfig?.model_list || [];
+        const matches = allPrebuilt
+          .filter(p => p.model_id.toLowerCase().includes(query) && !state.models.some(m => m.id === p.model_id))
+          .slice(0, 12);
+        if (matches.length) {
+          extraPrebuiltHtml = `<div class="popover-group-header">All Prebuilt WebLLM Catalog (${matches.length})</div>` +
+            matches.map(p => `
+              <button class="model-option-row" onclick="selectCustomPrebuilt('${escapeHtml(p.model_id)}')">
+                <div class="model-opt-info">
+                  <div class="model-opt-title"><span class="mono" style="font-size: 12px;">${escapeHtml(p.model_id)}</span></div>
+                  <div class="model-opt-desc">Click to load prebuilt MLC weights</div>
+                </div>
+              </button>
+            `).join("");
+        }
+      }
+
+      listEl.innerHTML =
+        buildGroup("Universal Engine (CPU/WASM or WebGPU · All Devices)", universal) +
+        buildGroup("WebGPU Accelerated (3B–8B Low-Memory Ready)", gpuModels) +
+        extraPrebuiltHtml;
+    }
+
+    window.selectCustomPrebuilt = async function(modelId) {
+      if (!state.settings.customModels.includes(modelId)) {
+        state.settings.customModels.push(modelId);
+      }
+      saveSettings();
+      await refreshModelCatalog();
+      await window.selectModel(modelId);
+    };
 
       listEl.innerHTML =
         buildGroup("Universal Engine (Works on All Devices · CPU/GPU)", universal) +
@@ -1994,6 +2303,7 @@
         state.loadedModelId = model.id;
         state.activeEngineType = model.engine;
         document.getElementById("unload-model-btn").disabled = false;
+        document.getElementById("header-unload-btn").classList.remove("hidden");
 
         await refreshModelCatalog();
         renderThread();
@@ -2011,34 +2321,47 @@
     };
 
     async function initWebllmEngine(model, setProgress) {
+      if (state.settings.backendOverride === "wasm") {
+        throw new Error("Compute Backend is set to WASM. Pick a Universal Engine model (like Qwen 2.5 3B Universal) or switch Backend to Auto.");
+      }
       if (!state.hw.webgpu) {
         throw new Error("WebGPU is unavailable in this browser. Switch to the Universal Engine.");
       }
 
       let targetId = model.id;
       const prebuilt = webllm.prebuiltAppConfig?.model_list || [];
-      if (!state.hw.shaderF16 && targetId.includes("-q4f16_1-MLC")) {
-        const f32Candidate = targetId.replace("-q4f16_1-MLC", "-q4f32_1-MLC");
+      const forceF32 = state.settings.backendOverride === "webgpu-f32" || !state.hw.shaderF16;
+      if (forceF32 && (targetId.includes("-q4f16_1-MLC") || targetId.includes("-q3f16_1-MLC"))) {
+        const f32Candidate = targetId
+          .replace("-q3f16_1-MLC", "-q4f32_1-MLC")
+          .replace("-q4f16_1-MLC", "-q4f32_1-MLC");
         if (prebuilt.some(p => p.model_id === f32Candidate)) {
           targetId = f32Candidate;
         }
       }
 
+      const ctxSize = parseInt(state.settings.contextWindow, 10) || 1536;
+      const chunkSize = parseInt(state.settings.prefillChunkSize, 10) || 128;
+
       state.webllmEngine = await webllm.CreateMLCEngine(targetId, {
         appConfig: webllm.prebuiltAppConfig,
         chatOpts: {
-          context_window_size: parseInt(state.settings.contextWindow, 10) || 2048
+          context_window_size: ctxSize,
+          prefill_chunk_size: chunkSize
         },
         initProgressCallback: (rep) => {
-          setProgress((rep.progress || 0) * 100, rep.text || `Compiling ${model.name}...`);
+          setProgress((rep.progress || 0) * 100, rep.text || `Compiling ${model.name} (ctx ${ctxSize})...`);
         }
       });
 
-      state.activeBackendTag = state.hw.shaderF16 ? "WebGPU FP16" : "WebGPU FP32";
+      const quantTag = targetId.includes("q3f16") ? "3-Bit" : (forceF32 ? "FP32" : "4-Bit");
+      state.activeBackendTag = `WebGPU ${quantTag} · ${ctxSize} ctx`;
     }
 
     async function initOnnxEngine(model, setProgress) {
-      const device = state.hw.webgpu ? "webgpu" : "wasm";
+      let device = state.hw.webgpu ? "webgpu" : "wasm";
+      if (state.settings.backendOverride === "wasm") device = "wasm";
+      else if (state.settings.backendOverride.startsWith("webgpu")) device = "webgpu";
 
       try {
         const worker = createOnnxBlobWorker();
@@ -2248,9 +2571,14 @@
 
       if (!silent) {
         document.getElementById("unload-model-btn").disabled = true;
+        document.getElementById("header-unload-btn").classList.add("hidden");
         updateComposerStatus();
         renderThread();
-        showToast("Model unloaded from memory");
+        showToast("VRAM / RAM freed");
+      } else {
+        document.getElementById("header-unload-btn").classList.add("hidden");
+        // Yield a brief tick so WebGPU/WASM buffers can be garbage-collected before loading a larger model
+        await new Promise(r => setTimeout(r, 80));
       }
     };
 
@@ -2269,46 +2597,50 @@
       const input = document.getElementById("composer-input");
       input.value = text;
       resizeTextarea(input);
-      window.sendMessage();
-    };
+    function estimateTokens(str) {
+      return Math.ceil((str || "").length / 3.8);
+    }
 
-    window.sendMessage = async function() {
-      if (state.isGenerating || state.isLoadingModel) return;
-      const input = document.getElementById("composer-input");
-      const text = input.value.trim();
-      if (!text) return;
+    function buildContextMessages(session) {
+      const sysPrompt = state.settings.systemPrompt || PERSONAS[state.settings.persona] || PERSONAS.default;
+      const ctxBudget = Math.max(512, parseInt(state.settings.contextWindow, 10) || 1536);
+      const reserveForReply = Math.min(Math.floor(ctxBudget * 0.4), parseInt(state.settings.max_tokens, 10) || 512);
+      const promptBudget = Math.max(256, ctxBudget - reserveForReply);
 
-      // Seamless Auto-Load on Send if selected model isn't loaded yet
-      if (state.loadedModelId !== state.settings.selectedModelId) {
-        await window.loadSelectedModel();
-        if (!state.loadedModelId) return;
+      let usedTokens = estimateTokens(sysPrompt);
+      const selected = [];
+      const allMsgs = session.messages.slice(0, -1); // exclude current empty assistant msg
+
+      if (state.settings.slidingWindow) {
+        for (let i = allMsgs.length - 1; i >= 0; i--) {
+          const m = allMsgs[i];
+          const cost = estimateTokens(m.content) + 6;
+          if (usedTokens + cost > promptBudget && selected.length > 0) break;
+          usedTokens += cost;
+          selected.unshift({ role: m.role, content: m.content });
+        }
+      } else {
+        allMsgs.forEach(m => {
+          usedTokens += estimateTokens(m.content) + 6;
+          selected.push({ role: m.role, content: m.content });
+        });
       }
 
+      updateContextBudgetPill(usedTokens, ctxBudget);
+      return [{ role: "system", content: sysPrompt }, ...selected];
+    }
+
+    function updateContextBudgetPill(used, maxCtx) {
+      const pill = document.getElementById("ctx-budget-pill");
+      if (!pill) return;
       const session = getActiveSession();
-      if (!session) return;
-
-      if (session.messages.length === 0) {
-        session.title = text.slice(0, 44) + (text.length > 44 ? "..." : "");
-      }
-
-      session.updatedAt = Date.now();
-      session.messages.push({
-        id: uid(),
-        role: "user",
-        content: text,
-        timestamp: Date.now()
-      });
-
-      input.value = "";
-      resizeTextarea(input);
-      updateActionBtnAppearance();
-      saveSessions();
-      renderGroupedHistory();
-      renderThread();
-      scrollToBottom(true);
-
-      await runAssistantStream(session);
-    };
+      const approxUsed = used !== undefined
+        ? used
+        : estimateTokens(state.settings.systemPrompt) +
+          (session?.messages || []).reduce((acc, m) => acc + estimateTokens(m.content), 0);
+      const limit = maxCtx || parseInt(state.settings.contextWindow, 10) || 1536;
+      pill.textContent = `${Math.min(approxUsed, limit)} / ${limit} ctx`;
+    }
 
     async function runAssistantStream(session) {
       state.isGenerating = true;
@@ -2332,13 +2664,9 @@
       const refs = appendMessageDOM(assistantMsg, session.messages.length - 1, true);
       scrollToBottom(true);
 
-      const turnsLimit = Math.max(2, parseInt(state.settings.historyLimit, 10) || 12);
-      const historySlice = session.messages.slice(0, -1).slice(-turnsLimit);
-
-      const messages = [
-        { role: "system", content: PERSONAS[state.settings.persona] || PERSONAS.default },
-        ...historySlice.map(m => ({ role: m.role, content: m.content }))
-      ];
+      const messages = buildContextMessages(session);
+      const seedVal = parseInt(state.settings.seed, 10);
+      const repPenalty = parseFloat(state.settings.repetitionPenalty) || 1.05;
 
       const startMs = performance.now();
       let firstTokMs = null;
@@ -2386,14 +2714,18 @@
         let usage = null;
 
         if (state.activeEngineType === "webllm" && state.webllmEngine) {
-          const stream = await state.webllmEngine.chat.completions.create({
+          const reqOpts = {
             messages,
             stream: true,
             stream_options: { include_usage: true },
             temperature: state.settings.temperature,
             top_p: state.settings.top_p,
+            repetition_penalty: repPenalty,
             max_tokens: state.settings.max_tokens
-          });
+          };
+          if (!Number.isNaN(seedVal) && seedVal >= 0) reqOpts.seed = seedVal;
+
+          const stream = await state.webllmEngine.chat.completions.create(reqOpts);
 
           for await (const chunk of stream) {
             if (chunk.usage) usage = chunk.usage;
@@ -2784,9 +3116,11 @@
       refs.prose.classList.toggle("streaming-dot", streaming);
       refs.footer.classList.toggle("hidden", streaming);
 
-      if (msg.telemetry) {
+      if (msg.telemetry && state.settings.showTelemetry) {
         refs.perfBadge.classList.remove("hidden");
-        refs.perfBadge.textContent = `${msg.telemetry.tps} tok/s · TTFT ${msg.telemetry.ttft}ms`;
+        refs.perfBadge.textContent = `${msg.telemetry.tps} tok/s · TTFT ${msg.telemetry.ttft}ms · ${msg.telemetry.tokens} tok`;
+      } else {
+        refs.perfBadge.classList.add("hidden");
       }
     }
 
@@ -3130,7 +3464,174 @@
 
     window.onPersonaChange = function(val) {
       state.settings.persona = val;
+      if (PERSONAS[val]) {
+        state.settings.systemPrompt = PERSONAS[val];
+      }
       saveSettings();
+      syncParamsUI();
+      updateContextBudgetPill();
+    };
+
+    window.onSystemPromptEdit = function(val) {
+      state.settings.systemPrompt = val;
+      saveSettings();
+      updateContextBudgetPill();
+    };
+
+    window.onLowMemModeChange = async function(mode) {
+      state.settings.lowMemMode = mode;
+      if (mode === "on" || (mode === "auto" && state.hw.isLowEndDevice)) {
+        state.settings.contextWindow = 1536;
+        state.settings.prefillChunkSize = 128;
+      } else if (mode === "off") {
+        state.settings.contextWindow = 4096;
+        state.settings.prefillChunkSize = 512;
+      }
+      saveSettings();
+      syncParamsUI();
+      updateHardwareBadges();
+      await refreshModelCatalog();
+      renderThread();
+      showToast(`Low-Memory Mode: ${mode.toUpperCase()}`);
+    };
+
+    window.onBackendOverrideChange = async function(val) {
+      state.settings.backendOverride = val;
+      saveSettings();
+      await refreshModelCatalog();
+      renderThread();
+    };
+
+    window.onToggleOption = function(key, checked) {
+      state.settings[key] = checked;
+      saveSettings();
+      if (key === "showTelemetry") renderThread();
+      if (key === "slidingWindow") updateContextBudgetPill();
+    };
+
+    window.onParamSlide = function(key, val) {
+      const intKeys = ["max_tokens", "contextWindow", "prefillChunkSize", "seed"];
+      state.settings[key] = intKeys.includes(key) ? parseInt(val, 10) : parseFloat(val);
+      const lblMap = {
+        temperature: "lbl-temp",
+        top_p: "lbl-top_p",
+        repetitionPenalty: "lbl-repPenalty"
+      };
+      if (lblMap[key]) document.getElementById(lblMap[key]).textContent = val;
+      saveSettings();
+      if (key === "contextWindow") updateContextBudgetPill();
+    };
+
+    window.resetParams = async function() {
+      const { selectedModelId, customModels } = state.settings;
+      state.settings = { ...DEFAULT_SETTINGS, selectedModelId, customModels };
+      applyAutoLowMemDefaults();
+      saveSettings();
+      syncParamsUI();
+      updateHardwareBadges();
+      await refreshModelCatalog();
+      renderThread();
+      showToast("All options reset");
+    };
+
+    function syncParamsUI() {
+      document.querySelectorAll(".persona-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.persona === state.settings.persona);
+      });
+      const selPanelPersona = document.getElementById("sel-panelPersona");
+      if (selPanelPersona) selPanelPersona.value = state.settings.persona;
+
+      const txtSys = document.getElementById("txt-systemPrompt");
+      if (txtSys) txtSys.value = state.settings.systemPrompt || PERSONAS[state.settings.persona] || PERSONAS.default;
+
+      const selLowMem = document.getElementById("sel-lowMemMode");
+      if (selLowMem) selLowMem.value = state.settings.lowMemMode || "auto";
+      const lblLowMem = document.getElementById("lbl-lowMemBadge");
+      if (lblLowMem) lblLowMem.textContent = isLowMemActive() ? "Active" : "Standard";
+
+      const selBackend = document.getElementById("sel-backendOverride");
+      if (selBackend) selBackend.value = state.settings.backendOverride || "auto";
+
+      const selCtx = document.getElementById("sel-contextWindow");
+      if (selCtx) selCtx.value = String(state.settings.contextWindow || 1536);
+
+      const selChunk = document.getElementById("sel-prefillChunk");
+      if (selChunk) selChunk.value = String(state.settings.prefillChunkSize || 128);
+
+      const chkSlide = document.getElementById("chk-slidingWindow");
+      if (chkSlide) chkSlide.checked = state.settings.slidingWindow !== false;
+
+      const chkTel = document.getElementById("chk-showTelemetry");
+      if (chkTel) chkTel.checked = state.settings.showTelemetry !== false;
+
+      document.getElementById("rng-temp").value = state.settings.temperature;
+      document.getElementById("lbl-temp").textContent = state.settings.temperature;
+      document.getElementById("rng-top_p").value = state.settings.top_p;
+      document.getElementById("lbl-top_p").textContent = state.settings.top_p;
+
+      const rngRep = document.getElementById("rng-repPenalty");
+      if (rngRep) rngRep.value = state.settings.repetitionPenalty ?? 1.05;
+      const lblRep = document.getElementById("lbl-repPenalty");
+      if (lblRep) lblRep.textContent = state.settings.repetitionPenalty ?? 1.05;
+
+      const numMax = document.getElementById("num-maxTokens");
+      if (numMax) numMax.value = state.settings.max_tokens;
+
+      const numSeed = document.getElementById("num-seed");
+      if (numSeed) numSeed.value = state.settings.seed ?? -1;
+
+      updateContextBudgetPill();
+    }
+
+    window.exportAllChatsJson = function() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        sessions: state.sessions
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `browserllm-chats-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported all chats to JSON");
+    };
+
+    window.importChatsJson = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.sessions;
+          if (!Array.isArray(list) || !list.length) throw new Error("Invalid chat backup file");
+          const existingIds = new Set(state.sessions.map(s => s.id));
+          let added = 0;
+          list.forEach(s => {
+            if (s && Array.isArray(s.messages)) {
+              const id = existingIds.has(s.id) ? uid() : (s.id || uid());
+              state.sessions.unshift({
+                id,
+                title: s.title || "Imported chat",
+                updatedAt: s.updatedAt || Date.now(),
+                messages: s.messages
+              });
+              added++;
+            }
+          });
+          state.activeSessionId = state.sessions[0].id;
+          saveSessions();
+          renderGroupedHistory();
+          renderThread();
+          showToast(`Imported ${added} conversation(s)`);
+        } catch (err) {
+          showToast("Import failed: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     };
 
     window.onParamSlide = function(key, val) {
