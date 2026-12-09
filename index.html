@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>BrowserLLM — Local ChatGPT</title>
 
   <style>
@@ -13,7 +13,6 @@
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
-      /* Light Mode (#ffffff canvas, #f9f9f9 sidebar, #f4f4f4 pills) */
       --bg-main: #ffffff;
       --bg-sidebar: #f9f9f9;
       --bg-sidebar-active: #ececec;
@@ -48,7 +47,6 @@
     }
 
     html.dark {
-      /* Dark Mode (Classic ChatGPT #212121 Charcoal & #171717 Sidebar) */
       --bg-main: #212121;
       --bg-sidebar: #171717;
       --bg-sidebar-active: #212121;
@@ -83,7 +81,7 @@
     }
 
     /* =========================================================================
-       2. RESET & BASE TYPOGRAPHY
+       2. RESET & GUARANTEED 100DVH FLEX SHELL
        ========================================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -103,51 +101,26 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(142, 142, 142, 0.28);
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(142, 142, 142, 0.48);
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 142, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(142, 142, 142, 0.48); }
 
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
+    button, input, select, textarea { font-family: inherit; color: inherit; }
     button {
       cursor: pointer;
       border: none;
       background: none;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    button:disabled {
-      cursor: not-allowed;
-      opacity: 0.45;
-    }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    code, pre, .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
 
-    code, pre, .mono {
-      font-family: var(--font-mono);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* =========================================================================
-       3. APP SHELL & COLLAPSIBLE 260PX LEFT SIDEBAR
-       ========================================================================= */
     .app-shell {
       display: flex;
       height: 100vh;
+      height: 100dvh;
       width: 100vw;
       overflow: hidden;
       position: relative;
@@ -161,6 +134,9 @@
       z-index: 35;
     }
 
+    /* =========================================================================
+       3. COLLAPSIBLE 260PX LEFT SIDEBAR
+       ========================================================================= */
     .sidebar {
       width: 260px;
       background: var(--bg-sidebar);
@@ -225,9 +201,7 @@
       font-weight: 500;
       color: var(--text-primary);
     }
-    .new-chat-btn:hover {
-      background: var(--bg-sidebar-hover);
-    }
+    .new-chat-btn:hover { background: var(--bg-sidebar-hover); }
 
     .sidebar-search-wrap {
       padding: 2px 12px 10px;
@@ -261,7 +235,8 @@
     }
 
     .history-scroll {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       padding: 4px 8px 14px;
     }
@@ -286,12 +261,8 @@
       cursor: pointer;
       user-select: none;
     }
-    .chat-nav-item:hover {
-      background: var(--bg-sidebar-hover);
-    }
-    .chat-nav-item.active {
-      background: var(--bg-sidebar-active);
-    }
+    .chat-nav-item:hover { background: var(--bg-sidebar-hover); }
+    .chat-nav-item.active { background: var(--bg-sidebar-active); }
 
     .chat-nav-title {
       flex: 1;
@@ -309,9 +280,7 @@
       transition: opacity 0.12s ease;
     }
     .chat-nav-item:hover .chat-nav-actions,
-    .chat-nav-item.active .chat-nav-actions {
-      opacity: 1;
-    }
+    .chat-nav-item.active .chat-nav-actions { opacity: 1; }
 
     .nav-mini-btn {
       width: 24px;
@@ -322,15 +291,9 @@
       justify-content: center;
       color: var(--text-muted);
     }
-    .nav-mini-btn:hover {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
-    .nav-mini-btn.danger:hover {
-      color: var(--red);
-    }
+    .nav-mini-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .nav-mini-btn.danger:hover { color: var(--red); }
 
-    /* Sidebar Footer Controls */
     .sidebar-footer {
       padding: 10px 8px 12px;
       border-top: 1px solid var(--border-subtle);
@@ -352,9 +315,8 @@
       color: var(--text-primary);
       text-align: left;
     }
-    .sidebar-footer-btn:hover {
-      background: var(--bg-sidebar-hover);
-    }
+    .sidebar-footer-btn:hover { background: var(--bg-sidebar-hover); }
+
     .sidebar-footer-left {
       display: flex;
       align-items: center;
@@ -373,16 +335,18 @@
     .status-dot.red { background: var(--red); }
 
     /* =========================================================================
-       4. MAIN WORKSPACE & MINIMAL 56PX TOP HEADER
+       4. MAIN WORKSPACE & TOP HEADER
        ========================================================================= */
     .main-area {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       height: 100%;
       position: relative;
       background: var(--bg-main);
+      overflow: hidden;
     }
 
     .top-header {
@@ -403,10 +367,7 @@
       min-width: 0;
     }
 
-    /* ChatGPT Model Selector Pill */
-    .model-dropdown-anchor {
-      position: relative;
-    }
+    .model-dropdown-anchor { position: relative; }
 
     .model-pill-btn {
       display: inline-flex;
@@ -414,27 +375,26 @@
       gap: 7px;
       padding: 7px 12px;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--text-primary);
       letter-spacing: -0.01em;
+      max-width: 100%;
     }
-    .model-pill-btn:hover {
-      background: var(--bg-surface);
-    }
+    .model-pill-btn:hover { background: var(--bg-surface); }
 
     .engine-subtag {
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
+      white-space: nowrap;
     }
 
-    /* Floating Model Selector Popover (350px wide, 16px border-radius) */
     .model-popover {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      width: 350px;
+      width: 375px;
       max-width: calc(100vw - 24px);
       background: var(--bg-popover);
       border: 1px solid var(--border-subtle);
@@ -442,7 +402,7 @@
       box-shadow: var(--shadow-popover);
       padding: 8px;
       z-index: 60;
-      max-height: calc(100vh - 80px);
+      max-height: calc(100dvh - 80px);
       overflow-y: auto;
     }
 
@@ -464,18 +424,14 @@
       border-radius: 11px;
       text-align: left;
     }
-    .model-option-row:hover {
-      background: var(--bg-surface-hover);
-    }
+    .model-option-row:hover { background: var(--bg-surface-hover); }
 
-    .model-opt-info {
-      min-width: 0;
-      flex: 1;
-    }
+    .model-opt-info { min-width: 0; flex: 1; }
     .model-opt-title {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
       font-size: 13.5px;
       font-weight: 600;
       color: var(--text-primary);
@@ -483,7 +439,7 @@
     .model-opt-desc {
       font-size: 12px;
       color: var(--text-secondary);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .cached-pill {
@@ -501,18 +457,9 @@
       padding: 1px 7px;
       border-radius: 999px;
     }
-    .fit-pill.safe {
-      background: var(--green-soft);
-      color: var(--green);
-    }
-    .fit-pill.tight {
-      background: var(--amber-soft);
-      color: var(--amber);
-    }
-    .fit-pill.exceeds {
-      background: var(--red-soft);
-      color: var(--red);
-    }
+    .fit-pill.safe { background: var(--green-soft); color: var(--green); }
+    .fit-pill.tight { background: var(--amber-soft); color: var(--amber); }
+    .fit-pill.exceeds { background: var(--red-soft); color: var(--red); }
 
     .unload-header-btn {
       padding: 5px 10px;
@@ -522,32 +469,53 @@
       font-size: 12px;
       font-weight: 600;
     }
-    .unload-header-btn:hover {
-      opacity: 0.85;
+    .unload-header-btn:hover { opacity: 0.85; }
+
+    .hw-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .hw-badge-btn:hover { background: var(--bg-surface-hover); }
+
+    @media (max-width: 560px) {
+      .hide-xs { display: none !important; }
     }
 
-    .persona-pills-bar {
+    /* Floating Popovers (Hardware Diagnostics & AI Options) */
+    .floating-panel {
+      position: fixed;
+      top: 56px;
+      right: 14px;
+      width: 375px;
+      max-width: calc(100vw - 28px);
+      background: var(--bg-popover);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-popover);
+      padding: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100dvh - 80px);
+      overflow-y: auto;
+    }
+
+    .panel-title-row {
       display: flex;
       align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-    .persona-chip {
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    .persona-chip:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
-    .persona-chip.active {
-      background: var(--action-bg);
-      color: var(--action-fg);
-      border-color: var(--action-bg);
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .options-section-title {
@@ -577,7 +545,32 @@
       font-size: 12.5px;
       color: var(--text-secondary);
       padding: 2px 0;
+      cursor: pointer;
     }
+
+    .diag-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .diag-cell {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .diag-k { font-size: 11px; color: var(--text-muted); }
+    .diag-v { font-family: var(--font-mono); font-size: 12px; font-weight: 600; margin-top: 2px; }
+
+    .param-field { display: flex; flex-direction: column; gap: 5px; }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .param-row strong { font-family: var(--font-mono); color: var(--text-primary); }
+    input[type="range"] { width: 100%; accent-color: var(--text-primary); cursor: pointer; }
 
     .custom-mlc-box {
       margin-top: 6px;
@@ -595,10 +588,7 @@
       font-weight: 500;
       color: var(--text-secondary);
     }
-    .custom-mlc-toggle:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
+    .custom-mlc-toggle:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
     .custom-mlc-form {
       padding: 8px 6px 4px;
       display: flex;
@@ -615,99 +605,12 @@
       outline: none;
     }
 
-    /* Right Header Hardware Badge & Parameters Button */
-    .hw-badge-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-    .hw-badge-btn:hover {
-      background: var(--bg-surface-hover);
-    }
-
-    /* Floating Popovers (Hardware Diagnostics & Model Parameters) */
-    .floating-panel {
-      position: fixed;
-      top: 56px;
-      right: 14px;
-      width: 340px;
-      max-width: calc(100vw - 28px);
-      background: var(--bg-popover);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      box-shadow: var(--shadow-popover);
-      padding: 16px;
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: calc(100vh - 80px);
-      overflow-y: auto;
-    }
-
-    .panel-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .diag-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .diag-cell {
-      background: var(--bg-main);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .diag-k {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-    .diag-v {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    .param-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .param-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-    .param-row strong {
-      font-family: var(--font-mono);
-      color: var(--text-primary);
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--text-primary);
-      cursor: pointer;
-    }
-
     /* =========================================================================
-       5. CHAT SCROLL VIEWPORT & CENTERED 768PX THREAD
+       5. CENTER SCROLLABLE THREAD & STATIC WELCOME HERO
        ========================================================================= */
     .chat-scroll {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       padding: 12px 16px 24px;
       display: flex;
@@ -721,19 +624,19 @@
       display: flex;
       flex-direction: column;
       gap: 24px;
-      flex: 1;
+      flex: 1 1 auto;
     }
 
-    /* Empty State / Welcome Hero */
     .empty-hero {
-      flex: 1;
+      flex: 1 1 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px 12px;
+      padding: 20px 12px;
       gap: 16px;
+      min-height: 220px;
     }
 
     .empty-hero h1 {
@@ -746,8 +649,10 @@
     .hero-model-pill {
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 10px;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -756,71 +661,28 @@
     }
 
     .hero-load-btn {
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       background: var(--action-bg);
       color: var(--action-fg);
       font-size: 12px;
       font-weight: 600;
     }
-    .hero-load-btn:hover:not(:disabled) {
-      opacity: 0.88;
-    }
+    .hero-load-btn:hover:not(:disabled) { opacity: 0.88; }
 
-    /* Smart Auto-Recovery Warning Card (Inline ChatGPT Style) */
-    .recovery-card {
+    .messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
       width: 100%;
-      max-width: 640px;
-      margin: 0 auto;
-      background: var(--bg-surface);
-      border: 1px solid var(--red);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-    }
-    .recovery-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--red);
-    }
-    .recovery-body {
-      font-size: 13px;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-    .recovery-code {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-    .recovery-btn {
-      align-self: flex-start;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: var(--action-bg);
-      color: var(--action-fg);
-      font-size: 12.5px;
-      font-weight: 600;
     }
 
-    /* User Message Bubble (Right-aligned 24px radius pill, max-width 72%) */
-    .msg-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .msg-block.user {
-      align-items: flex-end;
-    }
+    /* User & Assistant Messages */
+    .msg-block { display: flex; flex-direction: column; gap: 6px; }
+    .msg-block.user { align-items: flex-end; }
 
     .user-pill {
-      max-width: 72%;
+      max-width: 74%;
       background: var(--bg-surface);
       color: var(--text-primary);
       border-radius: 24px;
@@ -830,9 +692,7 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-    @media (max-width: 640px) {
-      .user-pill { max-width: 86%; }
-    }
+    @media (max-width: 640px) { .user-pill { max-width: 86%; } }
 
     .msg-actions-row {
       display: flex;
@@ -842,9 +702,7 @@
       transition: opacity 0.15s ease;
     }
     .msg-block:hover .msg-actions-row,
-    .msg-block:focus-within .msg-actions-row {
-      opacity: 1;
-    }
+    .msg-block:focus-within .msg-actions-row { opacity: 1; }
 
     .subtle-icon-btn {
       padding: 5px 8px;
@@ -855,12 +713,8 @@
       align-items: center;
       gap: 5px;
     }
-    .subtle-icon-btn:hover {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
+    .subtle-icon-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
 
-    /* Assistant Message (28px circular emblem + clean full-width prose) */
     .assistant-row {
       display: flex;
       align-items: flex-start;
@@ -890,11 +744,7 @@
       gap: 8px;
     }
 
-    /* ChatGPT-style "Thought for X.Xs ▾" Collapsible Pill */
-    .thought-pill {
-      align-self: flex-start;
-      max-width: 100%;
-    }
+    .thought-pill { align-self: flex-start; max-width: 100%; }
     .thought-pill summary {
       list-style: none;
       display: inline-flex;
@@ -909,13 +759,8 @@
       cursor: pointer;
       user-select: none;
     }
-    .thought-pill summary::-webkit-details-marker {
-      display: none;
-    }
-    .thought-pill summary:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
-    }
+    .thought-pill summary::-webkit-details-marker { display: none; }
+    .thought-pill summary:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
     .thought-body {
       margin-top: 8px;
       padding: 10px 14px;
@@ -928,7 +773,7 @@
       overflow-y: auto;
     }
 
-    /* Markdown Typography */
+    /* Markdown Typography & Code Blocks */
     .prose {
       font-size: 15px;
       line-height: 1.65;
@@ -937,59 +782,20 @@
     }
     .prose p { margin-bottom: 12px; }
     .prose p:last-child { margin-bottom: 0; }
-    .prose h1, .prose h2, .prose h3, .prose h4 {
-      font-weight: 600;
-      margin: 18px 0 8px;
-      line-height: 1.35;
-    }
+    .prose h1, .prose h2, .prose h3, .prose h4 { font-weight: 600; margin: 18px 0 8px; line-height: 1.35; }
     .prose h1 { font-size: 1.38em; }
     .prose h2 { font-size: 1.2em; }
     .prose h3 { font-size: 1.06em; }
-    .prose ul, .prose ol {
-      margin: 8px 0 12px;
-      padding-left: 22px;
-    }
+    .prose ul, .prose ol { margin: 8px 0 12px; padding-left: 22px; }
     .prose li { margin-bottom: 5px; }
-    .prose blockquote {
-      border-left: 3px solid var(--border-strong);
-      padding-left: 14px;
-      margin: 10px 0;
-      color: var(--text-secondary);
-    }
-    .prose hr {
-      border: none;
-      border-top: 1px solid var(--border-subtle);
-      margin: 16px 0;
-    }
-    .prose a {
-      color: var(--text-primary);
-      text-decoration: underline;
-    }
-    .prose table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 13.5px;
-      display: block;
-      overflow-x: auto;
-    }
-    .prose th, .prose td {
-      border: 1px solid var(--border-strong);
-      padding: 8px 12px;
-      text-align: left;
-    }
-    .prose th {
-      background: var(--bg-surface);
-      font-weight: 600;
-    }
-    .prose code.inline-code {
-      font-size: 0.88em;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--bg-surface);
-    }
+    .prose blockquote { border-left: 3px solid var(--border-strong); padding-left: 14px; margin: 10px 0; color: var(--text-secondary); }
+    .prose hr { border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
+    .prose a { color: var(--text-primary); text-decoration: underline; }
+    .prose table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; display: block; overflow-x: auto; }
+    .prose th, .prose td { border: 1px solid var(--border-strong); padding: 8px 12px; text-align: left; }
+    .prose th { background: var(--bg-surface); font-weight: 600; }
+    .prose code.inline-code { font-size: 0.88em; padding: 2px 6px; border-radius: 6px; background: var(--bg-surface); }
 
-    /* ChatGPT Dark Code Block with Top Bar & Copy Button */
     .chatgpt-code-block {
       margin: 14px 0;
       border-radius: 12px;
@@ -1013,9 +819,7 @@
       color: #ececec;
       font-size: 12px;
     }
-    .copy-code-btn:hover {
-      opacity: 0.8;
-    }
+    .copy-code-btn:hover { opacity: 0.8; }
     .chatgpt-code-block pre {
       margin: 0;
       padding: 14px 16px;
@@ -1059,12 +863,13 @@
     }
 
     /* =========================================================================
-       6. BOTTOM FLOATING PILL COMPOSER (MAX-W-3XL, 26PX RADIUS) & STARTER PILLS
+       6. BOTTOM FLOATING COMPOSER & RECOVERY BANNER (GUARANTEED VISIBLE)
        ========================================================================= */
     .composer-section {
       padding: 6px 16px 14px;
       background: var(--bg-main);
       flex-shrink: 0;
+      z-index: 20;
     }
 
     .composer-wrapper {
@@ -1076,7 +881,6 @@
       gap: 10px;
     }
 
-    /* Model Download / Compilation Progress Bar Right Above Composer */
     .progress-pill-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1108,6 +912,57 @@
       transition: width 0.2s ease;
     }
 
+    /* Smart Auto-Recovery Warning Card */
+    .recovery-card {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--red);
+      border-radius: 16px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .recovery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--red);
+    }
+    .recovery-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .recovery-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+    .recovery-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .recovery-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--action-bg);
+      color: var(--action-fg);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .recovery-btn.secondary {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
     .composer-pill {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -1119,9 +974,7 @@
       gap: 8px;
       transition: border-color 0.15s ease;
     }
-    .composer-pill:focus-within {
-      border-color: var(--border-strong);
-    }
+    .composer-pill:focus-within { border-color: var(--border-strong); }
 
     .composer-input {
       width: 100%;
@@ -1131,13 +984,12 @@
       resize: none;
       font-size: 15px;
       line-height: 1.5;
-      max-height: 200px;
+      min-height: 24px;
+      max-height: 180px;
       padding: 2px 4px;
       color: var(--text-primary);
     }
-    .composer-input::placeholder {
-      color: var(--text-muted);
-    }
+    .composer-input::placeholder { color: var(--text-muted); }
 
     .composer-bottom-bar {
       display: flex;
@@ -1149,26 +1001,30 @@
     .composer-tools-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       min-width: 0;
     }
 
-    .persona-select {
-      appearance: none;
-      background: transparent;
-      border: 1px solid var(--border-subtle);
+    .persona-pills-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .persona-chip {
+      padding: 3px 9px;
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--text-secondary);
-      cursor: pointer;
-      outline: none;
     }
-    .persona-select:hover {
-      background: var(--bg-surface-hover);
-      color: var(--text-primary);
+    .persona-chip:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+    .persona-chip.active {
+      background: var(--action-bg);
+      color: var(--action-fg);
+      border-color: var(--action-bg);
     }
 
     .mem-status-chip {
@@ -1179,7 +1035,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Circular Send (↑) / Stop (■) Button */
     .circle-action-btn {
       width: 34px;
       height: 34px;
@@ -1195,11 +1050,8 @@
       background: var(--action-disabled-bg);
       color: var(--action-disabled-fg);
     }
-    .circle-action-btn:hover:not(:disabled) {
-      opacity: 0.88;
-    }
+    .circle-action-btn:hover:not(:disabled) { opacity: 0.88; }
 
-    /* 4 Starter Prompt Pills Below Composer */
     .starter-pills-row {
       display: flex;
       flex-wrap: wrap;
@@ -1218,10 +1070,7 @@
       align-items: center;
       gap: 6px;
     }
-    .starter-pill:hover {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
+    .starter-pill:hover { background: var(--bg-surface); color: var(--text-primary); }
 
     .composer-disclaimer {
       text-align: center;
@@ -1231,7 +1080,7 @@
 
     .scroll-down-fab {
       position: fixed;
-      bottom: 132px;
+      bottom: 145px;
       left: 50%;
       transform: translateX(-50%);
       width: 34px;
@@ -1271,7 +1120,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 86vh;
+      max-height: 86dvh;
       overflow-y: auto;
     }
     .modal-btn {
@@ -1282,14 +1131,8 @@
       background: var(--bg-surface);
       color: var(--text-primary);
     }
-    .modal-btn:hover {
-      background: var(--bg-surface-hover);
-    }
-    .modal-btn.primary {
-      background: var(--action-bg);
-      color: var(--action-fg);
-      font-weight: 600;
-    }
+    .modal-btn:hover { background: var(--bg-surface-hover); }
+    .modal-btn.primary { background: var(--action-bg); color: var(--action-fg); font-weight: 600; }
 
     .cache-item-row {
       display: flex;
@@ -1326,7 +1169,7 @@
     <div id="mobile-backdrop" class="mobile-backdrop hidden" onclick="closeMobileSidebar()"></div>
 
     <!-- =====================================================================
-         1. COLLAPSIBLE 260PX LEFT SIDEBAR (#171717 DARK / #F9F9F9 LIGHT)
+         1. COLLAPSIBLE 260PX LEFT SIDEBAR
          ===================================================================== -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
@@ -1356,17 +1199,15 @@
         </div>
       </div>
 
-      <!-- Chronologically Grouped Chat History -->
       <div id="history-container" class="history-scroll"></div>
 
-      <!-- Bottom Sidebar Footer -->
       <div class="sidebar-footer">
-        <button class="sidebar-footer-btn" onclick="toggleFloatingPanel('hw-panel')">
+        <button class="sidebar-footer-btn" onclick="toggleFloatingPanel('hw-panel', event)">
           <span class="sidebar-footer-left">
             <span id="sidebar-hw-dot" class="status-dot"></span>
-            <span id="sidebar-hw-label">Engine &amp; Hardware</span>
+            <span>Engine &amp; Hardware</span>
           </span>
-          <span id="sidebar-hw-tag" style="font-size: 11px; color: var(--text-muted);">Ready</span>
+          <span id="sidebar-hw-tag" style="font-size: 11px; color: var(--text-muted);">Low-Mem</span>
         </button>
 
         <button class="sidebar-footer-btn" onclick="openCacheModal()">
@@ -1381,7 +1222,7 @@
           <span id="sidebar-cached-count" style="font-size: 11px; color: var(--text-muted);">0</span>
         </button>
 
-        <button class="sidebar-footer-btn" onclick="toggleFloatingPanel('params-panel')">
+        <button class="sidebar-footer-btn" onclick="toggleFloatingPanel('params-panel', event)">
           <span class="sidebar-footer-left">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
@@ -1392,13 +1233,9 @@
           </span>
         </button>
 
-        <div style="display: flex; gap: 4px; padding: 2px 2px;">
-          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="exportAllChatsJson()" title="Backup all chats to JSON">
-            Export JSON
-          </button>
-          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="document.getElementById('import-json-input').click()" title="Import chats from JSON">
-            Import JSON
-          </button>
+        <div style="display: flex; gap: 4px; padding: 2px;">
+          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="exportAllChatsJson()">Export JSON</button>
+          <button class="sidebar-footer-btn" style="flex: 1; justify-content: center; font-size: 12px;" onclick="document.getElementById('import-json-input').click()">Import JSON</button>
           <input id="import-json-input" type="file" accept=".json" class="hidden" onchange="importChatsJson(event)" />
         </div>
 
@@ -1420,20 +1257,20 @@
     </aside>
 
     <!-- =====================================================================
-         2. MAIN WORKSPACE (#212121 DARK / #FFFFFF LIGHT)
+         2. MAIN WORKSPACE
          ===================================================================== -->
     <main class="main-area">
-      <!-- Minimal 56px Top Header -->
+      <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <button id="header-sidebar-open-btn" class="icon-btn" onclick="toggleSidebar()" title="Open sidebar">
+          <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="9" y1="3" x2="9" y2="21"></line>
             </svg>
           </button>
 
-          <!-- ChatGPT Model Selector Dropdown Pill & Floating Popover -->
+          <!-- Model Selector Dropdown Pill & Popover -->
           <div class="model-dropdown-anchor">
             <button id="model-pill-btn" class="model-pill-btn" onclick="toggleModelPopover(event)">
               <span id="header-model-name">SmolLM2 360M</span>
@@ -1449,7 +1286,6 @@
               </div>
               <div id="model-popover-list"></div>
 
-              <!-- Collapsible Custom MLC Model ID Input -->
               <div class="custom-mlc-box">
                 <button class="custom-mlc-toggle" onclick="toggleCustomMlcInput()">
                   <span>Load custom MLC WebGPU model ID...</span>
@@ -1469,36 +1305,52 @@
             Unload
           </button>
 
-          <button class="hw-badge-btn" onclick="toggleFloatingPanel('hw-panel')" title="Hardware & Engine Diagnostics">
+          <button class="hw-badge-btn" onclick="toggleFloatingPanel('hw-panel', event)" title="Hardware & Memory Diagnostics">
             <span id="header-hw-dot" class="status-dot"></span>
-            <span id="header-hw-text">WASM</span>
+            <span id="header-hw-text">Low-Mem</span>
           </button>
 
-          <button class="hw-badge-btn" onclick="toggleFloatingPanel('params-panel')" title="AI Options & Low-Memory Mode">
+          <button class="hw-badge-btn" onclick="toggleFloatingPanel('params-panel', event)" title="AI Options & Low-Memory Mode">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line>
               <line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
               <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
             </svg>
-            <span class="hidden sm:inline">AI Options</span>
+            <span class="hide-xs">AI Options</span>
           </button>
         </div>
       </header>
-      <!-- Floating Model Parameters & Low-Memory Mode Popover -->
-      <div id="params-panel" class="floating-panel hidden" style="width: 370px;" onclick="event.stopPropagation()">
+
+      <!-- Floating Hardware Diagnostics Panel -->
+      <div id="hw-panel" class="floating-panel hidden" onclick="event.stopPropagation()">
+        <div class="panel-title-row">
+          <span>Engine &amp; Hardware Diagnostics</span>
+          <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeFloatingPanels()">✕</button>
+        </div>
+        <p id="hw-diag-summary" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;">Probing device capabilities...</p>
+        <div id="hw-diag-grid" class="diag-grid"></div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button id="unload-model-btn" class="modal-btn" onclick="unloadActiveModel()" disabled>Unload Memory</button>
+          <button class="modal-btn primary" onclick="closeFloatingPanels(); openCacheModal();">Cache Storage</button>
+        </div>
+      </div>
+
+      <!-- Floating AI Options & Low-Memory Mode Panel -->
+      <div id="params-panel" class="floating-panel hidden" onclick="event.stopPropagation()">
         <div class="panel-title-row">
           <span>AI Options &amp; Low-Memory Mode</span>
           <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeFloatingPanels()">✕</button>
         </div>
 
-        <div class="options-section-title">Low-Memory &amp; Device Optimization</div>
+        <div class="options-section-title">Memory Profile (3B–8B Helper)</div>
 
         <div class="param-field">
-          <div class="param-row"><span>Low-Memory Mode (3B–8B Helper)</span><strong id="lbl-lowMemBadge">Auto</strong></div>
-          <select id="sel-lowMemMode" class="panel-select" onchange="onLowMemModeChange(this.value)">
-            <option value="auto">Auto (Recommended for Device)</option>
-            <option value="on">On (3-Bit / Low KV-Cache / Small Chunks)</option>
-            <option value="off">Off (Full Context &amp; Standard Buffers)</option>
+          <div class="param-row"><span>Device Memory Profile</span><strong id="lbl-lowMemBadge">Low-Mem (8GB)</strong></div>
+          <select id="sel-memoryProfile" class="panel-select" onchange="onMemoryProfileChange(this.value)">
+            <option value="auto">Auto (Detect Device Budget)</option>
+            <option value="ultra-low">Ultra-Low (4GB RAM · 1024 ctx · 1 Thread)</option>
+            <option value="low">Low-Mem (8GB RAM · 3-Bit · 1536 ctx)</option>
+            <option value="full">Full (16GB+ RAM · 4096 ctx · Fast)</option>
           </select>
         </div>
 
@@ -1517,8 +1369,8 @@
             <div class="param-row"><span>Context Window</span></div>
             <select id="sel-contextWindow" class="panel-select" onchange="onParamSlide('contextWindow', this.value)">
               <option value="512">512 (Ultra Low)</option>
-              <option value="1024">1024 (Low VRAM)</option>
-              <option value="1536">1536 (Balanced)</option>
+              <option value="1024">1024 (4GB Safe)</option>
+              <option value="1536">1536 (8GB Balanced)</option>
               <option value="2048">2048 (Standard)</option>
               <option value="4096">4096 (High VRAM)</option>
             </select>
@@ -1589,52 +1441,25 @@
 
         <button class="modal-btn" style="width: 100%;" onclick="resetParams()">Reset All Options to Defaults</button>
       </div>
-        <p id="hw-diag-summary" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.5;"></p>
-        <div id="hw-diag-grid" class="diag-grid"></div>
-        <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button id="unload-model-btn" class="modal-btn" onclick="unloadActiveModel()" disabled>Unload Memory</button>
-          <button class="modal-btn primary" onclick="closeFloatingPanels(); openCacheModal();">Cache Storage</button>
-        </div>
-      </div>
 
-      <!-- Floating Model Parameters Popover -->
-      <div id="params-panel" class="floating-panel hidden" onclick="event.stopPropagation()">
-        <div class="panel-title-row">
-          <span>Model Parameters</span>
-          <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeFloatingPanels()">✕</button>
-        </div>
-
-        <div class="param-field">
-          <div class="param-row"><span>Temperature</span><strong id="lbl-temp">0.7</strong></div>
-          <input id="rng-temp" type="range" min="0" max="1.5" step="0.05" value="0.7" oninput="onParamSlide('temperature', this.value)" />
-        </div>
-
-        <div class="param-field">
-          <div class="param-row"><span>Top-P</span><strong id="lbl-top_p">0.9</strong></div>
-          <input id="rng-top_p" type="range" min="0.1" max="1" step="0.05" value="0.9" oninput="onParamSlide('top_p', this.value)" />
-        </div>
-
-        <div class="param-field">
-          <div class="param-row"><span>Max Output Tokens</span><strong id="lbl-max_tokens">1024</strong></div>
-          <input id="rng-max_tokens" type="range" min="128" max="4096" step="128" value="1024" oninput="onParamSlide('max_tokens', this.value)" />
-        </div>
-
-        <div class="param-field">
-          <div class="param-row"><span>Context Window (VRAM Safe)</span><strong id="lbl-contextWindow">2048</strong></div>
-          <input id="rng-contextWindow" type="range" min="1024" max="8192" step="512" value="2048" oninput="onParamSlide('contextWindow', this.value)" />
-        </div>
-
-        <div class="param-field">
-          <div class="param-row"><span>History Turns Sent</span><strong id="lbl-historyLimit">12</strong></div>
-          <input id="rng-historyLimit" type="range" min="2" max="32" step="2" value="12" oninput="onParamSlide('historyLimit', this.value)" />
-        </div>
-
-        <button class="modal-btn" style="width: 100%;" onclick="resetParams()">Reset to Defaults</button>
-      </div>
-
-      <!-- Scrollable Conversation Viewport -->
+      <!-- ===================================================================
+           3. STATIC-FIRST CENTER VIEWPORT (WELCOME HERO + MESSAGES)
+           =================================================================== -->
       <div id="chat-scroll" class="chat-scroll">
-        <div id="thread-container" class="thread-container"></div>
+        <div class="thread-container">
+          <!-- Static Welcome Screen (Visible immediately at frame 0 when chat is empty) -->
+          <div id="empty-hero" class="empty-hero">
+            <h1>What can I help with?</h1>
+            <div class="hero-model-pill">
+              <span id="hero-model-dot" class="status-dot amber"></span>
+              <span id="hero-model-summary"><strong>SmolLM2 360M</strong> · ~240 MB · Will cache offline</span>
+              <button id="hero-load-btn" class="hero-load-btn" onclick="loadSelectedModel()">Load Model</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Conversation Messages Container -->
+          <div id="messages-list" class="messages-list hidden"></div>
+        </div>
       </div>
 
       <!-- Floating Scroll-to-Bottom Button -->
@@ -1645,10 +1470,12 @@
         </svg>
       </button>
 
-      <!-- Bottom Floating Pill Composer Section -->
+      <!-- ===================================================================
+           4. STATIC-FIRST BOTTOM FLOATING COMPOSER & RECOVERY BANNER
+           =================================================================== -->
       <section class="composer-section">
         <div class="composer-wrapper">
-          <!-- Model Load / Download Progress Bar Right Above Composer -->
+          <!-- Model Load / Download Progress Bar -->
           <div id="progress-card" class="progress-pill-card hidden">
             <div class="progress-top">
               <span id="progress-label" style="font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Loading model...</span>
@@ -1659,18 +1486,21 @@
             </div>
           </div>
 
-          <!-- Inline Smart Auto-Recovery Warning Card -->
+          <!-- Smart Auto-Recovery Banner with 1-Click Switch Button -->
           <div id="recovery-card" class="recovery-card hidden">
             <div class="recovery-head">
-              <span id="recovery-title">Model Load Error</span>
-              <button onclick="dismissRecovery()" style="color: var(--text-muted);">✕</button>
+              <span id="recovery-title">Model Exceeded Device Memory or GPU Limits</span>
+              <button onclick="dismissRecovery()" style="color: var(--text-muted);" title="Dismiss">✕</button>
             </div>
             <div id="recovery-desc" class="recovery-body"></div>
             <div id="recovery-diag" class="recovery-code"></div>
-            <button class="recovery-btn" onclick="triggerSmartRecovery()">Switch to Compatible Model (Universal Engine)</button>
+            <div class="recovery-actions">
+              <button class="recovery-btn" onclick="triggerSmartRecovery()">Switch to Compatible Model</button>
+              <button class="recovery-btn secondary" onclick="enableUltraLowAndRetry()">Enable Ultra-Low-Mem (1024 ctx)</button>
+            </div>
           </div>
 
-          <!-- Floating Pill Input Container (26px radius) -->
+          <!-- Floating Pill Input Container -->
           <div class="composer-pill">
             <textarea
               id="composer-input"
@@ -1681,7 +1511,7 @@
 
             <div class="composer-bottom-bar">
               <div class="composer-tools-left">
-                <div id="persona-pills-bar" class="persona-pills-bar">
+                <div class="persona-pills-bar">
                   <button type="button" class="persona-chip active" data-persona="default" onclick="onPersonaChange('default')">Default</button>
                   <button type="button" class="persona-chip" data-persona="coder" onclick="onPersonaChange('coder')">Coder</button>
                   <button type="button" class="persona-chip" data-persona="concise" onclick="onPersonaChange('concise')">Concise</button>
@@ -1690,11 +1520,99 @@
                 </div>
 
                 <span id="composer-mem-status" class="mem-status-chip">Ready</span>
-                <span id="ctx-budget-pill" class="perf-badge" title="Estimated tokens in sliding context window">0 / 1536 ctx</span>
+                <span id="ctx-budget-pill" class="perf-badge" title="Sliding context window token budget">0 / 1536 ctx</span>
               </div>
 
               <!-- Circular Send (↑) / Stop (■) Action Button -->
-    // 1. Curated Dual-Engine Model Catalog (With Low-Memory 3B–8B Variants)
+              <button id="circle-action-btn" class="circle-action-btn empty" onclick="onActionBtnClick()" title="Send message" aria-label="Send message">
+                <svg id="icon-arrow-up" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+                <svg id="icon-stop-sq" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Starter Prompt Pills -->
+          <div id="starter-pills-row" class="starter-pills-row">
+            <button type="button" class="starter-pill" onclick="sendStarter('Write a clean Python function to merge overlapping intervals and explain its time complexity.')">
+              Code a Python algorithm
+            </button>
+            <button type="button" class="starter-pill" onclick="sendStarter('Explain how WebGPU runs Large Language Models directly inside a web browser.')">
+              How local browser AI works
+            </button>
+            <button type="button" class="starter-pill" onclick="sendStarter('Give me 5 actionable productivity habits backed by cognitive science.')">
+              Brainstorm productivity tips
+            </button>
+            <button type="button" class="starter-pill" onclick="sendStarter('Summarize the key differences between TCP and UDP in a concise table.')">
+              Compare TCP vs UDP
+            </button>
+          </div>
+
+          <div class="composer-disclaimer">
+            Runs 100% locally in your browser. Cached models work completely offline.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODALS & TOAST
+       ======================================================================= -->
+  <div id="cache-modal" class="modal-backdrop hidden" onclick="closeCacheModal()">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="panel-title-row">
+        <span>Offline Browser Cache Storage</span>
+        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeCacheModal()">✕</button>
+      </div>
+      <div id="cache-quota-box" style="font-size: 12.5px; color: var(--text-secondary);">Checking browser storage quota...</div>
+      <div id="cache-items-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="modal-btn" onclick="refreshCacheStatus()">Refresh</button>
+        <button class="modal-btn primary" onclick="closeCacheModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-modal" class="modal-backdrop hidden" onclick="closeEditModal()">
+    <div class="modal-dialog" style="max-width: 440px;" onclick="event.stopPropagation()">
+      <div class="panel-title-row">
+        <span id="edit-modal-title">Edit</span>
+        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeEditModal()">✕</button>
+      </div>
+      <textarea id="edit-modal-textarea" rows="4" class="panel-textarea" style="font-size: 14px;"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="modal-btn" onclick="closeEditModal()">Cancel</button>
+        <button id="edit-modal-save" class="modal-btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-pill" class="toast-pill hidden"></div>
+
+  <!-- =======================================================================
+       DUAL-ENGINE LOCAL INFERENCE RUNTIME (WEBLLM + UNIVERSAL ONNX)
+       ======================================================================= -->
+  <script type="module">
+    let webllm = null;
+    let transformersMod = null;
+
+    // 1. Safe Storage & Cache Wrappers (Prevents SecurityError in sandboxed/incognito frames)
+    const memStore = new Map();
+    const safeStorage = {
+      get(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memStore.get(key) ?? null; }
+      },
+      set(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { memStore.set(key, val); }
+      }
+    };
+
+    // 2. Curated Dual-Engine Model Catalog (With Low-Memory 3B–8B Variants)
     const CURATED_MODELS = [
       // Group 1: Universal Engine (ONNX — Runs on CPU/WASM or WebGPU)
       {
@@ -1752,7 +1670,7 @@
         dtype: "q4"
       },
 
-      // Group 2: WebGPU Accelerated (Auto-selects 3-bit q3f16_1 in Low-Memory Mode)
+      // Group 2: WebGPU Accelerated (Auto-selects 3-bit q3f16_1 in Low-Memory Profiles)
       {
         id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
         lowMemId: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
@@ -1854,17 +1772,17 @@
     };
 
     const STORAGE = {
-      SESSIONS: "chatgpt_local_sessions_v1",
-      ACTIVE_ID: "chatgpt_local_active_v1",
-      SETTINGS: "chatgpt_local_settings_v1",
-      THEME: "chatgpt_local_theme_v1"
+      SESSIONS: "chatgpt_local_sessions_v2",
+      ACTIVE_ID: "chatgpt_local_active_v2",
+      SETTINGS: "chatgpt_local_settings_v2",
+      THEME: "chatgpt_local_theme_v2"
     };
 
     const DEFAULT_SETTINGS = {
       selectedModelId: "HuggingFaceTB/SmolLM2-360M-Instruct",
       persona: "default",
       systemPrompt: PERSONAS.default,
-      lowMemMode: "auto", // "auto" | "on" | "off"
+      memoryProfile: "auto", // "auto" | "ultra-low" | "low" | "full"
       backendOverride: "auto", // "auto" | "webgpu-f16" | "webgpu-f32" | "wasm"
       temperature: 0.7,
       top_p: 0.9,
@@ -1882,11 +1800,10 @@
       sessions: [],
       activeSessionId: null,
       settings: { ...DEFAULT_SETTINGS },
-      models: [],
+      models: CURATED_MODELS.map(m => ({ ...m, cached: false, fit: { status: "safe", label: "Safe" } })),
 
-      // Engine runtime state
       loadedModelId: null,
-      activeEngineType: null, // "onnx" | "webllm"
+      activeEngineType: null,
       activeBackendTag: "Standby",
       webllmEngine: null,
       onnxWorker: null,
@@ -1905,15 +1822,32 @@
         maxStorageMB: 0,
         deviceMemoryGB: navigator.deviceMemory || 0,
         cpuCores: navigator.hardwareConcurrency || 4,
-        safeBudgetMB: 1800,
-        isLowEndDevice: true,
+        safeBudgetMB: 2000,
+        detectedTier: "low",
         adapterName: "CPU / WebAssembly",
         summary: "Probing hardware..."
       }
     };
 
     // =========================================================================
-    // 1. INITIALIZATION & HARDWARE PROBE
+    // 3. LAZY ENGINE MODULE LOADERS (NON-BLOCKING BOOT)
+    // =========================================================================
+    async function ensureWebllm() {
+      if (webllm) return webllm;
+      webllm = await import("https://esm.run/@mlc-ai/web-llm");
+      return webllm;
+    }
+
+    async function ensureTransformers() {
+      if (transformersMod) return transformersMod;
+      transformersMod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0");
+      transformersMod.env.allowLocalModels = false;
+      transformersMod.env.useBrowserCache = true;
+      return transformersMod;
+    }
+
+    // =========================================================================
+    // 4. INITIALIZATION & HARDWARE PROBE
     // =========================================================================
     async function init() {
       initTheme();
@@ -1926,11 +1860,16 @@
         document.getElementById("sidebar").classList.add("collapsed");
       }
 
+      // Render static-first UI immediately before async probes
       renderGroupedHistory();
-      await probeHardware();
-      await refreshModelCatalog();
       renderThread();
       updateComposerStatus();
+      updateActionBtnAppearance();
+
+      await probeHardware();
+      // Load WebLLM catalog metadata asynchronously without blocking UI interaction
+      ensureWebllm().then(() => refreshModelCatalog()).catch(() => refreshModelCatalog());
+      await refreshModelCatalog();
     }
 
     async function probeHardware() {
@@ -1941,9 +1880,9 @@
         hw.webgpu = false;
         hw.shaderF16 = false;
         hw.safeBudgetMB = Math.min(2400, Math.round(ramMB * 0.35));
-        hw.isLowEndDevice = true;
+        hw.detectedTier = ramMB <= 4096 ? "ultra-low" : "low";
         hw.summary = "WebGPU unavailable. Universal ONNX Engine runs via WebAssembly SIMD using system RAM.";
-        applyAutoLowMemDefaults();
+        applyAutoMemoryProfile();
         updateHardwareBadges();
         return;
       }
@@ -1961,40 +1900,60 @@
           ? Math.round(adapter.limits.maxStorageBufferBindingSize / (1024 * 1024))
           : 128;
 
+        // Safe access to adapter.info (never calls deprecated requestAdapterInfo)
         const info = adapter.info || {};
         hw.adapterName = info.description || info.architecture || info.vendor || "WebGPU Adapter";
 
-        // Estimate safe browser tab VRAM/RAM ceiling
         const gpuCap = Math.min(hw.maxBufferMB * 2.2, ramMB * 0.52);
         hw.safeBudgetMB = Math.max(900, Math.min(6500, Math.round(gpuCap)));
-        hw.isLowEndDevice = !hw.shaderF16 || hw.safeBudgetMB <= 3600 || (hw.deviceMemoryGB && hw.deviceMemoryGB <= 8);
+
+        if (hw.safeBudgetMB <= 1600 || (hw.deviceMemoryGB && hw.deviceMemoryGB <= 4)) {
+          hw.detectedTier = "ultra-low";
+        } else if (!hw.shaderF16 || hw.safeBudgetMB <= 3800 || (hw.deviceMemoryGB && hw.deviceMemoryGB <= 8)) {
+          hw.detectedTier = "low";
+        } else {
+          hw.detectedTier = "full";
+        }
 
         hw.summary = hw.shaderF16
-          ? `WebGPU + FP16 active (${hw.adapterName}). Estimated safe budget: ~${(hw.safeBudgetMB / 1024).toFixed(1)} GB. ${hw.isLowEndDevice ? "Low-Memory Mode recommended for 3B–8B models." : "Ready for 3B–8B models."}`
-          : `WebGPU active without 'shader-f16' (${hw.adapterName}). Automatically using FP32 safe weights or Universal WASM.`;
+          ? `WebGPU + FP16 active (${hw.adapterName}). Estimated safe budget: ~${(hw.safeBudgetMB / 1024).toFixed(1)} GB.`
+          : `WebGPU active without 'shader-f16' (${hw.adapterName}). Using FP32 safe weights or Universal WASM.`;
       } catch (err) {
         hw.webgpu = false;
         hw.shaderF16 = false;
         hw.safeBudgetMB = Math.min(2400, Math.round(ramMB * 0.35));
-        hw.isLowEndDevice = true;
+        hw.detectedTier = "low";
         hw.summary = `WebGPU unavailable (${err.message}). Universal ONNX WebAssembly mode is active.`;
       }
 
-      applyAutoLowMemDefaults();
+      applyAutoMemoryProfile();
       updateHardwareBadges();
     }
 
-    function isLowMemActive() {
-      if (state.settings.lowMemMode === "on") return true;
-      if (state.settings.lowMemMode === "off") return false;
-      return state.hw.isLowEndDevice;
+    function getActiveMemoryTier() {
+      if (state.settings.memoryProfile && state.settings.memoryProfile !== "auto") {
+        return state.settings.memoryProfile;
+      }
+      return state.hw.detectedTier || "low";
     }
 
-    function applyAutoLowMemDefaults() {
-      if (state.settings.lowMemMode === "auto") {
-        if (state.hw.isLowEndDevice) {
-          state.settings.contextWindow = Math.min(state.settings.contextWindow, 1536);
-          state.settings.prefillChunkSize = Math.min(state.settings.prefillChunkSize, 128);
+    function isLowMemActive() {
+      const tier = getActiveMemoryTier();
+      return tier === "ultra-low" || tier === "low";
+    }
+
+    function applyAutoMemoryProfile() {
+      const tier = getActiveMemoryTier();
+      if (state.settings.memoryProfile === "auto") {
+        if (tier === "ultra-low") {
+          state.settings.contextWindow = 1024;
+          state.settings.prefillChunkSize = 64;
+        } else if (tier === "low") {
+          state.settings.contextWindow = 1536;
+          state.settings.prefillChunkSize = 128;
+        } else {
+          state.settings.contextWindow = 4096;
+          state.settings.prefillChunkSize = 512;
         }
       }
       syncParamsUI();
@@ -2002,12 +1961,12 @@
 
     function updateHardwareBadges() {
       const hw = state.hw;
-      const lowMem = isLowMemActive();
-      const badgeText = hw.webgpu
-        ? (lowMem ? "WebGPU · Low-Mem" : "WebGPU")
-        : "WASM · Low-Mem";
+      const tier = getActiveMemoryTier();
+      const tierLabel = tier === "ultra-low" ? "Ultra-Low" : (tier === "low" ? "Low-Mem" : "Full");
+      const badgeText = hw.webgpu ? `WebGPU · ${tierLabel}` : `WASM · ${tierLabel}`;
+
       document.getElementById("header-hw-text").textContent = badgeText;
-      document.getElementById("sidebar-hw-tag").textContent = lowMem ? "Low-Mem" : "Standard";
+      document.getElementById("sidebar-hw-tag").textContent = tierLabel;
 
       const dotClass = hw.webgpu ? "status-dot" : "status-dot amber";
       document.getElementById("header-hw-dot").className = dotClass;
@@ -2028,16 +1987,16 @@
       if (engine === "webllm" && !state.hw.webgpu && state.settings.backendOverride !== "wasm") {
         return { status: "exceeds", label: "Needs GPU" };
       }
-      if (effectiveEst <= budget * 0.72) return { status: "safe", label: "Safe" };
+      if (effectiveEst <= budget * 0.75) return { status: "safe", label: "Safe" };
       if (effectiveEst <= budget * 1.15) return { status: "tight", label: "Tight Fit" };
       return { status: "exceeds", label: "Heavy" };
     }
 
     // =========================================================================
-    // 2. MODEL CATALOG RESOLUTION & CACHE CHECKING
+    // 5. MODEL CATALOG RESOLUTION & CACHE CHECKING
     // =========================================================================
     async function refreshModelCatalog() {
-      const prebuilt = webllm.prebuiltAppConfig?.model_list || [];
+      const prebuilt = webllm?.prebuiltAppConfig?.model_list || [];
       const lowMem = isLowMemActive();
       const resolved = [];
 
@@ -2051,7 +2010,7 @@
             const f32Candidate = resolvedId
               .replace("-q3f16_1-MLC", "-q4f32_1-MLC")
               .replace("-q4f16_1-MLC", "-q4f32_1-MLC");
-            if (prebuilt.some(p => p.model_id === f32Candidate)) {
+            if (!prebuilt.length || prebuilt.some(p => p.model_id === f32Candidate)) {
               resolvedId = f32Candidate;
               estMB = Math.round(estMB * 1.3);
             }
@@ -2073,7 +2032,6 @@
         });
       }
 
-      // Append any user-added custom MLC model IDs
       for (const customId of (state.settings.customModels || [])) {
         if (!resolved.some(m => m.id === customId)) {
           const cached = await checkWebllmCached(customId);
@@ -2101,6 +2059,7 @@
 
       renderModelPopover();
       updateHeaderModelPill();
+      updateHeroModelPill();
       updateComposerStatus();
     }
 
@@ -2120,6 +2079,7 @@
     }
 
     async function checkWebllmCached(modelId) {
+      if (!webllm) return false;
       try {
         return await webllm.hasModelInCache(modelId, webllm.prebuiltAppConfig);
       } catch (e) {
@@ -2139,11 +2099,32 @@
       document.getElementById("header-engine-tag").textContent = `${engLabel} · ${m.fit?.label || "Ready"}`;
     }
 
+    function updateHeroModelPill() {
+      const m = getSelectedModel();
+      if (!m) return;
+      const isLoaded = state.loadedModelId === m.id;
+      const dot = document.getElementById("hero-model-dot");
+      const summary = document.getElementById("hero-model-summary");
+      const loadBtn = document.getElementById("hero-load-btn");
+
+      dot.className = `status-dot ${isLoaded || m.cached ? "" : "amber"}`;
+      let statusText = `${m.sizeLabel} · Will cache offline`;
+      if (isLoaded) statusText = `Loaded in memory (${state.activeBackendTag})`;
+      else if (m.cached) statusText = `Cached offline (${m.sizeLabel})`;
+
+      summary.innerHTML = `<strong>${escapeHtml(m.name)}</strong> · ${escapeHtml(statusText)}`;
+      loadBtn.classList.toggle("hidden", isLoaded);
+    }
+
     function renderModelPopover() {
       const listEl = document.getElementById("model-popover-list");
       const query = (document.getElementById("model-filter-input")?.value || "").trim().toLowerCase();
 
-      const match = (m) => !query || m.name.toLowerCase().includes(query) || m.id.toLowerCase().includes(query) || (m.desc || "").toLowerCase().includes(query);
+      const match = (m) =>
+        !query ||
+        m.name.toLowerCase().includes(query) ||
+        m.id.toLowerCase().includes(query) ||
+        (m.desc || "").toLowerCase().includes(query);
 
       const universal = state.models.filter(m => m.engine === "onnx" && match(m));
       const gpuModels = state.models.filter(m => m.engine === "webllm" && match(m));
@@ -2152,9 +2133,7 @@
         if (!items.length) return "";
         const rows = items.map(m => {
           const isSelected = m.id === state.settings.selectedModelId;
-          const fitBadge = m.fit
-            ? `<span class="fit-pill ${m.fit.status}">${m.fit.label}</span>`
-            : "";
+          const fitBadge = m.fit ? `<span class="fit-pill ${m.fit.status}">${m.fit.label}</span>` : "";
           return `
             <button class="model-option-row" onclick="selectModel('${escapeHtml(m.id)}')">
               <div class="model-opt-info">
@@ -2176,8 +2155,8 @@
       };
 
       let extraPrebuiltHtml = "";
-      if (query.length >= 2) {
-        const allPrebuilt = webllm.prebuiltAppConfig?.model_list || [];
+      if (query.length >= 2 && webllm?.prebuiltAppConfig?.model_list) {
+        const allPrebuilt = webllm.prebuiltAppConfig.model_list;
         const matches = allPrebuilt
           .filter(p => p.model_id.toLowerCase().includes(query) && !state.models.some(m => m.id === p.model_id))
           .slice(0, 12);
@@ -2187,7 +2166,7 @@
               <button class="model-option-row" onclick="selectCustomPrebuilt('${escapeHtml(p.model_id)}')">
                 <div class="model-opt-info">
                   <div class="model-opt-title"><span class="mono" style="font-size: 12px;">${escapeHtml(p.model_id)}</span></div>
-                  <div class="model-opt-desc">Click to load prebuilt MLC weights</div>
+                  <div class="model-opt-desc">Click to select prebuilt MLC weights</div>
                 </div>
               </button>
             `).join("");
@@ -2208,11 +2187,6 @@
       await refreshModelCatalog();
       await window.selectModel(modelId);
     };
-
-      listEl.innerHTML =
-        buildGroup("Universal Engine (Works on All Devices · CPU/GPU)", universal) +
-        buildGroup("WebGPU Accelerated (Requires Compatible GPU)", gpuModels);
-    }
 
     window.toggleModelPopover = function(e) {
       e.stopPropagation();
@@ -2254,12 +2228,12 @@
       saveSettings();
       document.getElementById("model-popover").classList.add("hidden");
       updateHeaderModelPill();
+      updateHeroModelPill();
       updateComposerStatus();
-      renderThread();
     };
 
     // =========================================================================
-    // 3. DUAL-ENGINE MODEL LOADING & 1-CLICK SMART AUTO-RECOVERY
+    // 6. DUAL-ENGINE LOADING & 1-CLICK SMART AUTO-RECOVERY
     // =========================================================================
     window.loadSelectedModel = async function() {
       if (state.isLoadingModel || state.isGenerating) return;
@@ -2306,7 +2280,7 @@
         document.getElementById("header-unload-btn").classList.remove("hidden");
 
         await refreshModelCatalog();
-        renderThread();
+        updateHeroModelPill();
         showToast(`${model.name} ready (${state.activeBackendTag})`);
       } catch (err) {
         console.error("Load error:", err);
@@ -2322,15 +2296,17 @@
 
     async function initWebllmEngine(model, setProgress) {
       if (state.settings.backendOverride === "wasm") {
-        throw new Error("Compute Backend is set to WASM. Pick a Universal Engine model (like Qwen 2.5 3B Universal) or switch Backend to Auto.");
+        throw new Error("Compute Backend is set to WASM. Select a Universal Engine model (such as Qwen 2.5 3B Universal) or switch Compute Backend to Auto.");
       }
       if (!state.hw.webgpu) {
-        throw new Error("WebGPU is unavailable in this browser. Switch to the Universal Engine.");
+        throw new Error("WebGPU is unavailable on this browser/device. Switch to the Universal Engine.");
       }
 
+      const wllm = await ensureWebllm();
       let targetId = model.id;
-      const prebuilt = webllm.prebuiltAppConfig?.model_list || [];
+      const prebuilt = wllm.prebuiltAppConfig?.model_list || [];
       const forceF32 = state.settings.backendOverride === "webgpu-f32" || !state.hw.shaderF16;
+
       if (forceF32 && (targetId.includes("-q4f16_1-MLC") || targetId.includes("-q3f16_1-MLC"))) {
         const f32Candidate = targetId
           .replace("-q3f16_1-MLC", "-q4f32_1-MLC")
@@ -2343,14 +2319,14 @@
       const ctxSize = parseInt(state.settings.contextWindow, 10) || 1536;
       const chunkSize = parseInt(state.settings.prefillChunkSize, 10) || 128;
 
-      state.webllmEngine = await webllm.CreateMLCEngine(targetId, {
-        appConfig: webllm.prebuiltAppConfig,
+      state.webllmEngine = await wllm.CreateMLCEngine(targetId, {
+        appConfig: wllm.prebuiltAppConfig,
         chatOpts: {
           context_window_size: ctxSize,
           prefill_chunk_size: chunkSize
         },
         initProgressCallback: (rep) => {
-          setProgress((rep.progress || 0) * 100, rep.text || `Compiling ${model.name} (ctx ${ctxSize})...`);
+          setProgress((rep.progress || 0) * 100, rep.text || `Compiling ${model.name} (${ctxSize} ctx)...`);
         }
       });
 
@@ -2362,6 +2338,10 @@
       let device = state.hw.webgpu ? "webgpu" : "wasm";
       if (state.settings.backendOverride === "wasm") device = "wasm";
       else if (state.settings.backendOverride.startsWith("webgpu")) device = "webgpu";
+
+      const wasmThreads = getActiveMemoryTier() === "ultra-low"
+        ? 1
+        : Math.min(4, Math.max(1, Math.floor((state.hw.cpuCores || 4) / 2)));
 
       try {
         const worker = createOnnxBlobWorker();
@@ -2381,7 +2361,7 @@
               }
             } else if (msg.type === "loaded") {
               state.onnxWorker = worker;
-              state.activeBackendTag = msg.device === "webgpu" ? "ONNX WebGPU" : "ONNX WASM";
+              state.activeBackendTag = msg.device === "webgpu" ? "ONNX WebGPU" : `ONNX WASM (${wasmThreads}t)`;
               setProgress(100, `${model.name} ready`);
               resolve();
             } else if (msg.type === "error") {
@@ -2392,18 +2372,23 @@
 
           worker.onerror = (err) => {
             worker.terminate();
-            reject(new Error(err.message || "Worker restricted"));
+            reject(new Error(err.message || "Worker blocked"));
           };
 
           worker.postMessage({
             type: "load",
             modelId: model.id,
             dtype: model.dtype || "q4",
-            device
+            device,
+            wasmThreads
           });
         });
       } catch (workerErr) {
-        // Automatic main-thread fallback if Blob Web Worker is restricted by environment
+        // Seamless main-thread fallback if Blob Web Worker is restricted
+        const tf = await ensureTransformers();
+        if (tf.env?.backends?.onnx?.wasm) {
+          tf.env.backends.onnx.wasm.numThreads = wasmThreads;
+        }
         const files = new Map();
         const progress_callback = (p) => {
           if (p.status === "progress" && p.file) {
@@ -2415,103 +2400,89 @@
         };
 
         try {
-          state.onnxMainGenerator = await pipeline("text-generation", model.id, {
+          state.onnxMainGenerator = await tf.pipeline("text-generation", model.id, {
             dtype: model.dtype || "q4",
             device,
             progress_callback
           });
-          state.activeBackendTag = device === "webgpu" ? "ONNX WebGPU" : "ONNX WASM";
+          state.activeBackendTag = device === "webgpu" ? "ONNX WebGPU" : `ONNX WASM (${wasmThreads}t)`;
         } catch (e) {
-          state.onnxMainGenerator = await pipeline("text-generation", model.id, {
+          state.onnxMainGenerator = await tf.pipeline("text-generation", model.id, {
             dtype: model.dtype || "q4",
             device: "wasm",
             progress_callback
           });
-          state.activeBackendTag = "ONNX WASM";
+          state.activeBackendTag = `ONNX WASM (${wasmThreads}t)`;
         }
         setProgress(100, `${model.name} ready`);
       }
     }
 
     function createOnnxBlobWorker() {
-      const code = `
-        import { pipeline, env, TextStreamer, InterruptableStoppingCriteria } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0";
-
-        env.allowLocalModels = false;
-        env.useBrowserCache = true;
-
-        let generator = null;
-        let stopper = null;
-
-        self.onmessage = async (e) => {
-          const msg = e.data;
-          if (msg.type === "load") {
-            try {
-              const progress_callback = (data) => self.postMessage({ type: "progress", data });
-              let activeDevice = msg.device || "wasm";
-              try {
-                generator = await pipeline("text-generation", msg.modelId, {
-                  dtype: msg.dtype || "q4",
-                  device: activeDevice,
-                  progress_callback
-                });
-              } catch (gpuErr) {
-                if (activeDevice !== "wasm") {
-                  activeDevice = "wasm";
-                  generator = await pipeline("text-generation", msg.modelId, {
-                    dtype: msg.dtype || "q4",
-                    device: "wasm",
-                    progress_callback
-                  });
-                } else {
-                  throw gpuErr;
-                }
-              }
-              self.postMessage({ type: "loaded", device: activeDevice });
-            } catch (err) {
-              self.postMessage({ type: "error", error: err?.message || String(err) });
-            }
-          }
-
-          if (msg.type === "generate") {
-            if (!generator) {
-              self.postMessage({ type: "gen_error", error: "Generator not initialized" });
-              return;
-            }
-            try {
-              stopper = new InterruptableStoppingCriteria();
-              const promptText = generator.tokenizer.apply_chat_template(msg.messages, {
-                tokenize: false,
-                add_generation_prompt: true
-              });
-
-              const streamer = new TextStreamer(generator.tokenizer, {
-                skip_prompt: true,
-                skip_special_tokens: true,
-                callback_function: (token) => self.postMessage({ type: "token", token })
-              });
-
-              await generator(promptText, {
-                max_new_tokens: msg.max_tokens || 1024,
-                temperature: Math.max(0.05, msg.temperature || 0.7),
-                top_p: msg.top_p || 0.9,
-                do_sample: (msg.temperature || 0.7) > 0.05,
-                streamer,
-                stopping_criteria: [stopper]
-              });
-
-              self.postMessage({ type: "done" });
-            } catch (err) {
-              self.postMessage({ type: "gen_error", error: err?.message || String(err) });
-            }
-          }
-
-          if (msg.type === "interrupt") {
-            if (stopper) stopper.interrupt();
-          }
-        };
-      `;
-      const blob = new Blob([code], { type: "application/javascript" });
+      // Safe string array concatenation with zero nested backtick hazards
+      const lines = [
+        'import { pipeline, env, TextStreamer, InterruptableStoppingCriteria } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.0";',
+        'env.allowLocalModels = false;',
+        'env.useBrowserCache = true;',
+        'let generator = null;',
+        'let stopper = null;',
+        'self.onmessage = async (e) => {',
+        '  const msg = e.data;',
+        '  if (msg.type === "load") {',
+        '    try {',
+        '      if (env.backends && env.backends.onnx && env.backends.onnx.wasm && msg.wasmThreads) {',
+        '        env.backends.onnx.wasm.numThreads = msg.wasmThreads;',
+        '      }',
+        '      const progress_callback = (data) => self.postMessage({ type: "progress", data });',
+        '      let activeDevice = msg.device || "wasm";',
+        '      try {',
+        '        generator = await pipeline("text-generation", msg.modelId, {',
+        '          dtype: msg.dtype || "q4",',
+        '          device: activeDevice,',
+        '          progress_callback',
+        '        });',
+        '      } catch (gpuErr) {',
+        '        if (activeDevice !== "wasm") {',
+        '          activeDevice = "wasm";',
+        '          generator = await pipeline("text-generation", msg.modelId, {',
+        '            dtype: msg.dtype || "q4",',
+        '            device: "wasm",',
+        '            progress_callback',
+        '          });',
+        '        } else { throw gpuErr; }',
+        '      }',
+        '      self.postMessage({ type: "loaded", device: activeDevice });',
+        '    } catch (err) {',
+        '      self.postMessage({ type: "error", error: (err && err.message) ? err.message : String(err) });',
+        '    }',
+        '  }',
+        '  if (msg.type === "generate") {',
+        '    if (!generator) { self.postMessage({ type: "gen_error", error: "Generator not initialized" }); return; }',
+        '    try {',
+        '      stopper = new InterruptableStoppingCriteria();',
+        '      const promptText = generator.tokenizer.apply_chat_template(msg.messages, { tokenize: false, add_generation_prompt: true });',
+        '      const streamer = new TextStreamer(generator.tokenizer, {',
+        '        skip_prompt: true,',
+        '        skip_special_tokens: true,',
+        '        callback_function: (token) => self.postMessage({ type: "token", token })',
+        '      });',
+        '      await generator(promptText, {',
+        '        max_new_tokens: msg.max_tokens || 1024,',
+        '        temperature: Math.max(0.05, msg.temperature || 0.7),',
+        '        top_p: msg.top_p || 0.9,',
+        '        do_sample: (msg.temperature || 0.7) > 0.05,',
+        '        streamer,',
+        '        stopping_criteria: [stopper]',
+        '      });',
+        '      self.postMessage({ type: "done" });',
+        '    } catch (err) {',
+        '      self.postMessage({ type: "gen_error", error: (err && err.message) ? err.message : String(err) });',
+        '    }',
+        '  }',
+        '  if (msg.type === "interrupt" && stopper) { stopper.interrupt(); }',
+        '};'
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "application/javascript" });
       const url = URL.createObjectURL(blob);
       const worker = new Worker(url, { type: "module" });
       URL.revokeObjectURL(url);
@@ -2523,14 +2494,14 @@
       const low = raw.toLowerCase();
 
       let title = `Unable to load ${model.name}`;
-      let desc = "Your browser or GPU driver encountered a memory or shader limit with this model.";
+      let desc = "Your browser or GPU driver hit a memory or shader limit. Click 'Switch to Compatible Model' to run a compact model reliably.";
 
       if (low.includes("shader-f16") || low.includes("f16")) {
         title = "GPU Missing FP16 Shader Support";
-        desc = "Your GPU driver does not support the 'shader-f16' extension required by this model. Switch to the Universal Engine, which runs on 100% of browsers and devices.";
+        desc = "Your GPU driver lacks 'shader-f16'. Click 'Switch to Compatible Model' to run on the Universal Engine (works on 100% of devices).";
       } else if (low.includes("outofmemory") || low.includes("oom") || low.includes("buffer") || low.includes("allocation")) {
-        title = "GPU Memory (VRAM) Limit Exceeded";
-        desc = "This model exceeded your browser's GPU memory limit. Switch to a compact Universal Engine model (~135–240 MB) for smooth offline execution.";
+        title = "Device Memory / VRAM Limit Exceeded";
+        desc = "This model exceeded your browser's memory limit. Try enabling Ultra-Low-Mem (1024 ctx) or click 'Switch to Compatible Model'.";
       }
 
       document.getElementById("recovery-title").textContent = title;
@@ -2545,12 +2516,26 @@
 
     window.triggerSmartRecovery = async function() {
       dismissRecovery();
+      await window.unloadActiveModel(true);
       const cachedUniversal = state.models.find(m => m.engine === "onnx" && m.cached);
       state.settings.selectedModelId = cachedUniversal
         ? cachedUniversal.id
         : "HuggingFaceTB/SmolLM2-360M-Instruct";
       saveSettings();
       updateHeaderModelPill();
+      updateHeroModelPill();
+      await window.loadSelectedModel();
+    };
+
+    window.enableUltraLowAndRetry = async function() {
+      dismissRecovery();
+      state.settings.memoryProfile = "ultra-low";
+      state.settings.contextWindow = 1024;
+      state.settings.prefillChunkSize = 64;
+      saveSettings();
+      syncParamsUI();
+      updateHardwareBadges();
+      await refreshModelCatalog();
       await window.loadSelectedModel();
     };
 
@@ -2573,32 +2558,72 @@
         document.getElementById("unload-model-btn").disabled = true;
         document.getElementById("header-unload-btn").classList.add("hidden");
         updateComposerStatus();
-        renderThread();
+        updateHeroModelPill();
         showToast("VRAM / RAM freed");
       } else {
         document.getElementById("header-unload-btn").classList.add("hidden");
-        // Yield a brief tick so WebGPU/WASM buffers can be garbage-collected before loading a larger model
-        await new Promise(r => setTimeout(r, 80));
+        // Brief yield so WebGPU/WASM buffers can be garbage-collected before loading next model
+        await new Promise(r => setTimeout(r, 90));
       }
     };
 
     // =========================================================================
-    // 4. STREAMING GENERATION (rAF-BATCHED, AUTO-LOAD ON SEND, SMART SCROLL)
+    // 7. STREAMING GENERATION & SLIDING-WINDOW CONTEXT BUDGETING
     // =========================================================================
     window.onActionBtnClick = function() {
-      if (state.isGenerating) {
-        window.stopGeneration();
-      } else {
-        window.sendMessage();
-      }
+      if (state.isGenerating) window.stopGeneration();
+      else window.sendMessage();
     };
 
     window.sendStarter = function(text) {
       const input = document.getElementById("composer-input");
       input.value = text;
       resizeTextarea(input);
+      updateActionBtnAppearance();
+      window.sendMessage();
+    };
+
+    window.sendMessage = async function() {
+      if (state.isGenerating || state.isLoadingModel) return;
+      const input = document.getElementById("composer-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const model = getSelectedModel();
+      if (!model) return;
+
+      if (state.loadedModelId !== model.id || (!state.webllmEngine && !state.onnxWorker && !state.onnxMainGenerator)) {
+        await window.loadSelectedModel();
+        if (state.loadedModelId !== model.id) return;
+      }
+
+      const session = getActiveSession();
+      if (!session) return;
+
+      if (session.messages.length === 0) {
+        session.title = text.length > 42 ? text.slice(0, 42) + "..." : text;
+      }
+
+      session.messages.push({
+        id: uid(),
+        role: "user",
+        content: text,
+        timestamp: Date.now()
+      });
+      session.updatedAt = Date.now();
+
+      input.value = "";
+      resizeTextarea(input);
+      updateActionBtnAppearance();
+      saveSessions();
+      renderGroupedHistory();
+      renderThread();
+
+      await runAssistantStream(session);
+    };
+
     function estimateTokens(str) {
-      return Math.ceil((str || "").length / 3.8);
+      return Math.ceil((str || "").length / 3.6);
     }
 
     function buildContextMessages(session) {
@@ -2609,7 +2634,7 @@
 
       let usedTokens = estimateTokens(sysPrompt);
       const selected = [];
-      const allMsgs = session.messages.slice(0, -1); // exclude current empty assistant msg
+      const allMsgs = session.messages.slice(0, -1);
 
       if (state.settings.slidingWindow) {
         for (let i = allMsgs.length - 1; i >= 0; i--) {
@@ -2751,12 +2776,13 @@
             });
           });
         } else if (state.activeEngineType === "onnx" && state.onnxMainGenerator) {
-          state.onnxStoppingCriteria = new InterruptableStoppingCriteria();
+          const tf = await ensureTransformers();
+          state.onnxStoppingCriteria = new tf.InterruptableStoppingCriteria();
           const promptText = state.onnxMainGenerator.tokenizer.apply_chat_template(messages, {
             tokenize: false,
             add_generation_prompt: true
           });
-          const streamer = new TextStreamer(state.onnxMainGenerator.tokenizer, {
+          const streamer = new tf.TextStreamer(state.onnxMainGenerator.tokenizer, {
             skip_prompt: true,
             skip_special_tokens: true,
             callback_function: (tok) => handleToken(tok)
@@ -2840,7 +2866,7 @@
     }
 
     // =========================================================================
-    // 5. CHATGPT MARKDOWN RENDERER & CODE BLOCKS
+    // 8. CHATGPT MARKDOWN RENDERER & CODE BLOCKS
     // =========================================================================
     function renderMarkdown(src) {
       if (!src) return "";
@@ -2996,45 +3022,35 @@
     }
 
     // =========================================================================
-    // 6. THREAD, EMPTY STATE & CHRONOLOGICAL HISTORY RENDERING
+    // 9. THREAD, EMPTY STATE & CHRONOLOGICAL HISTORY RENDERING
     // =========================================================================
     function renderThread() {
-      const container = document.getElementById("thread-container");
+      const heroEl = document.getElementById("empty-hero");
+      const listEl = document.getElementById("messages-list");
       const startersRow = document.getElementById("starter-pills-row");
-      container.innerHTML = "";
 
       const session = getActiveSession();
       const isEmpty = !session || session.messages.length === 0;
+
+      heroEl.classList.toggle("hidden", !isEmpty);
       startersRow.classList.toggle("hidden", !isEmpty);
+      listEl.classList.toggle("hidden", isEmpty);
 
       if (isEmpty) {
-        const model = getSelectedModel();
-        const isLoaded = model && state.loadedModelId === model.id;
-        let statusText = "Ready to download";
-        if (isLoaded) statusText = `Loaded in memory (${state.activeBackendTag})`;
-        else if (model?.cached) statusText = `Cached offline (${model.sizeLabel})`;
-        else if (model) statusText = `${model.sizeLabel} · Will cache offline`;
-
-        container.innerHTML = `
-          <div class="empty-hero">
-            <h1>What can I help with?</h1>
-            <div class="hero-model-pill">
-              <span class="status-dot ${isLoaded ? "" : (model?.cached ? "" : "amber")}"></span>
-              <span><strong>${escapeHtml(model?.name || "Model")}</strong> · ${escapeHtml(statusText)}</span>
-              ${!isLoaded ? `<button class="hero-load-btn" onclick="loadSelectedModel()">Load Model</button>` : ""}
-            </div>
-          </div>
-        `;
+        updateHeroModelPill();
+        updateContextBudgetPill();
         return;
       }
 
+      listEl.innerHTML = "";
       session.messages.forEach((m, idx) => {
         appendMessageDOM(m, idx, false);
       });
+      updateContextBudgetPill();
     }
 
     function appendMessageDOM(msg, index, streaming) {
-      const container = document.getElementById("thread-container");
+      const container = document.getElementById("messages-list");
       const block = document.createElement("div");
       block.className = `msg-block ${msg.role}`;
 
@@ -3140,12 +3156,7 @@
       const startOfYesterday = startOfToday - 86400000;
       const startOf7Days = startOfToday - 7 * 86400000;
 
-      const groups = {
-        "Today": [],
-        "Yesterday": [],
-        "Previous 7 Days": [],
-        "Older": []
-      };
+      const groups = { "Today": [], "Yesterday": [], "Previous 7 Days": [], "Older": [] };
 
       filtered.forEach(s => {
         const ts = s.updatedAt || Date.now();
@@ -3182,7 +3193,7 @@
     };
 
     // =========================================================================
-    // 7. CACHE MANAGER MODAL
+    // 10. CACHE MANAGER MODAL
     // =========================================================================
     window.openCacheModal = async function() {
       closeFloatingPanels();
@@ -3237,7 +3248,8 @@
           await window.unloadActiveModel(true);
         }
         if (engine === "webllm") {
-          await webllm.deleteModelAllInfoInCache(modelId, webllm.prebuiltAppConfig);
+          const wllm = await ensureWebllm();
+          await wllm.deleteModelAllInfoInCache(modelId, wllm.prebuiltAppConfig);
         } else if (typeof caches !== "undefined") {
           const keys = await caches.keys();
           for (const k of keys) {
@@ -3260,19 +3272,14 @@
     };
 
     // =========================================================================
-    // 8. CONVERSATION ACTIONS, SIDEBAR, MODALS & UTILITIES
+    // 11. CONVERSATION ACTIONS, SIDEBAR, SETTINGS & UTILITIES
     // =========================================================================
     window.createNewChat = async function(render = true) {
       if (state.isGenerating) window.stopGeneration();
       if (state.webllmEngine) {
         try { await state.webllmEngine.resetChat(); } catch (e) {}
       }
-      const s = {
-        id: uid(),
-        title: "New chat",
-        updatedAt: Date.now(),
-        messages: []
-      };
+      const s = { id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] };
       state.sessions.unshift(s);
       state.activeSessionId = s.id;
       saveSessions();
@@ -3416,7 +3423,8 @@
     }
     window.closeMobileSidebar = closeMobileSidebar;
 
-    window.toggleFloatingPanel = function(id) {
+    window.toggleFloatingPanel = function(id, e) {
+      if (e) e.stopPropagation();
       const el = document.getElementById(id);
       const willOpen = el.classList.contains("hidden");
       closeFloatingPanels();
@@ -3432,15 +3440,10 @@
     function updateComposerStatus() {
       const m = getSelectedModel();
       const chip = document.getElementById("composer-mem-status");
-      if (state.isLoadingModel) {
-        chip.textContent = "Loading weights...";
-      } else if (m && state.loadedModelId === m.id) {
-        chip.textContent = `${m.name} active · ${state.activeBackendTag}`;
-      } else if (m?.cached) {
-        chip.textContent = `${m.name} cached offline`;
-      } else if (m) {
-        chip.textContent = `${m.name} (${m.sizeLabel})`;
-      }
+      if (state.isLoadingModel) chip.textContent = "Loading weights...";
+      else if (m && state.loadedModelId === m.id) chip.textContent = `${m.name} active · ${state.activeBackendTag}`;
+      else if (m?.cached) chip.textContent = `${m.name} cached offline`;
+      else if (m) chip.textContent = `${m.name} (${m.sizeLabel})`;
     }
 
     function updateActionBtnAppearance() {
@@ -3464,9 +3467,7 @@
 
     window.onPersonaChange = function(val) {
       state.settings.persona = val;
-      if (PERSONAS[val]) {
-        state.settings.systemPrompt = PERSONAS[val];
-      }
+      if (PERSONAS[val]) state.settings.systemPrompt = PERSONAS[val];
       saveSettings();
       syncParamsUI();
       updateContextBudgetPill();
@@ -3478,12 +3479,16 @@
       updateContextBudgetPill();
     };
 
-    window.onLowMemModeChange = async function(mode) {
-      state.settings.lowMemMode = mode;
-      if (mode === "on" || (mode === "auto" && state.hw.isLowEndDevice)) {
+    window.onMemoryProfileChange = async function(profile) {
+      state.settings.memoryProfile = profile;
+      const tier = getActiveMemoryTier();
+      if (tier === "ultra-low") {
+        state.settings.contextWindow = 1024;
+        state.settings.prefillChunkSize = 64;
+      } else if (tier === "low") {
         state.settings.contextWindow = 1536;
         state.settings.prefillChunkSize = 128;
-      } else if (mode === "off") {
+      } else {
         state.settings.contextWindow = 4096;
         state.settings.prefillChunkSize = 512;
       }
@@ -3491,15 +3496,13 @@
       syncParamsUI();
       updateHardwareBadges();
       await refreshModelCatalog();
-      renderThread();
-      showToast(`Low-Memory Mode: ${mode.toUpperCase()}`);
+      showToast(`Memory Profile: ${profile.toUpperCase()}`);
     };
 
     window.onBackendOverrideChange = async function(val) {
       state.settings.backendOverride = val;
       saveSettings();
       await refreshModelCatalog();
-      renderThread();
     };
 
     window.onToggleOption = function(key, checked) {
@@ -3525,7 +3528,7 @@
     window.resetParams = async function() {
       const { selectedModelId, customModels } = state.settings;
       state.settings = { ...DEFAULT_SETTINGS, selectedModelId, customModels };
-      applyAutoLowMemDefaults();
+      applyAutoMemoryProfile();
       saveSettings();
       syncParamsUI();
       updateHardwareBadges();
@@ -3538,56 +3541,34 @@
       document.querySelectorAll(".persona-chip").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.persona === state.settings.persona);
       });
-      const selPanelPersona = document.getElementById("sel-panelPersona");
-      if (selPanelPersona) selPanelPersona.value = state.settings.persona;
+      document.getElementById("sel-panelPersona").value = state.settings.persona;
+      document.getElementById("txt-systemPrompt").value = state.settings.systemPrompt || PERSONAS[state.settings.persona] || PERSONAS.default;
 
-      const txtSys = document.getElementById("txt-systemPrompt");
-      if (txtSys) txtSys.value = state.settings.systemPrompt || PERSONAS[state.settings.persona] || PERSONAS.default;
+      document.getElementById("sel-memoryProfile").value = state.settings.memoryProfile || "auto";
+      const tier = getActiveMemoryTier();
+      document.getElementById("lbl-lowMemBadge").textContent =
+        tier === "ultra-low" ? "Ultra-Low (4GB)" : (tier === "low" ? "Low-Mem (8GB)" : "Full (16GB+)");
 
-      const selLowMem = document.getElementById("sel-lowMemMode");
-      if (selLowMem) selLowMem.value = state.settings.lowMemMode || "auto";
-      const lblLowMem = document.getElementById("lbl-lowMemBadge");
-      if (lblLowMem) lblLowMem.textContent = isLowMemActive() ? "Active" : "Standard";
-
-      const selBackend = document.getElementById("sel-backendOverride");
-      if (selBackend) selBackend.value = state.settings.backendOverride || "auto";
-
-      const selCtx = document.getElementById("sel-contextWindow");
-      if (selCtx) selCtx.value = String(state.settings.contextWindow || 1536);
-
-      const selChunk = document.getElementById("sel-prefillChunk");
-      if (selChunk) selChunk.value = String(state.settings.prefillChunkSize || 128);
-
-      const chkSlide = document.getElementById("chk-slidingWindow");
-      if (chkSlide) chkSlide.checked = state.settings.slidingWindow !== false;
-
-      const chkTel = document.getElementById("chk-showTelemetry");
-      if (chkTel) chkTel.checked = state.settings.showTelemetry !== false;
+      document.getElementById("sel-backendOverride").value = state.settings.backendOverride || "auto";
+      document.getElementById("sel-contextWindow").value = String(state.settings.contextWindow || 1536);
+      document.getElementById("sel-prefillChunk").value = String(state.settings.prefillChunkSize || 128);
+      document.getElementById("chk-slidingWindow").checked = state.settings.slidingWindow !== false;
+      document.getElementById("chk-showTelemetry").checked = state.settings.showTelemetry !== false;
 
       document.getElementById("rng-temp").value = state.settings.temperature;
       document.getElementById("lbl-temp").textContent = state.settings.temperature;
       document.getElementById("rng-top_p").value = state.settings.top_p;
       document.getElementById("lbl-top_p").textContent = state.settings.top_p;
-
-      const rngRep = document.getElementById("rng-repPenalty");
-      if (rngRep) rngRep.value = state.settings.repetitionPenalty ?? 1.05;
-      const lblRep = document.getElementById("lbl-repPenalty");
-      if (lblRep) lblRep.textContent = state.settings.repetitionPenalty ?? 1.05;
-
-      const numMax = document.getElementById("num-maxTokens");
-      if (numMax) numMax.value = state.settings.max_tokens;
-
-      const numSeed = document.getElementById("num-seed");
-      if (numSeed) numSeed.value = state.settings.seed ?? -1;
+      document.getElementById("rng-repPenalty").value = state.settings.repetitionPenalty ?? 1.05;
+      document.getElementById("lbl-repPenalty").textContent = state.settings.repetitionPenalty ?? 1.05;
+      document.getElementById("num-maxTokens").value = state.settings.max_tokens;
+      document.getElementById("num-seed").value = state.settings.seed ?? -1;
 
       updateContextBudgetPill();
     }
 
     window.exportAllChatsJson = function() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        sessions: state.sessions
-      };
+      const payload = { exportedAt: new Date().toISOString(), sessions: state.sessions };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3633,43 +3614,6 @@
       reader.readAsText(file);
       event.target.value = "";
     };
-
-    window.onParamSlide = function(key, val) {
-      state.settings[key] = key === "max_tokens" || key === "contextWindow" || key === "historyLimit"
-        ? parseInt(val, 10)
-        : parseFloat(val);
-      const lblMap = {
-        temperature: "lbl-temp",
-        top_p: "lbl-top_p",
-        max_tokens: "lbl-max_tokens",
-        contextWindow: "lbl-contextWindow",
-        historyLimit: "lbl-historyLimit"
-      };
-      if (lblMap[key]) document.getElementById(lblMap[key]).textContent = val;
-      saveSettings();
-    };
-
-    window.resetParams = function() {
-      const { selectedModelId, customModels } = state.settings;
-      state.settings = { ...DEFAULT_SETTINGS, selectedModelId, customModels };
-      saveSettings();
-      syncParamsUI();
-      showToast("Parameters reset");
-    };
-
-    function syncParamsUI() {
-      document.getElementById("persona-select").value = state.settings.persona;
-      document.getElementById("rng-temp").value = state.settings.temperature;
-      document.getElementById("lbl-temp").textContent = state.settings.temperature;
-      document.getElementById("rng-top_p").value = state.settings.top_p;
-      document.getElementById("lbl-top_p").textContent = state.settings.top_p;
-      document.getElementById("rng-max_tokens").value = state.settings.max_tokens;
-      document.getElementById("lbl-max_tokens").textContent = state.settings.max_tokens;
-      document.getElementById("rng-contextWindow").value = state.settings.contextWindow;
-      document.getElementById("lbl-contextWindow").textContent = state.settings.contextWindow;
-      document.getElementById("rng-historyLimit").value = state.settings.historyLimit;
-      document.getElementById("lbl-historyLimit").textContent = state.settings.historyLimit;
-    }
 
     function bindEvents() {
       const input = document.getElementById("composer-input");
@@ -3717,7 +3661,7 @@
 
     function resizeTextarea(el) {
       el.style.height = "auto";
-      el.style.height = Math.min(el.scrollHeight, 200) + "px";
+      el.style.height = Math.min(el.scrollHeight, 180) + "px";
     }
 
     function scrollToBottom(instant) {
@@ -3732,7 +3676,7 @@
     };
 
     function initTheme() {
-      const saved = localStorage.getItem(STORAGE.THEME);
+      const saved = safeStorage.get(STORAGE.THEME);
       const isDark = saved ? saved === "dark" : true;
       document.documentElement.classList.toggle("dark", isDark);
       updateThemeUI(isDark);
@@ -3740,7 +3684,7 @@
 
     window.toggleTheme = function() {
       const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem(STORAGE.THEME, isDark ? "dark" : "light");
+      safeStorage.set(STORAGE.THEME, isDark ? "dark" : "light");
       updateThemeUI(isDark);
     };
 
@@ -3752,22 +3696,20 @@
 
     function loadSettings() {
       try {
-        const raw = localStorage.getItem(STORAGE.SETTINGS);
+        const raw = safeStorage.get(STORAGE.SETTINGS);
         if (raw) state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
       } catch (e) {}
     }
 
     function saveSettings() {
-      try {
-        localStorage.setItem(STORAGE.SETTINGS, JSON.stringify(state.settings));
-      } catch (e) {}
+      try { safeStorage.set(STORAGE.SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
     }
 
     function loadSessions() {
       try {
-        const raw = localStorage.getItem(STORAGE.SESSIONS);
+        const raw = safeStorage.get(STORAGE.SESSIONS);
         state.sessions = raw ? JSON.parse(raw) : [];
-        const active = localStorage.getItem(STORAGE.ACTIVE_ID);
+        const active = safeStorage.get(STORAGE.ACTIVE_ID);
         if (!state.sessions.length) {
           state.sessions.push({ id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] });
           state.activeSessionId = state.sessions[0].id;
@@ -3784,8 +3726,8 @@
 
     function saveSessions() {
       try {
-        localStorage.setItem(STORAGE.SESSIONS, JSON.stringify(state.sessions));
-        localStorage.setItem(STORAGE.ACTIVE_ID, state.activeSessionId);
+        safeStorage.set(STORAGE.SESSIONS, JSON.stringify(state.sessions));
+        safeStorage.set(STORAGE.ACTIVE_ID, state.activeSessionId);
       } catch (e) {}
     }
 
