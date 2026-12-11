@@ -5,19 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>BrowserLLM Studio — Flagship Local AI + Live Wiki RAG</title>
   <style>
-    /* =========================================================================
-       1. DESIGN TOKENS & SPRING MOTION SYSTEM
-       ========================================================================= */
     :root {
       --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
       --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
       --accent: #10a37f;
-      --accent-soft: rgba(16, 163, 127, 0.13);
-      --accent-border: rgba(16, 163, 127, 0.32);
+      --accent-soft: rgba(16, 163, 127, 0.14);
+      --accent-border: rgba(16, 163, 127, 0.34);
 
       --bg-main: #ffffff;
       --bg-sidebar: #f9f9f9;
@@ -128,9 +124,6 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(142, 142, 142, 0.28); border-radius: 999px; }
 
-    /* =========================================================================
-       2. KEYFRAME ANIMATIONS & REDUCED MOTION
-       ========================================================================= */
     @keyframes popoverIn {
       from { opacity: 0; transform: translateY(-6px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -139,10 +132,7 @@
       from { opacity: 0; transform: translateY(6px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes modalBackdropIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes modalBackdropIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes modalBoxIn {
       from { opacity: 0; transform: translateY(10px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -167,9 +157,6 @@
       }
     }
 
-    /* =========================================================================
-       3. APP SHELL & COLLAPSIBLE 260PX SIDEBAR
-       ========================================================================= */
     .app-shell {
       display: flex;
       width: 100%;
@@ -277,7 +264,6 @@
       padding: 6px 10px 6px 30px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.18s ease;
     }
     .sidebar-search input:focus { border-color: var(--accent); }
 
@@ -307,7 +293,6 @@
       font-size: 13px;
       cursor: pointer;
       animation: floatUpIn 0.25s var(--ease-spring) backwards;
-      transition: background-color 0.16s ease;
     }
     .chat-item:hover { background: var(--bg-hover); }
     .chat-item.active { background: var(--bg-surface); font-weight: 500; }
@@ -383,10 +368,7 @@
     .sb-nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
     .sb-nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
 
-    /* =========================================================================
-       4. MAIN COLUMN & MINIMALIST 52PX TOP BAR
-       ========================================================================= */
-    .main-column {
+    .main-area {
       flex: 1 1 auto;
       min-width: 0;
       height: 100%;
@@ -477,9 +459,6 @@
     }
     .quick-control-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-strong); }
 
-    /* =========================================================================
-       5. POPOVERS (MODEL SELECTOR, QUICK CONTROL CENTER, COMPOSER + TOOLS)
-       ========================================================================= */
     .popover-panel {
       position: absolute;
       top: calc(100% + 6px);
@@ -561,9 +540,6 @@
       margin: 6px 0;
     }
 
-    /* =========================================================================
-       6. CHAT VIEWPORT, HERO WELCOME SCREEN & MESSAGES
-       ========================================================================= */
     .chat-viewport {
       flex: 1 1 0%;
       min-height: 0;
@@ -766,7 +742,6 @@
       font-weight: 500;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: background-color 0.16s ease, color 0.16s ease;
     }
     .accordion-pill summary::-webkit-details-marker { display: none; }
     .accordion-pill summary:hover { background: var(--bg-hover); color: var(--text-primary); }
@@ -797,7 +772,6 @@
       white-space: pre-wrap;
     }
 
-    /* Markdown Typography */
     .prose { word-break: break-word; }
     .prose p { margin: 0 0 10px; }
     .prose p:last-child { margin-bottom: 0; }
@@ -868,9 +842,6 @@
       color: var(--text-muted);
     }
 
-    /* =========================================================================
-       7. DECLUTTERED FLOATING PILL COMPOSER
-       ========================================================================= */
     .composer-dock {
       flex: 0 0 auto;
       width: 100%;
@@ -932,11 +903,8 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .composer-pill:focus-within {
-      border-color: var(--accent);
-    }
+    .composer-pill:focus-within { border-color: var(--accent); }
 
     .active-chips-bar {
       display: flex;
@@ -1027,9 +995,6 @@
       color: var(--text-muted);
     }
 
-    /* =========================================================================
-       8. MODALS, TABS, INPUTS & TOAST
-       ========================================================================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1116,7 +1081,6 @@
       padding: 7px 10px;
       font-size: 13px;
       outline: none;
-      transition: border-color 0.16s ease;
     }
     .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); }
 
@@ -1189,6 +1153,13 @@
           </span>
           <span id="sb-kb-badge" class="badge cached">4P</span>
         </button>
+        <button type="button" class="sb-nav-btn" data-action="open-cache">
+          <span class="sb-nav-left">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>Storage &amp; Cache</span>
+          </span>
+          <span id="sb-hw-badge" style="font-size:11px;color:var(--accent);">Ready · 0</span>
+        </button>
         <button type="button" class="sb-nav-btn" data-action="open-options" data-tab="generation">
           <span class="sb-nav-left">
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
@@ -1196,21 +1167,20 @@
           </span>
           <span id="sb-mem-badge" style="font-size:11px;color:var(--text-muted);">Low-Mem</span>
         </button>
-        <button type="button" class="sb-nav-btn" data-action="open-cache">
+        <button type="button" class="sb-nav-btn" data-action="cycle-theme">
           <span class="sb-nav-left">
-            <svg class="ico ico-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            <span>Hardware &amp; Offline Cache</span>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>Theme Toggle</span>
           </span>
-          <span id="sb-hw-badge" style="font-size:11px;color:var(--accent);">Ready · 0</span>
+          <span id="sb-theme-badge" style="font-size:11px;color:var(--text-muted);">Dark</span>
         </button>
       </div>
     </aside>
 
     <!-- =====================================================================
-         2. MAIN COLUMN (52PX TOP BAR + VIEWPORT + DECLUTTERED PILL COMPOSER)
+         2. MAIN AREA
          ===================================================================== -->
-    <div class="main-column">
-      <!-- Minimalist 52px Top Bar -->
+    <div class="main-area">
       <header class="top-bar">
         <div class="top-left">
           <button type="button" id="sidebarToggleBtn" class="icon-btn" title="Toggle sidebar (Ctrl+/)">
@@ -1221,7 +1191,6 @@
             <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
 
-          <!-- Sleek Model Selector Pill -->
           <div class="model-selector-wrap">
             <button type="button" id="modelBtn" class="model-pill-btn" aria-haspopup="true" aria-expanded="false">
               <span id="top-status-dot" class="status-dot idle"></span>
@@ -1245,14 +1214,16 @@
           </div>
         </div>
 
-        <!-- Single Compact Quick Control Center Pill -->
         <div class="top-right">
+          <button type="button" id="topUnloadBtn" class="secondary-pill-btn hidden" style="color:var(--red);padding:5px 10px;" data-action="unload-model" title="Unload model from RAM/VRAM">
+            Unload VRAM
+          </button>
+
           <button type="button" id="controlBtn" class="quick-control-btn" title="Quick Control Center" aria-haspopup="true" aria-expanded="false">
             <span id="qc-dot" class="status-dot idle"></span>
             <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           </button>
 
-          <!-- Quick Control Center Popover -->
           <div id="quick-popover" class="popover-panel right hidden">
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;padding:2px 4px 6px;">
               <span>Quick Control Center</span>
@@ -1307,12 +1278,8 @@
         </div>
       </header>
 
-      <!-- ===================================================================
-           3. SCROLLABLE CHAT VIEWPORT
-           =================================================================== -->
       <main id="chat-viewport" class="chat-viewport">
         <div class="thread-inner">
-          <!-- Static Welcome Screen -->
           <div id="welcome-hero" class="welcome-hero">
             <div class="brand-emblem" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1367,17 +1334,12 @@
             </div>
           </div>
 
-          <!-- Dynamic Conversation Thread -->
           <div id="messages-stack" class="messages-stack hidden"></div>
         </div>
       </main>
 
-      <!-- ===================================================================
-           4. DECLUTTERED FLOATING PILL COMPOSER
-           =================================================================== -->
       <footer class="composer-dock">
         <div class="composer-inner">
-          <!-- Model Load Progress -->
           <div id="progress-banner" class="progress-banner hidden">
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <span id="progress-text">Preparing model...</span>
@@ -1388,7 +1350,6 @@
             </div>
           </div>
 
-          <!-- 1-Click Smart Auto-Recovery -->
           <div id="recovery-banner" class="recovery-banner hidden">
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--red);">
               <span id="recovery-title">Model Exceeded Device Memory or GPU Limits</span>
@@ -1401,19 +1362,15 @@
             </div>
           </div>
 
-          <!-- Floating Pill Composer -->
           <div class="composer-pill">
-            <!-- Dismissible active-mode chips ONLY when non-default -->
             <div id="active-chips-bar" class="active-chips-bar hidden"></div>
 
             <div class="composer-main-row">
-              <!-- Single "+" Tools & Context Button -->
               <div class="plus-btn-wrap">
                 <button type="button" id="plusBtn" class="plus-circle-btn" title="Tools & Context" aria-haspopup="true" aria-expanded="false">
                   <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
 
-                <!-- Clean Composer Tools Popover -->
                 <div id="composer-tools-popover" class="popover-panel up hidden">
                   <div class="pop-section-label">Context &amp; Tools</div>
 
@@ -1464,7 +1421,6 @@
                 </div>
               </div>
 
-              <!-- Auto-Expanding Textarea -->
               <textarea
                 id="composer-input"
                 class="composer-textarea"
@@ -1472,7 +1428,6 @@
                 placeholder="Message BrowserLLM..."
               ></textarea>
 
-              <!-- Compact Context Indicator + Circular Send/Stop -->
               <div class="composer-right-end">
                 <span id="ctx-counter" class="perf-tag" title="Estimated prompt context tokens">0/1536</span>
                 <button type="button" id="send-btn" class="send-circle-btn empty" data-action="send-or-stop" title="Send message (Enter)">
@@ -1490,14 +1445,13 @@
     </div>
   </div>
 
-  <!-- Floating Chat Context Menu -->
   <div id="chat-context-menu" class="chat-context-menu hidden"></div>
 
   <!-- =======================================================================
        MODAL 1: KNOWLEDGE & LIVE WIKIPEDIA RAG MANAGER
        ======================================================================= -->
-  <div id="knowledge-modal" class="modal-overlay hidden" data-action="close-knowledge">
-    <div class="modal-box" data-stop-propagation="true">
+  <div id="knowledge-modal" class="modal-overlay hidden" data-backdrop-close="close-knowledge">
+    <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:16px;">Knowledge &amp; Live Wikipedia RAG</strong>
         <button type="button" class="icon-btn" style="width:28px;height:28px;" data-action="close-knowledge">✕</button>
@@ -1512,7 +1466,6 @@
         </div>
       </div>
 
-      <!-- Wikipedia RAG Configuration -->
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;">
         <div>
           <div style="color:var(--text-secondary);margin-bottom:3px;">Wikipedia Language</div>
@@ -1553,7 +1506,6 @@
         <input id="kb-compress-context" type="checkbox" checked />
       </label>
 
-      <!-- Pre-Cache Topic -->
       <div>
         <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Pre-Cache Wikipedia Topic Offline</div>
         <div style="display:flex;gap:6px;">
@@ -1562,14 +1514,12 @@
         </div>
       </div>
 
-      <!-- Live Offline BM25 Tester -->
       <div>
         <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Test Live / Offline BM25 Search</div>
         <input id="kb-test-query" type="text" class="field-input" placeholder="Type a query to inspect matching chunks & relevance scores..." />
         <div id="kb-test-results" class="hidden" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;"></div>
       </div>
 
-      <!-- Smart Packs -->
       <div>
         <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Offline Smart Packs (0 MB Active RAM)</div>
         <div id="kb-packs-container" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -1585,8 +1535,8 @@
   <!-- =======================================================================
        MODAL 2: TABBED "ENGINE & AI OPTIONS" MODAL
        ======================================================================= -->
-  <div id="options-modal" class="modal-overlay hidden" data-action="close-options">
-    <div class="modal-box" data-stop-propagation="true">
+  <div id="options-modal" class="modal-overlay hidden" data-backdrop-close="close-options">
+    <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:16px;">Engine &amp; AI Options</strong>
         <button type="button" class="icon-btn" style="width:28px;height:28px;" data-action="close-options">✕</button>
@@ -1595,10 +1545,9 @@
       <div class="tab-bar">
         <button type="button" id="opt-tab-generation" class="tab-btn active" data-action="switch-opt-tab" data-tab="generation">Generation</button>
         <button type="button" id="opt-tab-memory" class="tab-btn" data-action="switch-opt-tab" data-tab="memory">Memory &amp; Performance</button>
-        <button type="button" id="opt-tab-appearance" class="tab-btn" data-action="switch-opt-tab" data-tab="appearance">Wiki RAG &amp; Appearance</button>
+        <button type="button" id="opt-tab-appearance" class="tab-btn" data-action="switch-opt-tab" data-tab="appearance">Appearance &amp; Data</button>
       </div>
 
-      <!-- Tab 1: Generation -->
       <div id="opt-pane-generation" style="display:flex;flex-direction:column;gap:11px;font-size:12.5px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
@@ -1663,7 +1612,6 @@
         </div>
       </div>
 
-      <!-- Tab 2: Memory & Performance -->
       <div id="opt-pane-memory" class="hidden" style="display:flex;flex-direction:column;gap:11px;font-size:12.5px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
@@ -1742,7 +1690,6 @@
         </div>
       </div>
 
-      <!-- Tab 3: Wiki RAG & Appearance -->
       <div id="opt-pane-appearance" class="hidden" style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <div>
@@ -1806,12 +1753,12 @@
   </div>
 
   <!-- =======================================================================
-       MODAL 3: HARDWARE & OFFLINE CACHE MANAGER
+       MODAL 3: STORAGE & CACHE MANAGER
        ======================================================================= -->
-  <div id="cache-modal" class="modal-overlay hidden" data-action="close-cache">
-    <div class="modal-box" data-stop-propagation="true">
+  <div id="cache-modal" class="modal-overlay hidden" data-backdrop-close="close-cache">
+    <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:16px;">Hardware &amp; Offline Cache Manager</strong>
+        <strong style="font-size:16px;">Storage &amp; Offline Cache Manager</strong>
         <button type="button" class="icon-btn" style="width:28px;height:28px;" data-action="close-cache">✕</button>
       </div>
 
@@ -1824,24 +1771,16 @@
   <div id="toast-banner" class="toast-banner hidden"></div>
 
   <!-- =========================================================================
-       APPLICATION JAVASCRIPT (100% SYNTAX-VERIFIED, ZERO NESTED BACKTICKS)
+       APPLICATION JAVASCRIPT
        ========================================================================= -->
   <script>
     const memoryFallback = {};
     const store = {
       get(k) {
-        try {
-          return localStorage.getItem(k);
-        } catch (err) {
-          return memoryFallback[k] || null;
-        }
+        try { return localStorage.getItem(k); } catch (err) { return memoryFallback[k] || null; }
       },
       set(k, v) {
-        try {
-          localStorage.setItem(k, v);
-        } catch (err) {
-          memoryFallback[k] = v;
-        }
+        try { localStorage.setItem(k, v); } catch (err) { memoryFallback[k] = v; }
       }
     };
 
@@ -2060,7 +1999,6 @@
         }
       });
 
-      // Input & Change listeners for controls
       document.getElementById("search-chats-input").addEventListener("input", renderHistory);
       document.getElementById("model-search-input").addEventListener("input", renderModelList);
       document.getElementById("kb-test-query").addEventListener("input", runOfflineRetrievalTest);
@@ -2106,1016 +2044,761 @@
       document.getElementById("import-kb-file").addEventListener("change", importKnowledgeFile);
       document.getElementById("import-chats-file").addEventListener("change", importAllJson);
 
-      // Unified, race-free delegated click listener
+      let backdropPointerDownTarget = null;
+      document.addEventListener("pointerdown", (e) => {
+        const target = e.target;
+        if (!target || typeof target.closest !== "function") {
+          backdropPointerDownTarget = null;
+          return;
+        }
+        if (target.closest("select, option, .modal-box, .popover-panel")) {
+          backdropPointerDownTarget = null;
+          return;
+        }
+        backdropPointerDownTarget = target.classList?.contains("modal-overlay") ? target : null;
+      }, true);
+
+      ["pointerdown", "mousedown", "click", "change"].forEach((evtName) => {
+        document.addEventListener(evtName, (e) => {
+          const t = e.target;
+          if (t && typeof t.closest === "function" && t.closest("select, option")) {
+            e.stopPropagation();
+          }
+        }, false);
+      });
+
       document.addEventListener("click", (e) => {
         const target = e.target;
         if (!target || typeof target.closest !== "function") return;
+        if (target.closest("select, option")) return;
 
-        // Top-bar & Composer primary triggers
+        if (target.classList?.contains("modal-overlay") && target.dataset.backdropClose) {
+          if (backdropPointerDownTarget === target) {
+            const closeAction = target.dataset.backdropClose;
+            backdropPointerDownTarget = null;
+            if (closeAction === "close-knowledge") closeKnowledgeModal();
+            else if (closeAction === "close-options") closeOptionsModal();
+            else if (closeAction === "close-cache") closeCacheModal();
+          }
+          return;
+        }
+        backdropPointerDownTarget = null;
+
         if (target.closest("#modelBtn")) {
-          e.preventDefault();
           e.stopPropagation();
-          togglePopover("model-popover");
+          togglePopover("model-popover", "modelBtn");
           return;
         }
         if (target.closest("#controlBtn")) {
-          e.preventDefault();
           e.stopPropagation();
-          togglePopover("quick-popover");
+          togglePopover("quick-popover", "controlBtn");
           return;
         }
         if (target.closest("#plusBtn")) {
-          e.preventDefault();
           e.stopPropagation();
-          togglePopover("composer-tools-popover");
+          togglePopover("composer-tools-popover", "plusBtn");
           return;
         }
         if (target.closest("#sidebarToggleBtn")) {
-          e.preventDefault();
           e.stopPropagation();
           toggleSidebar();
           return;
         }
         if (target.closest("#newChatBtn")) {
-          e.preventDefault();
           e.stopPropagation();
-          createNewChat(true);
+          createNewChat();
           return;
         }
 
-        // Data-action delegated commands
         const actionEl = target.closest("[data-action]");
         if (actionEl) {
-          const action = actionEl.getAttribute("data-action");
-          if (action === "close-mobile-sidebar") { closeMobileSidebar(); return; }
-          if (action === "new-chat") { createNewChat(true); return; }
-          if (action === "toggle-sidebar") { toggleSidebar(); return; }
-          if (action === "open-knowledge") { closeAllPopovers(); openKnowledgeModal(); return; }
-          if (action === "close-knowledge") { closeKnowledgeModal(); return; }
-          if (action === "open-options") { closeAllPopovers(); openOptionsModal(actionEl.getAttribute("data-tab") || "generation"); return; }
-          if (action === "close-options") { closeOptionsModal(); return; }
-          if (action === "open-cache") { closeAllPopovers(); openCacheModal(); return; }
-          if (action === "close-cache") { closeCacheModal(); return; }
-          if (action === "switch-opt-tab") { switchOptionsTab(actionEl.getAttribute("data-tab") || "generation"); return; }
-          if (action === "select-model") { selectModel(actionEl.getAttribute("data-model-id")); return; }
-          if (action === "load-custom-mlc") { addAndLoadCustomMlc(); return; }
-          if (action === "preload-model") { loadSelectedModel(); return; }
-          if (action === "unload-model") { closeAllPopovers(); unloadModel(); return; }
-          if (action === "starter") { useStarter(actionEl.getAttribute("data-prompt") || ""); return; }
-          if (action === "send-or-stop") { handleSendOrStop(); return; }
-          if (action === "hide-recovery") { hideRecovery(); return; }
-          if (action === "recover-compatible") { switchToCompatibleModel(); return; }
-          if (action === "recover-stepdown") { stepDownContextAndRetry(); return; }
-          if (action === "trigger-attach") { closeAllPopovers(); document.getElementById("quick-attach-file").click(); return; }
-          if (action === "clear-attachment") { clearAttachment(); return; }
-          if (action === "reset-rag") { setRagMode("auto"); return; }
-          if (action === "reset-persona") { setPersona("default"); return; }
-          if (action === "export-kb") { exportKnowledgeJson(); return; }
-          if (action === "trigger-import-kb") { document.getElementById("import-kb-file").click(); return; }
-          if (action === "precache-wiki") { precacheWikiTopic(); return; }
-          if (action === "clear-wiki-cache") { clearCachedWiki(); return; }
-          if (action === "toggle-pack") { toggleSmartPack(actionEl.getAttribute("data-pack-id")); return; }
-          if (action === "set-accent") { setAccent(actionEl.getAttribute("data-accent")); return; }
-          if (action === "export-workspace") { exportAllJson(); return; }
-          if (action === "trigger-import-workspace") { document.getElementById("import-chats-file").click(); return; }
-          if (action === "reset-settings") { resetSettings(); return; }
-          if (action === "delete-cached-model") { deleteCachedModel(actionEl.getAttribute("data-model-id")); return; }
-          if (action === "select-chat") { selectSession(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "chat-menu") { e.stopPropagation(); openChatContextMenu(e, actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "ctx-pin") { togglePinSession(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "ctx-rename") { startInlineRename(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "ctx-export-md") { exportSessionMarkdown(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "ctx-export-json") { exportSessionJson(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "ctx-delete") { deleteSession(actionEl.getAttribute("data-chat-id")); return; }
-          if (action === "copy-msg") { copyMessage(parseInt(actionEl.getAttribute("data-idx"), 10)); return; }
-          if (action === "edit-msg") { editUserMessage(parseInt(actionEl.getAttribute("data-idx"), 10)); return; }
-          if (action === "regen-msg") { regenerateAt(parseInt(actionEl.getAttribute("data-idx"), 10)); return; }
-          if (action === "copy-code") { copyCodeBlock(actionEl); return; }
-        }
-
-        // Prevent clicks inside modal boxes or popovers from closing them
-        if (
-          target.closest("[data-stop-propagation]") ||
-          target.closest("#model-popover") ||
-          target.closest("#quick-popover") ||
-          target.closest("#composer-tools-popover") ||
-          target.closest("#chat-context-menu")
-        ) {
+          const act = actionEl.dataset.action;
+          if (act === "toggle-sidebar") toggleSidebar();
+          else if (act === "close-mobile-sidebar") {
+            document.getElementById("sidebar").classList.add("collapsed");
+            document.getElementById("mobile-backdrop").classList.add("hidden");
+            updateSidebarTopButtons();
+          } else if (act === "new-chat") createNewChat();
+          else if (act === "cycle-theme") cycleTheme();
+          else if (act === "open-knowledge") { closeAllPopovers(); openKnowledgeModal(); }
+          else if (act === "close-knowledge") closeKnowledgeModal();
+          else if (act === "open-options") { closeAllPopovers(); openOptionsModal(actionEl.dataset.tab || "generation"); }
+          else if (act === "close-options") closeOptionsModal();
+          else if (act === "open-cache") { closeAllPopovers(); openCacheModal(); }
+          else if (act === "close-cache") closeCacheModal();
+          else if (act === "switch-opt-tab") switchOptionsTab(actionEl.dataset.tab);
+          else if (act === "set-accent") setAccent(actionEl.dataset.accent);
+          else if (act === "reset-settings") resetSettings();
+          else if (act === "unload-model") { closeAllPopovers(); unloadActiveModel(); }
+          else if (act === "preload-model") loadSelectedModel();
+          else if (act === "load-custom-mlc") addCustomMlcModel();
+          else if (act === "starter") useStarterPrompt(actionEl.dataset.prompt);
+          else if (act === "send-or-stop") handleSendOrStop();
+          else if (act === "hide-recovery") document.getElementById("recovery-banner").classList.add("hidden");
+          else if (act === "recover-compatible") recoverWithCompatibleModel();
+          else if (act === "recover-stepdown") recoverWithStepdown();
+          else if (act === "trigger-attach") { closeAllPopovers(); document.getElementById("quick-attach-file").click(); }
+          else if (act === "trigger-import-kb") document.getElementById("import-kb-file").click();
+          else if (act === "trigger-import-workspace") document.getElementById("import-chats-file").click();
+          else if (act === "export-kb") exportKnowledgeJson();
+          else if (act === "export-workspace") exportAllJson();
+          else if (act === "precache-wiki") manualPrecacheWiki();
+          else if (act === "clear-wiki-cache") clearWikiCache();
+          else if (act === "select-model") { closeAllPopovers(); selectAndLoadModel(actionEl.dataset.id); }
+          else if (act === "select-chat") selectChat(actionEl.dataset.id);
+          else if (act === "open-chat-menu") { e.stopPropagation(); openChatContextMenu(actionEl.dataset.id, actionEl); }
+          else if (act === "ctx-pin") { togglePinChat(actionEl.dataset.id); closeChatContextMenu(); }
+          else if (act === "ctx-rename") { promptRenameChat(actionEl.dataset.id); closeChatContextMenu(); }
+          else if (act === "ctx-export") { exportSingleMarkdown(actionEl.dataset.id); closeChatContextMenu(); }
+          else if (act === "ctx-delete") { deleteChat(actionEl.dataset.id); closeChatContextMenu(); }
+          else if (act === "toggle-pack") toggleSmartPack(actionEl.dataset.id);
+          else if (act === "delete-cached-model") deleteCachedModel(actionEl.dataset.id);
+          else if (act === "copy-msg") copyMessage(parseInt(actionEl.dataset.idx, 10));
+          else if (act === "edit-msg") editAndResend(parseInt(actionEl.dataset.idx, 10));
+          else if (act === "regen-msg") regenerateAt(parseInt(actionEl.dataset.idx, 10));
+          else if (act === "copy-code") copyCodeBlock(actionEl);
+          else if (act === "dismiss-chip") {
+            const kind = actionEl.dataset.kind;
+            if (kind === "rag") setRagMode("auto");
+            else if (kind === "mem") setMemoryProfile("low");
+            else if (kind === "persona") setPersona("default");
+            else if (kind === "file") { state.attachedSnippet = null; renderActiveChips(); updateContextCounter(); }
+          }
           return;
         }
 
-        closeAllPopovers();
-        closeChatContextMenu();
-      });
-
-      if (vramChannel) {
-        vramChannel.onmessage = (ev) => {
-          const msg = ev.data;
-          if (msg && msg.type === "CLAIM_VRAM" && msg.tabId !== TAB_ID && state.loadedModelId && !state.isGenerating) {
-            unloadModel(true);
-            toast("Unloaded model — another tab claimed GPU/RAM");
-          }
-        };
-      }
-
-      window.addEventListener("beforeunload", () => {
-        if (state.saveTimer) {
-          clearTimeout(state.saveTimer);
-          flushSaveSessions();
+        if (!target.closest("#model-popover") && !target.closest("#quick-popover") && !target.closest("#composer-tools-popover")) {
+          closeAllPopovers();
+        }
+        if (!target.closest("#chat-context-menu")) {
+          closeChatContextMenu();
         }
       });
 
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          createNewChat(true);
-        } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
-          e.preventDefault();
-          toggleSidebar();
-        } else if (e.key === "Escape") {
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
           if (state.isGenerating) stopGeneration();
           closeAllPopovers();
           closeChatContextMenu();
           closeKnowledgeModal();
           closeOptionsModal();
           closeCacheModal();
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          createNewChat();
+        } else if ((e.metaKey || e.ctrlKey) && e.key === "/") {
+          e.preventDefault();
+          toggleSidebar();
         }
       });
-    }
 
-    function resetIdleTimer() {
-      clearTimeout(state.idleTimer);
-      const mins = state.settings.idleUnloadMinutes || 0;
-      if (mins > 0 && state.loadedModelId) {
-        state.idleTimer = setTimeout(() => {
-          if (!state.isGenerating && state.loadedModelId) unloadModel();
-        }, mins * 60000);
-      }
-    }
-
-    // =========================================================================
-    // 2. INDEXEDDB KNOWLEDGE STORE (SMART PACKS + AUTO-CACHED WIKIPEDIA)
-    // =========================================================================
-    function openKB() {
-      return new Promise((resolve) => {
-        if (typeof indexedDB === "undefined") {
-          resolve(null);
-          return;
-        }
-        try {
-          const req = indexedDB.open("BrowserLLM_KnowledgeDB_v2", 1);
-          req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains("smart_packs")) db.createObjectStore("smart_packs", { keyPath: "id" });
-            if (!db.objectStoreNames.contains("wiki_cache")) db.createObjectStore("wiki_cache", { keyPath: "id" });
-          };
-          req.onsuccess = (e) => resolve(e.target.result);
-          req.onerror = () => resolve(null);
-        } catch (err) {
-          resolve(null);
-        }
-      });
-    }
-
-    function dbGetAll(db, storeName) {
-      return new Promise((resolve) => {
-        if (!db) {
-          resolve([]);
-          return;
-        }
-        try {
-          const tx = db.transaction(storeName, "readonly");
-          const req = tx.objectStore(storeName).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        } catch (err) {
-          resolve([]);
-        }
-      });
-    }
-
-    function dbPut(db, storeName, item) {
-      return new Promise((resolve) => {
-        if (!db) {
-          resolve(false);
-          return;
-        }
-        try {
-          const tx = db.transaction(storeName, "readwrite");
-          const req = tx.objectStore(storeName).put(item);
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (err) {
-          resolve(false);
-        }
-      });
-    }
-
-    function dbClear(db, storeName) {
-      return new Promise((resolve) => {
-        if (!db) {
-          resolve(false);
-          return;
-        }
-        try {
-          const tx = db.transaction(storeName, "readwrite");
-          const req = tx.objectStore(storeName).clear();
-          req.onsuccess = () => resolve(true);
-          req.onerror = () => resolve(false);
-        } catch (err) {
-          resolve(false);
-        }
-      });
-    }
-
-    async function initIndexedDB() {
-      state.kbDb = await openKB();
-      if (!state.kbDb) {
-        state.smartPacks = JSON.parse(JSON.stringify(INITIAL_SMART_PACKS));
-        updateKnowledgeCounts();
-        scheduleInvertedIndexBuild();
-        return;
-      }
-      const savedPacks = await dbGetAll(state.kbDb, "smart_packs");
-      if (!savedPacks.length) {
-        for (const p of INITIAL_SMART_PACKS) {
-          await dbPut(state.kbDb, "smart_packs", p);
-        }
-        state.smartPacks = JSON.parse(JSON.stringify(INITIAL_SMART_PACKS));
-      } else {
-        const map = new Map(savedPacks.map(p => [p.id, p]));
-        for (const bp of INITIAL_SMART_PACKS) {
-          if (!map.has(bp.id)) {
-            await dbPut(state.kbDb, "smart_packs", bp);
-            map.set(bp.id, bp);
+      if (vramChannel) {
+        vramChannel.onmessage = (ev) => {
+          const msg = ev.data || {};
+          if (msg.type === "MODEL_LOADED" && msg.tabId !== TAB_ID && state.loadedModelId) {
+            unloadActiveModel(true);
+            showToast("Unloaded model here because another tab claimed VRAM.");
           }
-        }
-        state.smartPacks = Array.from(map.values());
+        };
       }
-      state.wikiCache = await dbGetAll(state.kbDb, "wiki_cache");
-      updateKnowledgeCounts();
-      scheduleInvertedIndexBuild();
     }
 
-    function updateKnowledgeCounts() {
-      const enabledPacks = state.smartPacks.filter(p => p.enabled).length;
-      const wikiLen = state.wikiCache.length;
-      const totalChunks = state.smartPacks.reduce((sum, p) => sum + (p.enabled ? p.entries.length : 0), 0) + wikiLen;
+    function togglePopover(popId, btnId) {
+      const pop = document.getElementById(popId);
+      const btn = document.getElementById(btnId);
+      const willOpen = pop.classList.contains("hidden");
+      closeAllPopovers();
+      if (willOpen) {
+        pop.classList.remove("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+        if (popId === "model-popover") {
+          renderModelList();
+          const si = document.getElementById("model-search-input");
+          if (si) si.focus();
+        }
+      }
+    }
 
-      document.getElementById("sb-kb-badge").textContent = wikiLen > 0 ? `${enabledPacks}P · ${wikiLen}W` : `${enabledPacks}P`;
-      document.getElementById("kb-wiki-stat").textContent = String(wikiLen);
-      document.getElementById("kb-chunk-stat").textContent = String(totalChunks);
+    function closeAllPopovers() {
+      ["model-popover", "quick-popover", "composer-tools-popover"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      ["modelBtn", "controlBtn", "plusBtn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.setAttribute("aria-expanded", "false");
+      });
     }
 
     // =========================================================================
-    // 3. LIVE WIKIPEDIA RAG + SUB-5MS INTEGER POSTINGS BM25 RANKER
+    // 2. INDEXEDDB KNOWLEDGE BASE + INTEGER INVERTED INDEX FOR SUB-5MS RAG
     // =========================================================================
-    const STOP_WORDS = new Set([
-      "what", "when", "where", "which", "who", "whom", "why", "how", "is", "are",
-      "was", "were", "be", "been", "have", "has", "had", "do", "does", "did",
-      "will", "would", "can", "could", "should", "the", "a", "an", "and", "or",
-      "but", "if", "for", "of", "on", "in", "to", "from", "by", "with", "about",
-      "as", "into", "through", "after", "over", "between", "please", "tell", "me",
-      "explain", "summarize", "search", "wikipedia", "wiki", "compare", "using",
-      "facts", "clear", "table", "concise", "its", "their", "this", "that", "it", "vs", "versus"
-    ]);
-
-    function tokenize(text) {
-      return (text || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, " ")
-        .split(/\s+/)
-        .filter(t => t.length > 1 && !STOP_WORDS.has(t));
+    async function initIndexedDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          state.smartPacks = structuredClone(INITIAL_SMART_PACKS);
+          rebuildRagInvertedIndex();
+          resolve();
+          return;
+        }
+        const req = indexedDB.open("BrowserLLM_RAG_DB_v2", 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("packs")) db.createObjectStore("packs", { keyPath: "id" });
+          if (!db.objectStoreNames.contains("wikiCache")) db.createObjectStore("wikiCache", { keyPath: "title" });
+        };
+        req.onsuccess = async (e) => {
+          state.kbDb = e.target.result;
+          await loadKbFromDb();
+          resolve();
+        };
+        req.onerror = () => {
+          state.smartPacks = structuredClone(INITIAL_SMART_PACKS);
+          rebuildRagInvertedIndex();
+          resolve();
+        };
+      });
     }
 
-    function compressContextText(text) {
-      if (!text) return "";
-      if (state.settings.compressContext === false) return text.replace(/\s+/g, " ").trim();
-      return text
-        .replace(/\[\d+\]|\[citation needed\]|\[note \d+\]/gi, "")
-        .replace(/\s*\(\/[^/)]+\/\)/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
+    async function loadKbFromDb() {
+      if (!state.kbDb) return;
+      const packs = await idbGetAll("packs");
+      if (!packs || !packs.length) {
+        for (const p of INITIAL_SMART_PACKS) await idbPut("packs", p);
+        state.smartPacks = structuredClone(INITIAL_SMART_PACKS);
+      } else {
+        state.smartPacks = packs;
+      }
+      state.wikiCache = (await idbGetAll("wikiCache")) || [];
+      rebuildRagInvertedIndex();
+      updateKbBadges();
     }
 
-    function scheduleInvertedIndexBuild() {
-      const runner = window.requestIdleCallback || ((fn) => setTimeout(fn, 40));
-      runner(() => {
+    function idbGetAll(storeName) {
+      return new Promise((resolve) => {
+        if (!state.kbDb) return resolve([]);
+        const tx = state.kbDb.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function idbPut(storeName, obj) {
+      return new Promise((resolve) => {
+        if (!state.kbDb) return resolve();
+        const tx = state.kbDb.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(obj);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    function idbClear(storeName) {
+      return new Promise((resolve) => {
+        if (!state.kbDb) return resolve();
+        const tx = state.kbDb.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    function rebuildRagInvertedIndex() {
+      const build = () => {
         const docs = [];
-        for (const pack of state.smartPacks) {
-          if (!pack.enabled) continue;
-          for (const e of pack.entries) {
-            docs.push({ title: e.title, source: pack.name, url: null, text: e.text });
+        for (const p of state.smartPacks) {
+          if (!p.enabled) continue;
+          for (const e of p.entries) {
+            docs.push({ title: e.title, text: e.text, source: p.name, url: null, isWiki: false });
           }
         }
         for (const w of state.wikiCache) {
-          docs.push({ title: w.title, source: "Auto-Cached Wikipedia", url: w.url, text: w.text });
+          docs.push({ title: w.title, text: w.text, source: "Offline Wikipedia Cache", url: w.url, isWiki: true });
         }
 
         const postings = new Map();
-        const docLens = new Uint16Array(docs.length);
+        const docLens = new Int32Array(docs.length);
         let totalLen = 0;
 
-        for (let docId = 0; docId < docs.length; docId++) {
-          const toks = tokenize(`${docs[docId].title} ${docs[docId].title} ${docs[docId].text}`);
-          docLens[docId] = Math.min(65535, toks.length);
+        docs.forEach((doc, docId) => {
+          const toks = tokenizeForSearch(doc.title + " " + doc.title + " " + doc.text);
+          docLens[docId] = toks.length;
           totalLen += toks.length;
-          const tfMap = new Map();
-          for (let i = 0; i < toks.length; i++) {
-            tfMap.set(toks[i], (tfMap.get(toks[i]) || 0) + 1);
-          }
-          tfMap.forEach((tf, term) => {
-            let list = postings.get(term);
-            if (!list) {
-              list = [];
-              postings.set(term, list);
-            }
-            list.push(docId, tf);
+          const tf = new Map();
+          for (const t of toks) tf.set(t, (tf.get(t) || 0) + 1);
+          tf.forEach((freq, term) => {
+            if (!postings.has(term)) postings.set(term, []);
+            postings.get(term).push(docId, freq);
           });
-        }
+        });
 
         state.ragInvertedIndex = {
           docs,
           postings,
           docLens,
-          avgLen: totalLen / Math.max(1, docs.length)
+          avgdl: docs.length ? totalLen / docs.length : 50
         };
-      });
-    }
+      };
 
-    function buildWikiQueries(prompt) {
-      const clean = prompt
-        .replace(/^(search\s+wikipedia\s+for|look\s+up|tell\s+me\s+about|what\s+is|who\s+is|how\s+does|explain|compare)\s+/i, "")
-        .replace(/[?!.]+$/g, "")
-        .trim();
-
-      const parts = clean.split(/\s+(?:vs\.?|versus|and|compared\s+to)\s+/i);
-      if (parts.length === 2 && parts[0].length >= 3 && parts[1].length >= 3 && parts[0].length < 45 && parts[1].length < 45) {
-        return [parts[0].trim(), parts[1].trim()];
-      }
-      const keywords = tokenize(clean).slice(0, 6).join(" ");
-      return [keywords || clean.slice(0, 60)];
-    }
-
-    function shouldSearchWikipedia(prompt, mode) {
-      if (mode === "off" || mode === "offline") return false;
-      const p = prompt.trim();
-      if (p.length < 5) return false;
-      if (/^(hi|hello|hey|thanks|thank you|ok|yo)\b/i.test(p) && p.length < 22) return false;
-      return true;
-    }
-
-    async function fetchWikipediaAndCache(query, limit = 2) {
-      if (typeof navigator !== "undefined" && navigator.onLine === false) return [];
-      const lang = state.settings.wikiLang || "en";
-      const detailed = state.settings.wikiDepth === "detailed";
-      const ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), 5500);
-
-      try {
-        const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=${limit}&format=json&origin=*`;
-        const sRes = await fetch(searchUrl, { signal: ctrl.signal });
-        if (!sRes.ok) return [];
-        const sJson = await sRes.json();
-        const hits = sJson?.query?.search || [];
-        if (!hits.length) return [];
-
-        const pageIds = hits.map(h => h.pageid).join("|");
-        const introParam = detailed ? "" : "&exintro=1";
-        const charsParam = detailed ? "&exchars=2600" : "&exchars=1400";
-        const extractUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&pageids=${pageIds}&prop=extracts|info&inprop=url${introParam}&explaintext=1${charsParam}&format=json&origin=*`;
-        const eRes = await fetch(extractUrl, { signal: ctrl.signal });
-        if (!eRes.ok) return [];
-        const eJson = await eRes.json();
-        const pages = Object.values(eJson?.query?.pages || {});
-
-        const saved = [];
-        for (const p of pages) {
-          const text = (p.extract || "").replace(/\s+/g, " ").trim();
-          if (!text || text.length < 40) continue;
-
-          const entry = {
-            id: `wiki-${lang}-${p.pageid}`,
-            title: p.title,
-            source: "Auto-Cached Wikipedia",
-            url: p.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
-            text,
-            cachedAt: Date.now()
-          };
-          saved.push(entry);
-
-          if (state.settings.wikiAutoCache !== false) {
-            if (state.kbDb) await dbPut(state.kbDb, "wiki_cache", entry);
-            const idx = state.wikiCache.findIndex(x => x.id === entry.id);
-            if (idx >= 0) state.wikiCache[idx] = entry;
-            else state.wikiCache.unshift(entry);
-          }
-        }
-        updateKnowledgeCounts();
-        scheduleInvertedIndexBuild();
-        return saved;
-      } catch (err) {
-        return [];
-      } finally {
-        clearTimeout(timeout);
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(build, { timeout: 250 });
+      } else {
+        build();
       }
     }
 
-    function bm25Rank(query, docs, topK = 3, cachedIndex = null) {
-      const qToks = tokenize(query);
-      if (!qToks.length || !docs.length) return [];
-
-      const qLow = query.toLowerCase();
-      const N = docs.length;
-      const k1 = 1.5;
-      const b = 0.75;
-
-      if (cachedIndex && cachedIndex.docs === docs) {
-        const scores = new Float32Array(N);
-        const { postings, docLens, avgLen } = cachedIndex;
-
-        for (const qt of qToks) {
-          const plist = postings.get(qt);
-          if (!plist) continue;
-          const docFreq = plist.length >> 1;
-          const idf = Math.log(1 + (N - docFreq + 0.5) / (docFreq + 0.5));
-          for (let i = 0; i < plist.length; i += 2) {
-            const docId = plist[i];
-            const tf = plist[i + 1];
-            const dl = docLens[docId] || 1;
-            scores[docId] += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / avgLen))));
-          }
-        }
-
-        const results = [];
-        for (let docId = 0; docId < N; docId++) {
-          let s = scores[docId];
-          if (docs[docId].title && qLow.includes(docs[docId].title.toLowerCase())) s += 3.5;
-          if (s > 0.35) results.push({ doc: docs[docId], score: Number(s.toFixed(2)) });
-        }
-        return results.sort((a, b) => b.score - a.score).slice(0, topK);
-      }
-
-      const df = new Map();
-      const docTokens = docs.map(d => {
-        const toks = tokenize(`${d.title} ${d.title} ${d.text}`);
-        new Set(toks).forEach(t => df.set(t, (df.get(t) || 0) + 1));
-        return toks;
-      });
-
-      const avgLen = docTokens.reduce((a, b) => a + b.length, 0) / Math.max(1, N);
-
-      return docs
-        .map((doc, idx) => {
-          const toks = docTokens[idx];
-          const dl = toks.length || 1;
-          const tfMap = new Map();
-          toks.forEach(t => tfMap.set(t, (tfMap.get(t) || 0) + 1));
-
-          let score = 0;
-          for (const qt of qToks) {
-            const tf = tfMap.get(qt) || 0;
-            if (!tf) continue;
-            const docFreq = df.get(qt) || 0;
-            const idf = Math.log(1 + (N - docFreq + 0.5) / (docFreq + 0.5));
-            score += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / avgLen))));
-          }
-
-          if (doc.title && qLow.includes(doc.title.toLowerCase())) score += 3.5;
-          return { doc, score: Number(score.toFixed(2)) };
-        })
-        .filter(x => x.score > 0.35)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, topK);
-    }
-
-    async function retrieveRAGContext(prompt, onProgress) {
-      const mode = state.settings.ragMode || "auto";
-      if (mode === "off") return [];
-
-      let pool = state.ragInvertedIndex ? state.ragInvertedIndex.docs.slice() : null;
-      let usingCachedIndex = !!pool;
-
-      if (!pool) {
-        pool = [];
-        for (const pack of state.smartPacks) {
-          if (!pack.enabled) continue;
-          for (const e of pack.entries) {
-            pool.push({ title: e.title, source: pack.name, url: null, text: e.text });
-          }
-        }
-        for (const w of state.wikiCache) {
-          pool.push({ title: w.title, source: "Auto-Cached Wikipedia", url: w.url, text: w.text });
-        }
-      }
-
-      if (shouldSearchWikipedia(prompt, mode)) {
-        const queries = buildWikiQueries(prompt);
-        if (onProgress) onProgress(`Searching Wikipedia for "${queries.join(" & ")}"...`);
-        for (const q of queries) {
-          const hits = await fetchWikipediaAndCache(q, queries.length > 1 ? 1 : 2);
-          if (hits.length) usingCachedIndex = false;
-          for (const h of hits) {
-            const idx = pool.findIndex(p => p.title === h.title);
-            const item = { title: h.title, source: "Wikipedia Live", url: h.url, text: h.text };
-            if (idx >= 0) pool[idx] = item;
-            else pool.push(item);
-          }
-        }
-      }
-
-      const topK = state.settings.ragMaxSnippets || 3;
-      const maxChars = state.settings.memoryProfile === "featherweight" ? 380 : 580;
-      const ranked = bm25Rank(prompt, pool, topK, usingCachedIndex ? state.ragInvertedIndex : null);
-
-      return ranked.map(({ doc, score }) => {
-        const cleaned = compressContextText(doc.text);
-        return {
-          ...doc,
-          score,
-          snippet: cleaned.length > maxChars ? cleaned.slice(0, maxChars).replace(/\s+\S*$/, "") + "..." : cleaned
-        };
-      });
+    function updateKbBadges() {
+      const enabledCount = state.smartPacks.filter(p => p.enabled).length;
+      const badge = document.getElementById("sb-kb-badge");
+      if (badge) badge.textContent = `${enabledCount}P · ${state.wikiCache.length}W`;
+      const wStat = document.getElementById("kb-wiki-stat");
+      const cStat = document.getElementById("kb-chunk-stat");
+      if (wStat) wStat.textContent = state.wikiCache.length;
+      const totalChunks = state.smartPacks.reduce((acc, p) => acc + (p.enabled ? p.entries.length : 0), 0) + state.wikiCache.length;
+      if (cStat) cStat.textContent = totalChunks;
     }
 
     // =========================================================================
-    // 4. HARDWARE PROBE, MODEL CATALOG & DUAL-ENGINE LOADING
+    // 3. LIVE WIKIPEDIA RAG + CONTEXT BOILERPLATE COMPRESSOR + BM25 RANKER
+    // =========================================================================
+    const STOP_WORDS = new Set([
+      "the","is","at","which","on","and","a","an","for","to","in","of","with","by","as","are","was","were",
+      "be","been","being","have","has","had","do","does","did","but","if","or","because","until","while",
+      "about","between","into","through","during","before","after","above","below","from","up","down","out",
+      "off","over","under","again","further","then","once","here","there","when","where","why","how","all",
+      "any","both","each","few","more","most","other","some","such","no","nor","not","only","own","same",
+      "so","than","too","very","can","will","just","should","now","what","who","whom","this","that","these",
+      "those","me","my","myself","we","our","you","your","he","him","she","her","it","its","they","them",
+      "tell","explain","describe","give","write","search","wikipedia","find","compare","versus","vs","using","facts"
+    ]);
+
+    function tokenizeForSearch(text) {
+      return text.toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length > 2 && !STOP_WORDS.has(w));
+    }
+
+    function extractWikiSearchQueries(prompt) {
+      const cleaned = prompt.replace(/[?!.,;:"()]/g, " ").trim();
+      const cmpMatch = cleaned.match(/compare\s+(.+?)\s+(?:and|vs\.?|versus|with)\s+(.+)/i)
+                    || cleaned.match(/(.+?)\s+(?:vs\.?|versus)\s+(.+)/i);
+      if (cmpMatch) {
+        const q1 = tokenizeForSearch(cmpMatch[1]).slice(0, 4).join(" ");
+        const q2 = tokenizeForSearch(cmpMatch[2]).slice(0, 4).join(" ");
+        return [q1, q2].filter(Boolean);
+      }
+      const keywords = tokenizeForSearch(cleaned);
+      if (!keywords.length) return [cleaned.slice(0, 60)];
+      return [keywords.slice(0, 6).join(" ")];
+    }
+
+    function compressWikiExtract(rawText) {
+      if (!state.settings.compressContext) return rawText.trim();
+      return rawText
+        .replace(/\[\d+\]/g, "")
+        .replace(/\[citation needed\]/gi, "")
+        .replace(/\(\/[^)]+\/\)/g, "")
+        .replace(/\s*\([^)]*(?:listen|pronounced|Greek:|Latin:)[^)]*\)/gi, "")
+        .replace(/\n{2,}/g, "\n")
+        .replace(/[ \t]{2,}/g, " ")
+        .trim();
+    }
+
+    async function fetchWikipediaTopics(queryStrings) {
+      const results = [];
+      const seenTitles = new Set();
+      const lang = state.settings.wikiLang || "en";
+      const exchars = state.settings.wikiDepth === "detailed" ? 2600 : 1250;
+      const exintro = state.settings.wikiDepth === "detailed" ? "" : "&exintro=1";
+
+      for (const q of queryStrings.slice(0, 2)) {
+        try {
+          const url = `https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=2&prop=extracts${exintro}&explaintext=1&exchars=${exchars}&format=json&origin=*`;
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          const data = await resp.json();
+          const pages = data?.query?.pages;
+          if (!pages) continue;
+
+          for (const pageId of Object.keys(pages)) {
+            const page = pages[pageId];
+            if (!page.title || !page.extract || seenTitles.has(page.title)) continue;
+            seenTitles.add(page.title);
+
+            const cleanExtract = compressWikiExtract(page.extract);
+            const wikiUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, "_"))}`;
+            const entry = {
+              title: page.title,
+              text: cleanExtract,
+              url: wikiUrl,
+              source: `Wikipedia (${lang})`,
+              isWiki: true,
+              updatedAt: Date.now()
+            };
+            results.push(entry);
+
+            if (state.settings.wikiAutoCache) {
+              await idbPut("wikiCache", entry);
+              const existingIdx = state.wikiCache.findIndex(w => w.title === entry.title);
+              if (existingIdx >= 0) state.wikiCache[existingIdx] = entry;
+              else state.wikiCache.unshift(entry);
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (results.length && state.settings.wikiAutoCache) {
+        updateKbBadges();
+        rebuildRagInvertedIndex();
+      }
+      return results;
+    }
+
+    function bm25RankDocuments(query, extraDocs = [], topK = 3) {
+      const qTokens = tokenizeForSearch(query);
+      if (!qTokens.length) return [];
+
+      if (!state.ragInvertedIndex) rebuildRagInvertedIndex();
+      const idx = state.ragInvertedIndex;
+      const allDocs = extraDocs.length ? [...extraDocs, ...(idx ? idx.docs : [])] : (idx ? idx.docs : []);
+      if (!allDocs.length) return [];
+
+      const k1 = 1.5;
+      const b = 0.75;
+      const N = allDocs.length;
+      const avgdl = idx ? idx.avgdl : 60;
+      const scores = new Float32Array(N);
+      const qPhrase = qTokens.join(" ");
+
+      const docTokensCache = allDocs.map(d => tokenizeForSearch(d.title + " " + d.title + " " + d.text));
+      const dfMap = new Map();
+      for (const term of new Set(qTokens)) {
+        let df = 0;
+        for (let i = 0; i < N; i++) {
+          if (docTokensCache[i].includes(term)) df++;
+        }
+        dfMap.set(term, df);
+      }
+
+      for (let i = 0; i < N; i++) {
+        const toks = docTokensCache[i];
+        const dl = toks.length || 1;
+        let score = 0;
+        for (const term of qTokens) {
+          let tf = 0;
+          for (let j = 0; j < toks.length; j++) if (toks[j] === term) tf++;
+          if (!tf) continue;
+          const df = dfMap.get(term) || 1;
+          const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+          score += idf * ((tf * (k1 + 1)) / (tf + k1 * (1 - b + b * (dl / avgdl))));
+        }
+        if (qPhrase.length > 4 && (allDocs[i].title + " " + allDocs[i].text).toLowerCase().includes(qPhrase)) {
+          score *= 1.35;
+        }
+        scores[i] = score;
+      }
+
+      const ranked = [];
+      const seenTitles = new Set();
+      for (let i = 0; i < N; i++) {
+        if (scores[i] <= 0.12) continue;
+        if (seenTitles.has(allDocs[i].title)) continue;
+        seenTitles.add(allDocs[i].title);
+        ranked.push({ ...allDocs[i], score: scores[i] });
+      }
+      ranked.sort((a, b) => b.score - a.score);
+      return ranked.slice(0, topK);
+    }
+
+    async function retrieveContextForPrompt(prompt, onProgress) {
+      const mode = state.settings.ragMode;
+      if (mode === "off") return [];
+
+      let liveWikiDocs = [];
+      if (mode === "auto" && navigator.onLine) {
+        const queries = extractWikiSearchQueries(prompt);
+        if (onProgress) onProgress(`Searching Wikipedia for "${queries.join(" vs ")}"...`);
+        liveWikiDocs = await fetchWikipediaTopics(queries);
+      }
+
+      if (onProgress) onProgress("Ranking best context snippets...");
+      const maxSnips = state.settings.ragMaxSnippets || 3;
+      const ranked = bm25RankDocuments(prompt, liveWikiDocs, maxSnips);
+
+      const charCap = state.settings.memoryProfile === "featherweight" ? 460
+                    : state.settings.memoryProfile === "low" ? 720 : 1050;
+      return ranked.map(r => ({
+        ...r,
+        snippet: r.text.length > charCap ? r.text.slice(0, charCap) + "..." : r.text
+      }));
+    }
+
+    // =========================================================================
+    // 4. HARDWARE PROBE & 4-TIER MEMORY PROFILES
     // =========================================================================
     async function probeHardware() {
       const hw = state.hw;
       hw.ramGB = navigator.deviceMemory || 0;
       hw.cores = navigator.hardwareConcurrency || 4;
 
-      if (typeof navigator !== "undefined" && navigator.gpu) {
+      if (navigator.gpu) {
         try {
           const adapter = await navigator.gpu.requestAdapter();
           if (adapter) {
             hw.webgpu = true;
-            hw.shaderF16 = adapter.features ? adapter.features.has("shader-f16") : false;
-            const maxBuf = adapter.limits?.maxBufferSize || 268435456;
-            const maxStorage = adapter.limits?.maxStorageBufferBindingSize || 134217728;
-            hw.maxBufferMB = Math.round(maxBuf / (1024 * 1024));
-            hw.maxStorageMB = Math.round(maxStorage / (1024 * 1024));
+            hw.shaderF16 = adapter.features.has("shader-f16");
+            hw.maxBufferMB = Math.round((adapter.limits.maxBufferSize || 0) / (1024 * 1024));
+            hw.maxStorageMB = Math.round((adapter.limits.maxStorageBufferBindingSize || 0) / (1024 * 1024));
           }
-        } catch (err) {
-          hw.webgpu = false;
-        }
+        } catch (err) {}
       }
 
-      const memScale = { featherweight: 900, low: 2200, balanced: 4200, full: 8192 };
-      const profileCap = memScale[state.settings.memoryProfile] || 2200;
-      const ramCap = hw.ramGB > 0 ? hw.ramGB * 420 : profileCap;
-      hw.budgetMB = Math.min(profileCap, Math.max(850, ramCap));
-      hw.desc = hw.webgpu
-        ? `WebGPU (${hw.shaderF16 ? "FP16" : "FP32"}, max ${hw.maxBufferMB}MB buf)`
-        : "Universal WASM / CPU";
+      if (hw.ramGB && hw.ramGB <= 4) {
+        hw.budgetMB = 700;
+        if (!store.get(KEYS.SETTINGS)) setMemoryProfile("featherweight", false);
+      } else if (hw.webgpu && hw.maxBufferMB > 0) {
+        hw.budgetMB = Math.min(hw.maxBufferMB * 2.2, hw.ramGB ? hw.ramGB * 480 : 3200);
+      } else {
+        hw.budgetMB = hw.ramGB ? hw.ramGB * 380 : 1800;
+      }
 
-      updateHwDiagBox();
+      hw.desc = hw.webgpu
+        ? `WebGPU (${hw.shaderF16 ? "FP16" : "FP32"} · ${hw.maxBufferMB}MB max buf)`
+        : `Universal WASM (${hw.cores} cores${hw.ramGB ? ` · ${hw.ramGB}GB RAM` : ""})`;
+
+      updateHardwareBadge();
+      updateAllModelFits();
     }
 
-    function updateHwDiagBox() {
-      const hw = state.hw;
-      const box = document.getElementById("hw-diag-box");
-      if (!box) return;
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;"><span>Compute Mode:</span><strong>${esc(hw.desc)}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Shader FP16:</span><strong>${hw.shaderF16 ? "Supported" : "Fallback FP32/WASM"}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Max GPU Buffer:</span><strong>${hw.maxBufferMB ? hw.maxBufferMB + " MB" : "N/A"}</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Device Memory / Cores:</span><strong>${hw.ramGB ? hw.ramGB + " GB" : "Unknown"} · ${hw.cores} threads</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>Active Memory Budget:</span><strong>~${hw.budgetMB} MB (${esc(state.settings.memoryProfile)})</strong></div>
-      `;
+    function setMemoryProfile(profile, persist = true) {
+      state.settings.memoryProfile = profile;
+      if (profile === "featherweight") {
+        state.settings.contextWindow = 768;
+        state.settings.prefillChunkSize = 32;
+        state.settings.rollingDigest = true;
+      } else if (profile === "low") {
+        state.settings.contextWindow = 1536;
+        state.settings.prefillChunkSize = 128;
+        state.settings.rollingDigest = true;
+      } else if (profile === "balanced") {
+        state.settings.contextWindow = 3072;
+        state.settings.prefillChunkSize = 256;
+      } else {
+        state.settings.contextWindow = 4096;
+        state.settings.prefillChunkSize = 512;
+      }
+      if (persist) saveSettings();
+      syncAllUI();
+      updateAllModelFits();
+      renderModelList();
+      updateContextCounter();
     }
 
     function computeModelFit(m) {
-      if (m.engine === "webllm" && !state.hw.webgpu) {
-        return { cls: "heavy", label: "Needs GPU" };
+      if (m.engine === "webllm" && !state.hw.webgpu && state.settings.backendOverride !== "wasm") {
+        return { cls: "heavy", label: "Needs WebGPU" };
       }
-      if (m.mb <= state.hw.budgetMB * 0.72) {
-        return { cls: "safe", label: "Safe" };
-      }
-      if (m.mb <= state.hw.budgetMB * 1.15) {
-        return { cls: "tight", label: "Tight Fit" };
-      }
+      if (m.mb <= state.hw.budgetMB * 0.55) return { cls: "safe", label: "Safe" };
+      if (m.mb <= state.hw.budgetMB * 1.15) return { cls: "tight", label: "Tight Fit" };
       return { cls: "heavy", label: "Heavy" };
     }
 
-    async function checkModelCached(m) {
-      try {
-        if (m.engine === "webllm" && webllmMod?.hasModelInCache) {
-          return await webllmMod.hasModelInCache(m.id, webllmMod.prebuiltAppConfig);
+    function updateAllModelFits() {
+      for (const m of state.models) m.fit = computeModelFit(m);
+      updateModelStatusUI();
+    }
+
+    function resolveEffectiveModelId(m) {
+      if (m.engine !== "webllm") return m.id;
+      const isTight = state.settings.memoryProfile === "featherweight" || state.settings.memoryProfile === "low";
+      let target = (isTight && m.lowId) ? m.lowId : m.id;
+      const ov = state.settings.backendOverride;
+      if (ov === "webgpu-f32" || (ov === "auto" && !state.hw.shaderF16)) {
+        target = target.replace("-q4f16_1-", "-q4f32_1-").replace("-q3f16_1-", "-q4f32_1-");
+      }
+      return target;
+    }
+
+    // =========================================================================
+    // 5. MODEL CATALOG & DUAL-ENGINE RUNTIME (ONNX WORKER + WEBGPU)
+    // =========================================================================
+    async function ensureWebLLM() {
+      if (!webllmMod) {
+        webllmMod = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+        if (webllmMod?.prebuiltAppConfig?.model_list) {
+          state.prebuiltMlcIds = webllmMod.prebuiltAppConfig.model_list.map(x => x.model_id);
         }
-        if (typeof caches !== "undefined") {
-          for (const key of await caches.keys()) {
-            if (key.includes("transformers") || key.includes("webllm")) {
-              const cache = await caches.open(key);
-              const reqs = await cache.keys();
-              if (reqs.some(r => r.url.includes(m.id))) return true;
-            }
-          }
-        }
-      } catch (err) {}
-      return false;
+      }
+      return webllmMod;
+    }
+
+    async function ensureTransformers() {
+      if (!transformersMod) {
+        transformersMod = await import("https://esm.run/@huggingface/transformers@4.3.2");
+      }
+      return transformersMod;
     }
 
     async function refreshModels() {
-      const isCompactMem = state.settings.memoryProfile === "featherweight" || state.settings.memoryProfile === "low";
-      const custom = (state.settings.customModels || []).map(id => ({
+      const customList = (state.settings.customModels || []).map(id => ({
         id,
-        name: id.split("/").pop(),
+        name: id.replace(/-MLC$/, ""),
         engine: "webllm",
-        mb: 2200,
-        size: "Custom MLC",
-        desc: "Custom WebGPU MLC model"
+        mb: 1800,
+        size: "Custom WebGPU",
+        desc: "Custom MLC WebGPU model",
+        cached: false
       }));
+      state.models = [...MODELS_CATALOG.map(m => ({ ...m, cached: false })), ...customList];
 
-      const combined = [...MODELS_CATALOG, ...custom].map(raw => {
-        const effectiveId = (isCompactMem && raw.lowId) ? raw.lowId : raw.id;
-        const m = { ...raw, id: effectiveId };
-        m.fit = computeModelFit(m);
-        return m;
-      });
-
-      for (const m of combined) {
-        m.cached = await checkModelCached(m);
+      let cachedCount = 0;
+      for (const m of state.models) {
+        if (m.engine === "webllm") {
+          try {
+            if (webllmMod && typeof webllmMod.hasModelInCache === "function") {
+              m.cached = await webllmMod.hasModelInCache(resolveEffectiveModelId(m));
+            } else if ("caches" in window) {
+              const keys = await caches.keys();
+              m.cached = keys.some(k => k.includes("webllm"));
+            }
+          } catch (err) {}
+        } else if ("caches" in window) {
+          try {
+            const keys = await caches.keys();
+            if (keys.some(k => k.includes("transformers"))) {
+              const cache = await caches.open("transformers-cache");
+              const reqs = await cache.keys();
+              m.cached = reqs.some(r => r.url.includes(m.id.split("/")[1]));
+            }
+          } catch (err) {}
+        }
+        if (m.cached) cachedCount++;
       }
 
-      state.models = combined;
-      const cachedCount = combined.filter(m => m.cached).length;
-      document.getElementById("sb-hw-badge").textContent = `${state.hw.webgpu ? "WebGPU" : "WASM"} · ${cachedCount}`;
-
-      renderModelList();
-      updateModelStatusUI();
-    }
-
-    function getSelectedModel() {
-      return state.models.find(m => m.id === state.settings.selectedModelId) || state.models[1] || state.models[0];
-    }
-
-    function selectModel(id) {
-      if (!id) return;
-      state.settings.selectedModelId = id;
-      saveSettings();
-      closeAllPopovers();
-      updateModelStatusUI();
+      updateAllModelFits();
+      updateHardwareBadge(cachedCount);
       renderModelList();
     }
 
-    function addAndLoadCustomMlc() {
-      const inp = document.getElementById("custom-mlc-id");
-      const id = inp.value.trim();
-      if (!id) return;
-      if (!state.settings.customModels) state.settings.customModels = [];
-      if (!state.settings.customModels.includes(id)) {
-        state.settings.customModels.push(id);
-      }
-      state.settings.selectedModelId = id;
-      inp.value = "";
-      saveSettings();
-      closeAllPopovers();
-      refreshModels().then(() => loadSelectedModel());
+    function updateHardwareBadge(cachedCount) {
+      const c = typeof cachedCount === "number" ? cachedCount : state.models.filter(m => m.cached).length;
+      const el = document.getElementById("sb-hw-badge");
+      if (el) el.textContent = `${state.hw.webgpu ? "WebGPU" : "WASM"} · ${c}`;
     }
 
     function renderModelList() {
-      const box = document.getElementById("model-list-container");
-      if (!box) return;
-      const q = (document.getElementById("model-search-input")?.value || "").trim().toLowerCase();
-      const filtered = q
-        ? state.models.filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || (m.desc || "").toLowerCase().includes(q))
-        : state.models;
+      const container = document.getElementById("model-list-container");
+      if (!container) return;
+      const q = (document.getElementById("model-search-input")?.value || "").toLowerCase().trim();
+      const filtered = state.models.filter(m => !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q));
 
       const onnxModels = filtered.filter(m => m.engine === "onnx");
-      const gpuModels = filtered.filter(m => m.engine === "webllm");
+      const webgpuModels = filtered.filter(m => m.engine === "webllm");
+      let html = "";
 
-      const renderGroup = (title, list) => {
-        if (!list.length) return "";
-        return `<div class="pop-section-label">${title}</div>` + list.map(m => {
-          const active = m.id === state.settings.selectedModelId;
-          const loaded = m.id === state.loadedModelId;
-          return `
-            <button type="button" class="model-row" data-action="select-model" data-model-id="${esc(m.id)}" style="${active ? "background:var(--bg-surface);" : ""}">
-              <div style="min-width:0;flex:1;pointer-events:none;">
-                <div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;">
-                  <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</span>
-                  ${loaded ? `<span class="badge safe">Loaded</span>` : ""}
-                  ${m.cached ? `<span class="badge cached">Cached</span>` : ""}
-                </div>
-                <div style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.desc || "")} · ${esc(m.size)}</div>
-              </div>
-              <span class="badge ${m.fit.cls}">${esc(m.fit.label)}</span>
-            </button>
-          `;
-        }).join("");
-      };
+      if (onnxModels.length) {
+        html += `<div class="pop-section-label">Universal Engine (Works on All Devices)</div>`;
+        html += onnxModels.map(renderModelRow).join("");
+      }
+      if (webgpuModels.length) {
+        html += `<div class="pop-section-label">WebGPU Accelerated (Up to 3-Bit 8B)</div>`;
+        html += webgpuModels.map(renderModelRow).join("");
+      }
 
-      let html =
-        renderGroup("Universal Engine (WASM / WebGPU)", onnxModels) +
-        renderGroup("WebGPU Accelerated (MLC)", gpuModels);
-
-      // Search prebuilt WebLLM catalog when user types a search query
-      if (q && webllmMod?.prebuiltAppConfig?.model_list) {
-        const existingIds = new Set(state.models.map(m => m.id));
-        const extra = webllmMod.prebuiltAppConfig.model_list
-          .filter(p => !existingIds.has(p.model_id) && p.model_id.toLowerCase().includes(q))
-          .slice(0, 6);
+      if (q && state.prebuiltMlcIds.length) {
+        const extra = state.prebuiltMlcIds
+          .filter(id => id.toLowerCase().includes(q) && !state.models.some(m => m.id === id))
+          .slice(0, 8);
         if (extra.length) {
-          html += `<div class="pop-section-label">Prebuilt WebLLM Catalog</div>` + extra.map(p => `
-            <button type="button" class="model-row" data-action="select-model" data-model-id="${esc(p.model_id)}">
-              <div style="min-width:0;flex:1;pointer-events:none;">
-                <div style="font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.model_id)}</div>
-                <div style="font-size:11px;color:var(--text-secondary);">MLC WebGPU Prebuilt</div>
+          html += `<div class="pop-section-label">Prebuilt WebLLM Catalog Matches</div>`;
+          html += extra.map(id => `
+            <button type="button" class="model-row" data-action="select-model" data-id="${escapeHtml(id)}">
+              <div style="min-width:0;pointer-events:none;">
+                <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(id)}</div>
+                <div style="font-size:11px;color:var(--text-muted);">MLC WebGPU Prebuilt</div>
               </div>
-              <span class="badge tight">MLC</span>
+              <span class="badge cached">Catalog</span>
             </button>
           `).join("");
         }
       }
 
-      box.innerHTML = html || `<div style="padding:10px;font-size:12.5px;color:var(--text-muted);">No matching models found.</div>`;
+      container.innerHTML = html || `<div style="padding:12px;text-align:center;font-size:12.5px;color:var(--text-muted);">No matching models.</div>`;
+    }
+
+    function renderModelRow(m) {
+      const active = m.id === state.settings.selectedModelId;
+      return `
+        <button type="button" class="model-row" style="${active ? "background:var(--bg-surface);" : ""}" data-action="select-model" data-id="${escapeHtml(m.id)}">
+          <div style="min-width:0;pointer-events:none;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:600;">${escapeHtml(m.name)}</span>
+              <span class="badge ${m.fit.cls}">${m.fit.label}</span>
+              ${m.cached ? `<span class="badge cached">Cached</span>` : ""}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">${m.size} · ${escapeHtml(m.desc)}</div>
+          </div>
+          ${active ? `<span style="color:var(--accent);font-weight:700;pointer-events:none;">✓</span>` : ""}
+        </button>
+      `;
+    }
+
+    function selectAndLoadModel(id) {
+      if (!state.models.some(m => m.id === id)) {
+        state.settings.customModels = [...new Set([...(state.settings.customModels || []), id])];
+        saveSettings();
+        refreshModels();
+      }
+      state.settings.selectedModelId = id;
+      saveSettings();
+      updateModelStatusUI();
+      loadSelectedModel();
+    }
+
+    function addCustomMlcModel() {
+      const inp = document.getElementById("custom-mlc-id");
+      const id = inp.value.trim();
+      if (!id) return;
+      inp.value = "";
+      closeAllPopovers();
+      selectAndLoadModel(id);
     }
 
     function updateModelStatusUI() {
-      const m = getSelectedModel();
-      if (!m) return;
-      const isLoaded = state.loadedModelId === m.id;
-      const isBusy = state.isLoading || state.isGenerating;
+      const m = state.models.find(x => x.id === state.settings.selectedModelId) || state.models[1];
+      const loaded = state.loadedModelId === m.id;
 
       document.getElementById("top-model-name").textContent = m.name;
-      document.getElementById("top-engine-tag").textContent = m.engine === "webllm" ? "WebGPU" : "ONNX";
-      const fitEl = document.getElementById("top-fit-badge");
-      fitEl.textContent = m.fit.label;
-      fitEl.className = "badge " + m.fit.cls;
+      document.getElementById("top-engine-tag").textContent = m.engine === "onnx" ? "ONNX" : "WebGPU";
+      const fitBadge = document.getElementById("top-fit-badge");
+      fitBadge.className = `badge ${m.fit.cls}`;
+      fitBadge.textContent = m.fit.label;
 
-      const dotClass = isBusy ? "status-dot busy" : (isLoaded ? "status-dot" : "status-dot idle");
-      document.getElementById("top-status-dot").className = dotClass;
-      document.getElementById("qc-dot").className = dotClass;
-      document.getElementById("hero-dot").className = dotClass;
+      const dotCls = state.isLoading ? "status-dot busy" : (loaded ? "status-dot" : "status-dot idle");
+      document.getElementById("top-status-dot").className = dotCls;
+      document.getElementById("hero-dot").className = dotCls;
+      document.getElementById("qc-dot").className = dotCls;
 
-      document.getElementById("qc-model-state").textContent = state.isLoading
-        ? "Loading..."
-        : (isLoaded ? "Active in RAM" : "Standby");
+      document.getElementById("qc-model-state").textContent = state.isLoading ? "Loading..." : (loaded ? "Loaded in RAM" : "Standby");
       document.getElementById("qc-unload-btn").classList.toggle("hidden", !state.loadedModelId);
+      document.getElementById("topUnloadBtn").classList.toggle("hidden", !state.loadedModelId);
 
-      const heroStatus = document.getElementById("hero-status-text");
-      const heroLoadBtn = document.getElementById("hero-load-btn");
-      if (heroStatus) {
-        heroStatus.innerHTML = isLoaded
-          ? `<strong>${esc(m.name)}</strong> · Loaded in memory · Ready`
-          : `<strong>${esc(m.name)}</strong> · ${esc(m.size)} · Auto-loads on send`;
-      }
-      if (heroLoadBtn) {
-        heroLoadBtn.classList.toggle("hidden", isLoaded || state.isLoading);
-      }
-    }
-
-    async function loadSelectedModel() {
-      if (state.isLoading) return;
-      const model = getSelectedModel();
-      if (!model) return;
-      if (state.loadedModelId === model.id) return;
-
-      hideRecovery();
-      state.isLoading = true;
-      updateModelStatusUI();
-
-      const banner = document.getElementById("progress-banner");
-      const textEl = document.getElementById("progress-text");
-      const pctEl = document.getElementById("progress-pct");
-      const fillEl = document.getElementById("progress-fill");
-      banner.classList.remove("hidden");
-
-      const setProg = (pct, msg) => {
-        const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
-        if (msg) textEl.textContent = msg;
-        pctEl.textContent = `${clamped}%`;
-        fillEl.style.width = `${clamped}%`;
-      };
-
-      setProg(2, `Initializing ${model.name}...`);
-
-      try {
-        await unloadModel(true);
-        if (vramChannel) {
-          try {
-            vramChannel.postMessage({ type: "CLAIM_VRAM", tabId: TAB_ID });
-          } catch (err) {}
-        }
-
-        if (model.engine === "onnx") {
-          await startOnnxEngine(model, setProg);
-        } else {
-          await startWebllmEngine(model, setProg);
-        }
-
-        state.loadedModelId = model.id;
-        state.activeEngine = model.engine;
-        state.lastKvPrefixHash = "";
-        resetIdleTimer();
-        await refreshModels();
-        toast(`${model.name} ready`);
-      } catch (err) {
-        console.error(err);
-        state.loadedModelId = null;
-        state.activeEngine = null;
-        showRecovery(model, err);
-      } finally {
-        state.isLoading = false;
-        updateModelStatusUI();
-        setTimeout(() => banner.classList.add("hidden"), 550);
+      const heroTxt = document.getElementById("hero-status-text");
+      const heroBtn = document.getElementById("hero-load-btn");
+      if (loaded) {
+        heroTxt.innerHTML = `<strong>${escapeHtml(m.name)}</strong> · Ready 100% offline`;
+        heroBtn.classList.add("hidden");
+      } else {
+        heroTxt.innerHTML = `<strong>${escapeHtml(m.name)}</strong> · ${m.size} · Auto-loads on send`;
+        heroBtn.classList.remove("hidden");
       }
     }
 
-    async function startWebllmEngine(model, setProg) {
-      if (state.settings.backendOverride === "wasm") {
-        throw new Error("Backend is set to WASM. Choose a Universal Engine model or set Compute Backend to Auto.");
-      }
-      if (!state.hw.webgpu) {
-        throw new Error("WebGPU is unavailable in this browser. Switch to the Universal ONNX Engine.");
-      }
-      if (!webllmMod) {
-        webllmMod = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
-      }
-
-      let targetId = model.id;
-      const forceF32 = state.settings.backendOverride === "webgpu-f32" || !state.hw.shaderF16;
-      if (forceF32) {
-        const f32 = targetId.replace("-q3f16_1-MLC", "-q4f32_1-MLC").replace("-q4f16_1-MLC", "-q4f32_1-MLC");
-        if (webllmMod.prebuiltAppConfig?.model_list?.some(p => p.model_id === f32)) {
-          targetId = f32;
-        }
-      }
-
-      const baseCtx = state.settings.contextWindow || 1536;
-      const baseChunk = state.settings.prefillChunkSize || 128;
-      const attempts = [
-        { ctx: baseCtx, chunk: baseChunk },
-        { ctx: Math.min(baseCtx, 1024), chunk: Math.min(baseChunk, 64) },
-        { ctx: 768, chunk: 32 }
-      ];
-
-      let lastErr = null;
-      for (let i = 0; i < attempts.length; i++) {
-        const { ctx, chunk } = attempts[i];
-        try {
-          if (i > 0) {
-            setProg(12, `Stepping down VRAM window (${ctx} ctx) and retrying...`);
-          }
-          state.webllmEngine = await webllmMod.CreateMLCEngine(targetId, {
-            appConfig: webllmMod.prebuiltAppConfig,
-            chatOpts: { context_window_size: ctx, prefill_chunk_size: chunk },
-            initProgressCallback: (r) => setProg((r.progress || 0) * 100, r.text || `Loading ${model.name}...`)
-          });
-          if (i > 0) {
-            state.settings.contextWindow = ctx;
-            state.settings.prefillChunkSize = chunk;
-            saveSettings();
-            syncAllUI();
-          }
-          return;
-        } catch (err) {
-          lastErr = err;
-          const msg = String(err?.message || err).toLowerCase();
-          const isOom = msg.includes("memory") || msg.includes("oom") || msg.includes("buffer") || msg.includes("allocation");
-          if (!isOom || i === attempts.length - 1) throw err;
-        }
-      }
-      throw lastErr;
-    }
-
-    async function startOnnxEngine(model, setProg) {
-      let device = state.hw.webgpu ? "webgpu" : "wasm";
-      if (state.settings.backendOverride === "wasm") device = "wasm";
-      else if (state.settings.backendOverride.startsWith("webgpu")) device = "webgpu";
-
-      const threads = state.settings.memoryProfile === "featherweight"
-        ? 1
-        : Math.min(4, Math.max(1, Math.floor((state.hw.cores || 4) / 2)));
-
-      try {
-        const worker = buildOnnxWorker();
-        await new Promise((resolve, reject) => {
-          const files = new Map();
-          worker.onmessage = (e) => {
-            const msg = e.data;
-            if (msg.type === "progress" && msg.data?.status === "progress") {
-              files.set(msg.data.file, msg.data.progress || 0);
-              let sum = 0;
-              files.forEach(v => sum += v);
-              setProg(sum / Math.max(1, files.size), `Caching ${msg.data.file}...`);
-            } else if (msg.type === "loaded") {
-              state.onnxWorker = worker;
-              setProg(100, `${model.name} ready`);
-              resolve();
-            } else if (msg.type === "error") {
-              worker.terminate();
-              reject(new Error(msg.error || "ONNX Worker load error"));
-            }
-          };
-          worker.onerror = (err) => {
-            worker.terminate();
-            reject(new Error(err.message || "Worker error"));
-          };
-          worker.postMessage({ type: "load", modelId: model.id, dtype: model.dtype || "q4", device, threads });
-        });
-      } catch (workerErr) {
-        if (!transformersMod) {
-          transformersMod = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
-          transformersMod.env.allowLocalModels = false;
-          transformersMod.env.useBrowserCache = true;
-        }
-        if (transformersMod.env?.backends?.onnx?.wasm) {
-          transformersMod.env.backends.onnx.wasm.numThreads = threads;
-        }
-        const files = new Map();
-        const progress_callback = (d) => {
-          if (d.status === "progress") {
-            files.set(d.file, d.progress || 0);
-            let sum = 0;
-            files.forEach(v => sum += v);
-            setProg(sum / Math.max(1, files.size), `Caching ${d.file}...`);
-          }
-        };
-        try {
-          state.onnxMainPipe = await transformersMod.pipeline("text-generation", model.id, {
-            dtype: model.dtype || "q4",
-            device,
-            progress_callback
-          });
-        } catch (gpuFallbackErr) {
-          state.onnxMainPipe = await transformersMod.pipeline("text-generation", model.id, {
-            dtype: model.dtype || "q4",
-            device: "wasm",
-            progress_callback
-          });
-        }
-        setProg(100, `${model.name} ready`);
-      }
-    }
-
-    // Inline ONNX Web Worker constructed with zero nested backticks
-    function buildOnnxWorker() {
-      const WORKER_CODE = [
-        "let pipe = null;",
-        "let stopper = null;",
-        "let tfMod = null;",
-        "self.onmessage = async (e) => {",
-        "  const msg = e.data;",
-        "  if (msg.type === 'load') {",
-        "    try {",
-        "      if (!tfMod) {",
-        "        tfMod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');",
-        "        tfMod.env.allowLocalModels = false;",
-        "        tfMod.env.useBrowserCache = true;",
-        "      }",
-        "      if (tfMod.env && tfMod.env.backends && tfMod.env.backends.onnx && tfMod.env.backends.onnx.wasm) {",
-        "        tfMod.env.backends.onnx.wasm.numThreads = msg.threads || 1;",
-        "      }",
-        "      const progress_callback = (data) => self.postMessage({ type: 'progress', data });",
-        "      try {",
-        "        pipe = await tfMod.pipeline('text-generation', msg.modelId, { dtype: msg.dtype || 'q4', device: msg.device || 'wasm', progress_callback });",
-        "      } catch (gpuErr) {",
-        "        pipe = await tfMod.pipeline('text-generation', msg.modelId, { dtype: msg.dtype || 'q4', device: 'wasm', progress_callback });",
-        "      }",
-        "      self.postMessage({ type: 'loaded' });",
-        "    } catch (err) {",
-        "      self.postMessage({ type: 'error', error: err && err.message ? err.message : String(err) });",
-        "    }",
-        "  } else if (msg.type === 'generate') {",
-        "    try {",
-        "      if (!pipe) throw new Error('ONNX model not loaded');",
-        "      stopper = new tfMod.InterruptableStoppingCriteria();",
-        "      const streamer = new tfMod.TextStreamer(pipe.tokenizer, {",
-        "        skip_prompt: true,",
-        "        skip_special_tokens: true,",
-        "        callback_function: (text) => self.postMessage({ type: 'token', text })",
-        "      });",
-        "      await pipe(msg.messages, {",
-        "        max_new_tokens: msg.maxTokens || 512,",
-        "        temperature: Math.max(0.05, msg.temperature || 0.7),",
-        "        top_p: msg.topP || 0.9,",
-        "        top_k: msg.topK || 40,",
-        "        repetition_penalty: msg.repetitionPenalty || 1.05,",
-        "        do_sample: (msg.temperature || 0) > 0.05,",
-        "        streamer,",
-        "        stopping_criteria: [stopper]",
-        "      });",
-        "      self.postMessage({ type: 'done' });",
-        "    } catch (err) {",
-        "      self.postMessage({ type: 'error', error: err && err.message ? err.message : String(err) });",
-        "    }",
-        "  } else if (msg.type === 'stop') {",
-        "    if (stopper) stopper.interrupt();",
-        "  }",
-        "};"
-      ];
-      const blob = new Blob([WORKER_CODE.join("\n")], { type: "application/javascript" });
-      return new Worker(URL.createObjectURL(blob), { type: "module" });
-    }
-
-    async function unloadModel(silent = false) {
+    async function unloadActiveModel(silent = false) {
       if (state.webllmEngine) {
-        try {
-          await state.webllmEngine.unload();
-        } catch (err) {}
+        try { await state.webllmEngine.unload(); } catch (err) {}
         state.webllmEngine = null;
       }
       if (state.onnxWorker) {
@@ -3126,104 +2809,295 @@
       state.loadedModelId = null;
       state.activeEngine = null;
       state.lastKvPrefixHash = "";
-      clearTimeout(state.idleTimer);
-      await new Promise(r => setTimeout(r, 80));
       updateModelStatusUI();
-      renderModelList();
-      if (!silent) toast("Model unloaded from memory");
+      if (!silent) showToast("Model unloaded — RAM & VRAM freed");
+      await new Promise(r => setTimeout(r, 120));
     }
 
-    function showRecovery(model, err) {
-      const msg = String(err?.message || err);
-      document.getElementById("recovery-title").textContent = `Could not load ${model.name}`;
-      document.getElementById("recovery-msg").textContent =
-        `${msg} — Switch to SmolLM2 360M (Universal Engine) or step down context to 768 tokens.`;
-      document.getElementById("recovery-banner").classList.remove("hidden");
+    function resetIdleTimer() {
+      if (state.idleTimer) clearTimeout(state.idleTimer);
+      const mins = state.settings.idleUnloadMinutes || 0;
+      if (mins > 0 && state.loadedModelId) {
+        state.idleTimer = setTimeout(() => {
+          if (!state.isGenerating && state.loadedModelId) {
+            unloadActiveModel(true);
+            showToast("Auto-unloaded idle model to save memory.");
+          }
+        }, mins * 60 * 1000);
+      }
     }
 
-    function hideRecovery() {
+    async function loadSelectedModel() {
+      if (state.isLoading) return false;
+      const m = state.models.find(x => x.id === state.settings.selectedModelId) || state.models[1];
+      if (state.loadedModelId === m.id) return true;
+
       document.getElementById("recovery-banner").classList.add("hidden");
-    }
+      await unloadActiveModel(true);
 
-    async function switchToCompatibleModel() {
-      hideRecovery();
-      state.settings.selectedModelId = "HuggingFaceTB/SmolLM2-360M-Instruct";
-      saveSettings();
-      await refreshModels();
-      await loadSelectedModel();
-    }
+      state.isLoading = true;
+      updateModelStatusUI();
 
-    async function stepDownContextAndRetry() {
-      hideRecovery();
-      setMemoryProfile("featherweight");
-      await loadSelectedModel();
-    }
+      const progBanner = document.getElementById("progress-banner");
+      const progText = document.getElementById("progress-text");
+      const progPct = document.getElementById("progress-pct");
+      const progFill = document.getElementById("progress-fill");
+      progBanner.classList.remove("hidden");
+      progText.textContent = `Loading ${m.name}...`;
+      progPct.textContent = "5%";
+      progFill.style.width = "5%";
 
-    // =========================================================================
-    // 5. SLIDING CONTEXT + ROLLING DIGEST + GENERATION STREAMING
-    // =========================================================================
-    function estimateTokens(str) {
-      return Math.ceil((str || "").length / 3.8);
-    }
+      const setProg = (pct, msg) => {
+        const clamped = Math.max(2, Math.min(100, Math.round(pct)));
+        progPct.textContent = clamped + "%";
+        progFill.style.width = clamped + "%";
+        if (msg) progText.textContent = msg;
+      };
 
-    function buildSlidingContextMessages(historyMessages, ragSnippets) {
-      const maxCtx = state.settings.contextWindow || 1536;
-      const reserveGen = Math.min(state.settings.maxTokens || 512, Math.floor(maxCtx * 0.45));
-      const budget = Math.max(256, maxCtx - reserveGen);
-
-      let sys = state.settings.systemPrompt || PERSONAS.default;
-      if (ragSnippets && ragSnippets.length) {
-        const formatted = ragSnippets
-          .map((s, i) => `[${i + 1}] ${s.title} (${s.source}): ${s.snippet}`)
-          .join("\n");
-        sys += `\n\nReference Context (ground your answer in these verified facts when relevant):\n${formatted}`;
-      }
-      if (state.attachedSnippet) {
-        sys += `\n\nAttached Local Document (${state.attachedSnippet.name}):\n${state.attachedSnippet.text}`;
-      }
-
-      let used = estimateTokens(sys);
-      const selected = [];
-      const dropped = [];
-
-      for (let i = historyMessages.length - 1; i >= 0; i--) {
-        const m = historyMessages[i];
-        const cleanText = (m.content || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-        const t = estimateTokens(cleanText) + 6;
-        if (used + t <= budget || selected.length === 0) {
-          selected.unshift({ role: m.role, content: cleanText });
-          used += t;
+      try {
+        const useOnnx = m.engine === "onnx" || state.settings.backendOverride === "wasm";
+        if (useOnnx) {
+          const targetId = m.engine === "onnx" ? m.id : "onnx-community/Qwen2.5-1.5B-Instruct";
+          await startOnnxEngine(targetId, m.dtype || "q4", setProg);
+          state.activeEngine = "onnx";
         } else {
-          dropped.unshift({ role: m.role, content: cleanText });
+          if (!state.hw.webgpu) {
+            throw new Error("WebGPU is unavailable in this browser. Switch to a Universal ONNX model.");
+          }
+          const webllm = await ensureWebLLM();
+          const effectiveId = resolveEffectiveModelId(m);
+          const appConfig = {
+            ...webllm.prebuiltAppConfig,
+            useIndexedDBCache: true
+          };
+          if (!appConfig.model_list.some(x => x.model_id === effectiveId)) {
+            appConfig.model_list = [
+              ...appConfig.model_list,
+              {
+                model: `https://huggingface.co/mlc-ai/${effectiveId}`,
+                model_id: effectiveId,
+                model_lib: webllm.modelLibURLPrefix + webllm.modelVersion + "/" + effectiveId.replace(/-MLC$/, "-ctx4k_cs1k-webgpu.wasm")
+              }
+            ];
+          }
+
+          state.webllmEngine = await webllm.CreateMLCEngine(effectiveId, {
+            appConfig,
+            initProgressCallback: (rep) => setProg((rep.progress || 0) * 100, rep.text || `Loading ${m.name}...`),
+            chatOpts: {
+              context_window_size: state.settings.contextWindow,
+              prefill_chunk_size: state.settings.prefillChunkSize
+            }
+          });
+          state.activeEngine = "webllm";
         }
-      }
 
-      if (dropped.length > 0 && state.settings.rollingDigest !== false) {
-        const digest = dropped
-          .slice(-4)
-          .map(d => `${d.role === "user" ? "User" : "AI"}: ${d.content.slice(0, 75).replace(/\s+/g, " ")}`)
-          .join(" | ");
-        sys += `\n\nEarlier Conversation Summary: ${digest}`;
-        used += estimateTokens(digest);
+        state.loadedModelId = m.id;
+        state.lastKvPrefixHash = "";
+        if (vramChannel) {
+          try { vramChannel.postMessage({ type: "MODEL_LOADED", tabId: TAB_ID, modelId: m.id }); } catch (err) {}
+        }
+        resetIdleTimer();
+        await refreshModels();
+        showToast(`${m.name} ready offline`);
+        return true;
+      } catch (err) {
+        const rawErr = String(err?.message || err);
+        if (m.engine === "webllm" && /OOM|OutOfMemory|buffer|allocation|memory/i.test(rawErr) && state.settings.contextWindow > 768) {
+          state.settings.contextWindow = Math.max(768, Math.floor(state.settings.contextWindow / 2));
+          state.settings.prefillChunkSize = Math.max(32, Math.floor(state.settings.prefillChunkSize / 2));
+          saveSettings();
+          syncAllUI();
+        }
+        document.getElementById("recovery-title").textContent = "Model Exceeded Device Memory or GPU Limits";
+        document.getElementById("recovery-msg").textContent = rawErr.slice(0, 220);
+        document.getElementById("recovery-banner").classList.remove("hidden");
+        return false;
+      } finally {
+        state.isLoading = false;
+        progBanner.classList.add("hidden");
+        updateModelStatusUI();
       }
-
-      updateContextCounter(used, maxCtx);
-      return [{ role: "system", content: sys }, ...selected];
     }
 
-    function updateContextCounter(used = 0, limit = state.settings.contextWindow || 1536) {
-      const el = document.getElementById("ctx-counter");
-      if (el) el.textContent = `${used}/${limit}`;
+    function recoverWithCompatibleModel() {
+      document.getElementById("recovery-banner").classList.add("hidden");
+      selectAndLoadModel("HuggingFaceTB/SmolLM2-360M-Instruct");
+    }
+
+    function recoverWithStepdown() {
+      document.getElementById("recovery-banner").classList.add("hidden");
+      setMemoryProfile("featherweight");
+      loadSelectedModel();
+    }
+
+    async function startOnnxEngine(modelId, dtype, onProgress) {
+      const threads = (state.settings.memoryProfile === "featherweight" || state.settings.memoryProfile === "low")
+        ? 1
+        : Math.min(4, state.hw.cores || 2);
+
+      const workerCodeLines = [
+        'import { pipeline, env, TextStreamer } from "https://esm.run/@huggingface/transformers@4.3.2";',
+        'env.allowLocalModels = false;',
+        'env.useBrowserCache = true;',
+        'if (env.backends && env.backends.onnx && env.backends.onnx.wasm) {',
+        '  env.backends.onnx.wasm.numThreads = ' + threads + ';',
+        '}',
+        'let generator = null;',
+        'let stopped = false;',
+        'self.onmessage = async (e) => {',
+        '  const msg = e.data;',
+        '  if (msg.type === "STOP") { stopped = true; return; }',
+        '  if (msg.type === "LOAD") {',
+        '    try {',
+        '      generator = await pipeline("text-generation", msg.modelId, {',
+        '        dtype: msg.dtype || "q4",',
+        '        device: "wasm",',
+        '        progress_callback: (p) => {',
+        '          if (p && typeof p.progress === "number") {',
+        '            self.postMessage({ type: "PROGRESS", progress: p.progress, text: "Downloading " + (p.file || "weights") + "..." });',
+        '          }',
+        '        }',
+        '      });',
+        '      self.postMessage({ type: "LOADED" });',
+        '    } catch (err) {',
+        '      self.postMessage({ type: "ERROR", error: String(err && err.message ? err.message : err) });',
+        '    }',
+        '  } else if (msg.type === "GENERATE") {',
+        '    stopped = false;',
+        '    try {',
+        '      const streamer = new TextStreamer(generator.tokenizer, {',
+        '        skip_prompt: true,',
+        '        skip_special_tokens: true,',
+        '        callback_function: (tok) => {',
+        '          if (!stopped) self.postMessage({ type: "TOKEN", token: tok });',
+        '        }',
+        '      });',
+        '      await generator(msg.messages, {',
+        '        max_new_tokens: msg.params.max_new_tokens,',
+        '        temperature: msg.params.temperature,',
+        '        top_p: msg.params.top_p,',
+        '        top_k: msg.params.top_k,',
+        '        repetition_penalty: msg.params.repetition_penalty,',
+        '        do_sample: msg.params.temperature > 0.05,',
+        '        streamer',
+        '      });',
+        '      self.postMessage({ type: "DONE" });',
+        '    } catch (err) {',
+        '      self.postMessage({ type: "ERROR", error: String(err && err.message ? err.message : err) });',
+        '    }',
+        '  }',
+        '};'
+      ];
+
+      try {
+        const blob = new Blob([workerCodeLines.join("\n")], { type: "application/javascript" });
+        const workerUrl = URL.createObjectURL(blob);
+        const worker = new Worker(workerUrl, { type: "module" });
+
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Worker init timeout")), 15000);
+          worker.onmessage = (e) => {
+            if (e.data.type === "PROGRESS") {
+              clearTimeout(timer);
+              onProgress(e.data.progress, e.data.text);
+            } else if (e.data.type === "LOADED") {
+              clearTimeout(timer);
+              resolve();
+            } else if (e.data.type === "ERROR") {
+              clearTimeout(timer);
+              reject(new Error(e.data.error));
+            }
+          };
+          worker.onerror = (err) => {
+            clearTimeout(timer);
+            reject(err);
+          };
+          worker.postMessage({ type: "LOAD", modelId, dtype });
+        });
+
+        state.onnxWorker = worker;
+      } catch (workerErr) {
+        const tf = await ensureTransformers();
+        tf.env.allowLocalModels = false;
+        tf.env.useBrowserCache = true;
+        if (tf.env.backends?.onnx?.wasm) tf.env.backends.onnx.wasm.numThreads = threads;
+        state.onnxMainPipe = await tf.pipeline("text-generation", modelId, {
+          dtype,
+          device: "wasm",
+          progress_callback: (p) => {
+            if (p && typeof p.progress === "number") onProgress(p.progress, `Downloading ${p.file || "weights"}...`);
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. ROLLING CONVERSATION DIGEST + SMART KV-CACHE PREFIX REUSE + STREAMING
+    // =========================================================================
+    function estimateTokens(text) {
+      return Math.ceil((text || "").length / 3.7);
     }
 
     function computePrefixHash(messages) {
-      const prefixStr = JSON.stringify(messages.slice(0, -1));
+      const prefixStr = messages.slice(0, -1).map(m => m.role + ":" + m.content.slice(0, 180)).join("|");
       let h = 2166136261;
       for (let i = 0; i < prefixStr.length; i++) {
         h ^= prefixStr.charCodeAt(i);
         h = Math.imul(h, 16777619);
       }
       return (h >>> 0).toString(16);
+    }
+
+    function buildContextMessages(session, ragSnippets) {
+      const ctxBudget = Math.max(400, (state.settings.contextWindow || 1536) - Math.min(480, Math.floor((state.settings.maxTokens || 1024) * 0.45)));
+      let sysContent = state.settings.systemPrompt || PERSONAS.default;
+
+      if (ragSnippets && ragSnippets.length) {
+        const blocks = ragSnippets.map((s, i) => `[Source ${i + 1}: ${s.title}]\n${s.snippet}`).join("\n\n");
+        sysContent += `\n\n### Reference Context (Synthesize accurately without hallucinating):\n${blocks}`;
+      }
+
+      if (state.attachedSnippet) {
+        sysContent += `\n\n### Attached File (${state.attachedSnippet.name}):\n${state.attachedSnippet.text.slice(0, 1400)}`;
+      }
+
+      const msgs = session.messages.filter(m => m.role === "user" || m.role === "assistant");
+      const recent = [];
+      let used = estimateTokens(sysContent);
+
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        const cleanContent = msgs[i].content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+        const t = estimateTokens(cleanContent);
+        if (used + t > ctxBudget && recent.length >= 2) {
+          if (state.settings.rollingDigest && i >= 0) {
+            const olderSummary = msgs.slice(0, i + 1)
+              .map(m => `${m.role === "user" ? "User" : "AI"}: ${m.content.replace(/<think>[\s\S]*?<\/think>/g, "").slice(0, 90)}`)
+              .join(" | ")
+              .slice(0, 380);
+            sysContent += `\n\n### Earlier Conversation Summary:\n${olderSummary}`;
+          }
+          break;
+        }
+        recent.unshift({ role: msgs[i].role, content: cleanContent });
+        used += t;
+      }
+
+      return {
+        messages: [{ role: "system", content: sysContent }, ...recent],
+        usedTokens: used
+      };
+    }
+
+    function updateContextCounter() {
+      const el = document.getElementById("ctx-counter");
+      if (!el) return;
+      const s = getActiveSession();
+      const draft = document.getElementById("composer-input")?.value || "";
+      const msgs = s ? s.messages : [];
+      const rawChars = (state.settings.systemPrompt || "").length + msgs.reduce((a, m) => a + m.content.length, 0) + draft.length + (state.attachedSnippet ? state.attachedSnippet.text.length : 0);
+      const est = Math.min(state.settings.contextWindow, Math.ceil(rawChars / 3.7));
+      el.textContent = `${est}/${state.settings.contextWindow}`;
     }
 
     async function handleSendOrStop() {
@@ -3239,8 +3113,8 @@
       input.style.height = "auto";
       updateSendButton();
 
-      const session = getActiveSession();
-      if (session.messages.length === 0) {
+      const session = getOrCreateActiveSession();
+      if (!session.messages.length) {
         session.title = text.slice(0, 44) + (text.length > 44 ? "..." : "");
       }
       session.messages.push({ role: "user", content: text, ts: Date.now() });
@@ -3252,85 +3126,92 @@
       await runAssistantTurn(session);
     }
 
+    function stopGeneration() {
+      state.abortFlag = true;
+      if (state.activeEngine === "webllm" && state.webllmEngine) {
+        try { state.webllmEngine.interruptGenerate(); } catch (err) {}
+      }
+      if (state.activeEngine === "onnx" && state.onnxWorker) {
+        state.onnxWorker.postMessage({ type: "STOP" });
+      }
+    }
+
     async function runAssistantTurn(session) {
-      if (!state.loadedModelId || state.loadedModelId !== state.settings.selectedModelId) {
-        await loadSelectedModel();
-        if (!state.loadedModelId) return;
+      if (!state.loadedModelId) {
+        const ok = await loadSelectedModel();
+        if (!ok) return;
       }
 
       state.isGenerating = true;
       state.abortFlag = false;
       updateSendButton();
-      updateModelStatusUI();
 
-      const msgObj = {
+      const assistantMsg = {
         role: "assistant",
         content: "",
+        ragStatus: state.settings.ragMode !== "off" ? "Checking Wikipedia & Smart Packs..." : null,
         sources: [],
-        ragStatus: "",
-        perf: "",
+        metrics: null,
         ts: Date.now()
       };
-      session.messages.push(msgObj);
-      const msgIndex = session.messages.length - 1;
+      session.messages.push(assistantMsg);
       renderChat();
 
-      const lastUserPrompt = [...session.messages].reverse().find(m => m.role === "user")?.content || "";
+      const lastUserText = session.messages[session.messages.length - 2]?.content || "";
+      const ragSources = await retrieveContextForPrompt(lastUserText, (statusTxt) => {
+        assistantMsg.ragStatus = statusTxt;
+        patchLastAssistantUI(assistantMsg, true);
+      });
+      assistantMsg.ragStatus = null;
+      assistantMsg.sources = ragSources;
+      patchLastAssistantUI(assistantMsg, true);
+
+      const { messages: promptMessages } = buildContextMessages(session, ragSources);
+      const prefixHash = computePrefixHash(promptMessages);
+      const isKvWarm = Boolean(state.settings.kvPrefixReuse && state.lastKvPrefixHash && state.lastKvPrefixHash === prefixHash);
+      state.lastKvPrefixHash = prefixHash;
+
+      let accText = "";
+      let tokenCount = 0;
+      const t0 = performance.now();
+      let firstTokenAt = null;
+      let dirty = false;
+      let rafId = null;
+      let lastPaint = 0;
+
+      const schedulePaint = () => {
+        if (state.settings.streamMode === "token") {
+          assistantMsg.content = accText;
+          patchLastAssistantUI(assistantMsg, true);
+          return;
+        }
+        if (rafId) return;
+        rafId = requestAnimationFrame((now) => {
+          rafId = null;
+          if (now - lastPaint < 16) {
+            schedulePaint();
+            return;
+          }
+          lastPaint = now;
+          if (dirty) {
+            dirty = false;
+            assistantMsg.content = accText;
+            patchLastAssistantUI(assistantMsg, true);
+          }
+        });
+      };
+
+      const onToken = (tok) => {
+        if (state.abortFlag) return;
+        if (!firstTokenAt) firstTokenAt = performance.now();
+        accText += tok;
+        tokenCount++;
+        dirty = true;
+        schedulePaint();
+      };
 
       try {
-        if (state.settings.ragMode !== "off") {
-          msgObj.ragStatus = "Searching Wikipedia & Smart Packs...";
-          patchAssistantDom(msgIndex, msgObj, true);
-          const sources = await retrieveRAGContext(lastUserPrompt, (status) => {
-            msgObj.ragStatus = status;
-            patchAssistantDom(msgIndex, msgObj, true);
-          });
-          msgObj.sources = sources;
-          msgObj.ragStatus = "";
-          patchAssistantDom(msgIndex, msgObj, true);
-        }
-
-        const promptMessages = buildSlidingContextMessages(session.messages.slice(0, msgIndex), msgObj.sources);
-        const t0 = performance.now();
-        let ttft = 0;
-        let tokenCount = 0;
-        let dirty = false;
-        let kvWarm = false;
-
-        const flushFrame = () => {
-          if (dirty) {
-            patchAssistantDom(msgIndex, msgObj, true);
-            dirty = false;
-          }
-          if (state.isGenerating) requestAnimationFrame(flushFrame);
-        };
-        if (state.settings.streamMode !== "token") {
-          requestAnimationFrame(flushFrame);
-        }
-
-        const onDelta = (delta) => {
-          if (!delta) return;
-          if (!ttft) ttft = performance.now() - t0;
-          tokenCount += Math.max(1, Math.ceil(delta.length / 4));
-          msgObj.content += delta;
-          if (state.settings.streamMode === "token") {
-            patchAssistantDom(msgIndex, msgObj, true);
-          } else {
-            dirty = true;
-          }
-        };
-
-        if (state.activeEngine === "webllm") {
-          const prefixHash = computePrefixHash(promptMessages);
-          if (state.settings.kvPrefixReuse !== false && state.lastKvPrefixHash && state.lastKvPrefixHash === prefixHash) {
-            kvWarm = true;
-          } else {
-            try {
-              await state.webllmEngine.resetChat();
-            } catch (err) {}
-          }
-          state.lastKvPrefixHash = prefixHash;
-
+        if (state.activeEngine === "webllm" && state.webllmEngine) {
           const reqOpts = {
             messages: promptMessages,
             stream: true,
@@ -3342,94 +3223,70 @@
           };
           if (state.settings.seed >= 0) reqOpts.seed = state.settings.seed;
 
-          const chunks = await state.webllmEngine.chat.completions.create(reqOpts);
-          for await (const chunk of chunks) {
+          const asyncChunks = await state.webllmEngine.chat.completions.create(reqOpts);
+          for await (const chunk of asyncChunks) {
             if (state.abortFlag) break;
             const delta = chunk.choices?.[0]?.delta?.content || "";
-            onDelta(delta);
+            if (delta) onToken(delta);
           }
-        } else {
-          await generateOnnx(promptMessages, onDelta);
-        }
+        } else if (state.activeEngine === "onnx") {
+          const genParams = {
+            max_new_tokens: state.settings.maxTokens,
+            temperature: state.settings.temperature,
+            top_p: state.settings.topP,
+            top_k: state.settings.topK,
+            repetition_penalty: state.settings.repetitionPenalty
+          };
 
-        const elapsed = Math.max(0.05, (performance.now() - t0) / 1000);
-        const tps = (tokenCount / elapsed).toFixed(1);
-        const srcTag = msgObj.sources.length ? ` · ${msgObj.sources.length} sources` : "";
-        const kvTag = kvWarm ? " · KV Warm" : "";
-        msgObj.perf = `${tps} tok/s · TTFT ${Math.round(ttft)}ms${srcTag}${kvTag}`;
+          if (state.onnxWorker) {
+            await new Promise((resolve, reject) => {
+              state.onnxWorker.onmessage = (e) => {
+                if (e.data.type === "TOKEN") onToken(e.data.token);
+                else if (e.data.type === "DONE") resolve();
+                else if (e.data.type === "ERROR") reject(new Error(e.data.error));
+              };
+              state.onnxWorker.postMessage({ type: "GENERATE", messages: promptMessages, params: genParams });
+            });
+          } else if (state.onnxMainPipe) {
+            const tf = await ensureTransformers();
+            const streamer = new tf.TextStreamer(state.onnxMainPipe.tokenizer, {
+              skip_prompt: true,
+              skip_special_tokens: true,
+              callback_function: onToken
+            });
+            await state.onnxMainPipe(promptMessages, {
+              ...genParams,
+              do_sample: state.settings.temperature > 0.05,
+              streamer
+            });
+          }
+        }
       } catch (err) {
-        if (!state.abortFlag) {
-          msgObj.content += `\n\n> **Engine notice:** ${err.message || err}`;
+        if (!accText) {
+          accText = `*(Generation interrupted: ${String(err?.message || err).slice(0, 140)})*`;
         }
       } finally {
+        if (rafId) cancelAnimationFrame(rafId);
+        const elapsedSec = Math.max(0.05, (performance.now() - t0) / 1000);
+        const ttftMs = firstTokenAt ? Math.round(firstTokenAt - t0) : Math.round(elapsedSec * 1000);
+        const tps = (tokenCount / elapsedSec).toFixed(1);
+
+        assistantMsg.content = accText || "*(No output generated)*";
+        assistantMsg.metrics = { tps, ttftMs, tokens: tokenCount, kvWarm: isKvWarm };
         state.isGenerating = false;
+        state.abortFlag = false;
         session.updatedAt = Date.now();
-        saveSessions();
-        patchAssistantDom(msgIndex, msgObj, false);
-        updateSendButton();
-        updateModelStatusUI();
+        saveSessions(true);
         resetIdleTimer();
-      }
-    }
-
-    async function generateOnnx(messages, onDelta) {
-      if (state.onnxWorker) {
-        await new Promise((resolve, reject) => {
-          state.onnxWorker.onmessage = (e) => {
-            const msg = e.data;
-            if (msg.type === "token") onDelta(msg.text);
-            else if (msg.type === "done") resolve();
-            else if (msg.type === "error") reject(new Error(msg.error));
-          };
-          state.onnxWorker.postMessage({
-            type: "generate",
-            messages,
-            maxTokens: state.settings.maxTokens,
-            temperature: state.settings.temperature,
-            topP: state.settings.topP,
-            topK: state.settings.topK,
-            repetitionPenalty: state.settings.repetitionPenalty
-          });
-        });
-      } else if (state.onnxMainPipe) {
-        state.onnxStopper = new transformersMod.InterruptableStoppingCriteria();
-        const streamer = new transformersMod.TextStreamer(state.onnxMainPipe.tokenizer, {
-          skip_prompt: true,
-          skip_special_tokens: true,
-          callback_function: (txt) => onDelta(txt)
-        });
-        await state.onnxMainPipe(messages, {
-          max_new_tokens: state.settings.maxTokens,
-          temperature: Math.max(0.05, state.settings.temperature),
-          top_p: state.settings.topP,
-          top_k: state.settings.topK,
-          repetition_penalty: state.settings.repetitionPenalty,
-          do_sample: state.settings.temperature > 0.05,
-          streamer,
-          stopping_criteria: [state.onnxStopper]
-        });
-      }
-    }
-
-    function stopGeneration() {
-      state.abortFlag = true;
-      if (state.activeEngine === "webllm" && state.webllmEngine?.interruptGenerate) {
-        try {
-          state.webllmEngine.interruptGenerate();
-        } catch (err) {}
-      }
-      if (state.onnxWorker) {
-        state.onnxWorker.postMessage({ type: "stop" });
-      }
-      if (state.onnxStopper) {
-        state.onnxStopper.interrupt();
+        updateSendButton();
+        renderChat();
       }
     }
 
     // =========================================================================
-    // 6. XSS-SAFE MARKDOWN, <THINK> ACCORDIONS & SOURCES RENDERING
+    // 7. MARKDOWN & SYNTAX HIGHLIGHTER + THREAD RENDERING
     // =========================================================================
-    function esc(str) {
+    function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -3438,150 +3295,154 @@
     }
 
     function highlightCode(code) {
-      let s = esc(code);
-      s = s.replace(/(\/\/.*$|#.*$)/gm, '<span class="tok-com">$1</span>');
-      s = s.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`.*?`)/g, '<span class="tok-str">$1</span>');
-      s = s.replace(/\b(const|let|var|function|return|if|else|for|while|async|await|import|from|export|class|def|try|catch|throw|new)\b/g, '<span class="tok-kw">$1</span>');
-      s = s.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
-      return s;
+      let esc = escapeHtml(code);
+      esc = esc.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="tok-com">$1</span>');
+      esc = esc.replace(/(&quot;.*?&quot;|&#39;.*?&#39;|`[^`]*`)/g, '<span class="tok-str">$1</span>');
+      esc = esc.replace(/\b(function|return|const|let|var|if|else|for|while|def|class|import|from|async|await|try|catch|new|typeof|in|of)\b/g, '<span class="tok-kw">$1</span>');
+      esc = esc.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+      return esc;
     }
 
     function renderMarkdown(raw) {
       if (!raw) return "";
       const codeBlocks = [];
-      let text = raw.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      let text = String(raw).replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
-        const label = esc(lang || "code");
+        const label = lang || "code";
         codeBlocks.push(
-          `<div class="code-card"><div class="code-card-head"><span>${label}</span><button type="button" class="tiny-btn" style="color:#d4d4d4;" data-action="copy-code">Copy code</button></div><pre><code>${highlightCode(code)}</code></pre></div>`
+          `<div class="code-card"><div class="code-card-head"><span>${escapeHtml(label)}</span><button type="button" class="tiny-btn" style="color:#d4d4d4;" data-action="copy-code">Copy code</button></div><pre><code>${highlightCode(code.replace(/\n$/, ""))}</code></pre></div>`
         );
-        return `@@CODE_${idx}@@`;
+        return `@@CODEBLOCK_${idx}@@`;
       });
+
+      text = escapeHtml(text);
+
+      text = text.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
       const lines = text.split("\n");
       const out = [];
       let inUl = false;
       let inOl = false;
+      let tableRows = [];
 
-      const closeLists = () => {
+      const flushLists = () => {
         if (inUl) { out.push("</ul>"); inUl = false; }
         if (inOl) { out.push("</ol>"); inOl = false; }
       };
-
-      const inlineFmt = (line) => {
-        let s = esc(line);
-        s = s.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-        s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-        s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">$1</a>');
-        return s;
+      const flushTable = () => {
+        if (!tableRows.length) return;
+        let tbl = "<table><thead><tr>";
+        const headers = tableRows[0].split("|").map(s => s.trim()).filter(Boolean);
+        headers.forEach(h => { tbl += `<th>${h}</th>`; });
+        tbl += "</tr></thead><tbody>";
+        for (let r = 1; r < tableRows.length; r++) {
+          if (/^[\s|:-]+$/.test(tableRows[r])) continue;
+          const cells = tableRows[r].split("|").map(s => s.trim()).filter(Boolean);
+          tbl += "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>";
+        }
+        tbl += "</tbody></table>";
+        out.push(tbl);
+        tableRows = [];
       };
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        if (/^@@CODE_\d+@@$/.test(trimmed)) {
-          closeLists();
-          out.push(trimmed);
+      for (const line of lines) {
+        if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+          flushLists();
+          tableRows.push(line.trim());
           continue;
+        } else {
+          flushTable();
         }
-        if (trimmed.startsWith("|") && lines[i + 1]?.trim().startsWith("|") && lines[i + 1].includes("---")) {
-          closeLists();
-          const headers = trimmed.split("|").slice(1, -1).map(c => `<th>${inlineFmt(c.trim())}</th>`).join("");
-          i += 2;
-          const rows = [];
-          while (i < lines.length && lines[i].trim().startsWith("|")) {
-            const cells = lines[i].trim().split("|").slice(1, -1).map(c => `<td>${inlineFmt(c.trim())}</td>`).join("");
-            rows.push(`<tr>${cells}</tr>`);
-            i++;
-          }
-          i--;
-          out.push(`<table><thead><tr>${headers}</tr></thead><tbody>${rows.join("")}</tbody></table>`);
-          continue;
-        }
-        if (trimmed.startsWith("### ")) { closeLists(); out.push(`<h3>${inlineFmt(trimmed.slice(4))}</h3>`); continue; }
-        if (trimmed.startsWith("## ")) { closeLists(); out.push(`<h2>${inlineFmt(trimmed.slice(3))}</h2>`); continue; }
-        if (trimmed.startsWith("# ")) { closeLists(); out.push(`<h1>${inlineFmt(trimmed.slice(2))}</h1>`); continue; }
-        if (trimmed.startsWith("> ")) { closeLists(); out.push(`<blockquote>${inlineFmt(trimmed.slice(2))}</blockquote>`); continue; }
 
-        if (/^[-*]\s+/.test(trimmed)) {
+        if (/^###\s+/.test(line)) { flushLists(); out.push(`<h3>${line.replace(/^###\s+/, "")}</h3>`); }
+        else if (/^##\s+/.test(line)) { flushLists(); out.push(`<h2>${line.replace(/^##\s+/, "")}</h2>`); }
+        else if (/^#\s+/.test(line)) { flushLists(); out.push(`<h1>${line.replace(/^#\s+/, "")}</h1>`); }
+        else if (/^&gt;\s+/.test(line)) { flushLists(); out.push(`<blockquote>${line.replace(/^&gt;\s+/, "")}</blockquote>`); }
+        else if (/^[-*]\s+/.test(line)) {
           if (inOl) { out.push("</ol>"); inOl = false; }
           if (!inUl) { out.push("<ul>"); inUl = true; }
-          out.push(`<li>${inlineFmt(trimmed.replace(/^[-*]\s+/, ""))}</li>`);
-          continue;
-        }
-        if (/^\d+\.\s+/.test(trimmed)) {
+          out.push(`<li>${line.replace(/^[-*]\s+/, "")}</li>`);
+        } else if (/^\d+\.\s+/.test(line)) {
           if (inUl) { out.push("</ul>"); inUl = false; }
           if (!inOl) { out.push("<ol>"); inOl = true; }
-          out.push(`<li>${inlineFmt(trimmed.replace(/^\d+\.\s+/, ""))}</li>`);
-          continue;
+          out.push(`<li>${line.replace(/^\d+\.\s+/, "")}</li>`);
+        } else if (!line.trim()) {
+          flushLists();
+        } else {
+          flushLists();
+          out.push(`<p>${line}</p>`);
         }
-
-        closeLists();
-        if (trimmed) out.push(`<p>${inlineFmt(trimmed)}</p>`);
       }
-      closeLists();
+      flushLists();
+      flushTable();
 
-      return out.join("\n").replace(/@@CODE_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)] || "");
+      let html = out.join("\n");
+      codeBlocks.forEach((block, i) => {
+        html = html.replace(`@@CODEBLOCK_${i}@@`, block);
+      });
+      return html;
     }
 
-    function splitThought(content) {
-      const m = (content || "").match(/<think>([\s\S]*?)(?:<\/think>|$)/i);
-      if (!m) return { thought: "", answer: content || "", thinking: false };
+    function splitThinking(content) {
+      const m = String(content || "").match(/<think>([\s\S]*?)(?:<\/think>|$)/);
+      if (!m) return { thought: null, answer: content || "" };
       const thought = m[1].trim();
-      const closed = /<\/think>/i.test(content);
-      const answer = content.replace(/<think>[\s\S]*?(?:<\/think>|$)/i, "").trim();
-      return { thought, answer, thinking: !closed };
+      const answer = content.replace(/<think>[\s\S]*?(?:<\/think>|$)/, "").trim();
+      return { thought, answer };
     }
 
-    function renderAssistantInner(msg, isStreaming) {
-      const { thought, answer, thinking } = splitThought(msg.content);
+    function buildAssistantInnerHtml(msg, isStreaming) {
       let html = "";
-
       if (msg.ragStatus) {
-        html += `<div class="rag-live-pill"><span>🌐</span><span>${esc(msg.ragStatus)}</span></div>`;
+        html += `<div class="rag-live-pill"><span>🌐</span><span>${escapeHtml(msg.ragStatus)}</span></div>`;
       }
-
       if (msg.sources && msg.sources.length) {
         const cards = msg.sources.map(s => `
           <div class="source-item">
-            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;">
-              ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>` : `<strong>${esc(s.title)}</strong>`}
-              <span style="color:var(--text-muted);font-size:11px;">${esc(s.source)} · ${s.score}</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)} ↗</a>` : `<strong>${escapeHtml(s.title)}</strong>`}
+              <span class="perf-tag">${escapeHtml(s.source)} · ${(s.score || 1).toFixed(2)}</span>
             </div>
-            <div style="color:var(--text-secondary);">${esc(s.snippet)}</div>
+            <div style="color:var(--text-secondary);margin-top:3px;">${escapeHtml(s.snippet)}</div>
           </div>
         `).join("");
         html += `
           <details class="accordion-pill">
-            <summary>🌐 Sources &amp; Retrieved Context (${msg.sources.length}) ▾</summary>
+            <summary>📚 Sources &amp; Retrieved Context (${msg.sources.length}) ▾</summary>
             <div class="sources-cards">${cards}</div>
           </details>
         `;
       }
 
+      const { thought, answer } = splitThinking(msg.content);
       if (thought) {
+        const sec = msg.metrics ? (msg.metrics.ttftMs / 1000).toFixed(1) : "1.2";
         html += `
-          <details class="accordion-pill" ${thinking ? "open" : ""}>
-            <summary>${thinking ? "Thinking..." : "Thought process"} ▾</summary>
-            <div class="thought-box">${esc(thought)}</div>
+          <details class="accordion-pill">
+            <summary>Thought for ${sec}s ▾</summary>
+            <div class="thought-box">${escapeHtml(thought)}</div>
           </details>
         `;
       }
 
-      const md = renderMarkdown(answer);
-      if (md) {
-        html += `<div class="prose ${isStreaming ? "streaming-cursor" : ""}">${md}</div>`;
-      } else if (isStreaming && !msg.ragStatus) {
-        html += `<div class="prose streaming-cursor" style="color:var(--text-muted);">Generating</div>`;
-      }
+      html += `<div class="prose ${isStreaming ? "streaming-cursor" : ""}">${renderMarkdown(answer)}</div>`;
 
-      if (!isStreaming && msg.perf && state.settings.showTelemetry !== false) {
-        html += `<div class="perf-tag">${esc(msg.perf)}</div>`;
+      if (!isStreaming && msg.metrics && state.settings.showTelemetry) {
+        html += `<div class="perf-tag">${msg.metrics.tps} tok/s · TTFT ${msg.metrics.ttftMs}ms · ${msg.metrics.tokens} tok${msg.metrics.kvWarm ? " · KV Warm" : ""}</div>`;
       }
-
       return html;
+    }
+
+    function patchLastAssistantUI(msg, isStreaming) {
+      const target = document.getElementById("streaming-assistant-body");
+      if (!target) return;
+      target.innerHTML = buildAssistantInnerHtml(msg, isStreaming);
+      const vp = document.getElementById("chat-viewport");
+      if (vp && vp.scrollHeight - vp.scrollTop - vp.clientHeight < 140) {
+        vp.scrollTop = vp.scrollHeight;
+      }
     }
 
     function renderChat() {
@@ -3589,11 +3450,11 @@
       const hero = document.getElementById("welcome-hero");
       const stack = document.getElementById("messages-stack");
 
-      if (!session || session.messages.length === 0) {
+      if (!session || !session.messages.length) {
         hero.classList.remove("hidden");
         stack.classList.add("hidden");
         stack.innerHTML = "";
-        updateContextCounter(0);
+        updateContextCounter();
         return;
       }
 
@@ -3604,211 +3465,207 @@
         if (m.role === "user") {
           return `
             <div class="msg-wrap user">
-              <div class="user-bubble">${esc(m.content)}</div>
+              <div class="user-bubble">${escapeHtml(m.content)}</div>
               <div class="msg-actions">
+                <button type="button" class="tiny-btn" data-action="edit-msg" data-idx="${idx}">Edit</button>
                 <button type="button" class="tiny-btn" data-action="copy-msg" data-idx="${idx}">Copy</button>
-                <button type="button" class="tiny-btn" data-action="edit-msg" data-idx="${idx}">Edit &amp; Resend</button>
               </div>
             </div>
           `;
         }
-        const streaming = state.isGenerating && idx === session.messages.length - 1;
+        const isLastStreaming = state.isGenerating && idx === session.messages.length - 1;
         return `
-          <div class="msg-wrap">
+          <div class="msg-wrap assistant">
             <div class="assistant-layout">
-              <div class="ai-avatar">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+              <div class="ai-avatar" aria-hidden="true">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>
               </div>
-              <div id="asst-body-${idx}" class="assistant-body">${renderAssistantInner(m, streaming)}</div>
-            </div>
-            <div class="msg-actions" style="padding-left:41px;">
-              <button type="button" class="tiny-btn" data-action="copy-msg" data-idx="${idx}">Copy</button>
-              <button type="button" class="tiny-btn" data-action="regen-msg" data-idx="${idx}">Regenerate</button>
+              <div id="${isLastStreaming ? "streaming-assistant-body" : ""}" class="assistant-body">
+                ${buildAssistantInnerHtml(m, isLastStreaming)}
+                ${!isLastStreaming ? `
+                  <div class="msg-actions" style="opacity:1;">
+                    <button type="button" class="tiny-btn" data-action="copy-msg" data-idx="${idx}">Copy</button>
+                    <button type="button" class="tiny-btn" data-action="regen-msg" data-idx="${idx}">Regenerate</button>
+                  </div>
+                ` : ""}
+              </div>
             </div>
           </div>
         `;
       }).join("");
 
       const vp = document.getElementById("chat-viewport");
-      vp.scrollTop = vp.scrollHeight;
+      if (vp) vp.scrollTop = vp.scrollHeight;
+      updateContextCounter();
     }
 
-    function patchAssistantDom(idx, msgObj, isStreaming) {
-      const el = document.getElementById(`asst-body-${idx}`);
-      if (!el) return;
-      el.innerHTML = renderAssistantInner(msgObj, isStreaming);
-      const vp = document.getElementById("chat-viewport");
-      if (vp.scrollHeight - vp.scrollTop - vp.clientHeight < 140) {
-        vp.scrollTop = vp.scrollHeight;
-      }
+    function copyMessage(idx) {
+      const s = getActiveSession();
+      if (!s || !s.messages[idx]) return;
+      copyText(s.messages[idx].content);
+      showToast("Copied message");
     }
 
     function copyCodeBlock(btn) {
-      const code = btn.closest(".code-card")?.querySelector("code")?.innerText || "";
-      copyToClipboard(code);
+      const pre = btn.closest(".code-card")?.querySelector("pre");
+      if (!pre) return;
+      copyText(pre.innerText);
       btn.textContent = "Copied!";
       setTimeout(() => { btn.textContent = "Copy code"; }, 1400);
     }
 
-    function copyMessage(idx) {
-      const msg = getActiveSession()?.messages[idx];
-      if (!msg) return;
-      copyToClipboard(msg.content);
-      toast("Copied to clipboard");
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
     }
 
-    function editUserMessage(idx) {
-      if (state.isGenerating) return;
-      const session = getActiveSession();
-      const msg = session?.messages[idx];
-      if (!msg || msg.role !== "user") return;
-      const input = document.getElementById("composer-input");
-      input.value = msg.content;
-      input.style.height = "auto";
-      input.style.height = Math.min(input.scrollHeight, 150) + "px";
-      session.messages = session.messages.slice(0, idx);
+    function editAndResend(idx) {
+      const s = getActiveSession();
+      if (!s || !s.messages[idx] || state.isGenerating) return;
+      const orig = s.messages[idx].content;
+      s.messages = s.messages.slice(0, idx);
       saveSessions();
       renderChat();
+      const inp = document.getElementById("composer-input");
+      inp.value = orig;
+      inp.focus();
       updateSendButton();
-      input.focus();
     }
 
     async function regenerateAt(idx) {
-      if (state.isGenerating) return;
-      const session = getActiveSession();
-      if (!session) return;
-      session.messages = session.messages.slice(0, idx);
+      const s = getActiveSession();
+      if (!s || state.isGenerating) return;
+      s.messages = s.messages.slice(0, idx);
       saveSessions();
       renderChat();
-      await runAssistantTurn(session);
+      await runAssistantTurn(s);
     }
 
-    function useStarter(text) {
-      const input = document.getElementById("composer-input");
-      input.value = text;
+    function useStarterPrompt(prompt) {
+      const inp = document.getElementById("composer-input");
+      inp.value = prompt;
       updateSendButton();
       handleSendOrStop();
     }
 
     // =========================================================================
-    // 7. SESSIONS, CHRONOLOGICAL HISTORY & CONTEXT MENU
+    // 8. SESSIONS, CHRONOLOGICAL HISTORY & SIDEBAR CONTROLS
     // =========================================================================
-    function uid() {
-      return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    }
-
     function loadSessions() {
       try {
-        state.sessions = JSON.parse(store.get(KEYS.SESSIONS) || "[]");
+        const raw = store.get(KEYS.SESSIONS);
+        state.sessions = raw ? JSON.parse(raw) : [];
       } catch (err) {
         state.sessions = [];
       }
-      if (!state.sessions.length) {
-        state.sessions = [{ id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] }];
+      state.activeId = store.get(KEYS.ACTIVE) || (state.sessions[0]?.id || null);
+    }
+
+    function saveSessions(debounce = false) {
+      const flush = () => {
+        store.set(KEYS.SESSIONS, JSON.stringify(state.sessions));
+        if (state.activeId) store.set(KEYS.ACTIVE, state.activeId);
+      };
+      if (!debounce) {
+        flush();
+        return;
       }
-      const savedActive = store.get(KEYS.ACTIVE);
-      state.activeId = state.sessions.some(s => s.id === savedActive) ? savedActive : state.sessions[0].id;
-    }
-
-    function flushSaveSessions() {
-      store.set(KEYS.SESSIONS, JSON.stringify(state.sessions));
-      store.set(KEYS.ACTIVE, state.activeId || "");
-    }
-
-    function saveSessions() {
       if (state.saveTimer) clearTimeout(state.saveTimer);
-      state.saveTimer = setTimeout(() => {
-        state.saveTimer = null;
-        flushSaveSessions();
-      }, 280);
+      state.saveTimer = setTimeout(flush, 350);
     }
 
     function getActiveSession() {
-      return state.sessions.find(s => s.id === state.activeId) || state.sessions[0];
+      return state.sessions.find(s => s.id === state.activeId) || null;
     }
 
-    function createNewChat(focusInput = false) {
-      if (state.isGenerating) return;
-      const existingEmpty = state.sessions.find(s => s.messages.length === 0);
-      if (existingEmpty) {
-        state.activeId = existingEmpty.id;
-      } else {
-        const s = { id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] };
+    function getOrCreateActiveSession() {
+      let s = getActiveSession();
+      if (!s) {
+        s = { id: "chat-" + Date.now(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] };
         state.sessions.unshift(s);
         state.activeId = s.id;
+        saveSessions();
       }
-      state.lastKvPrefixHash = "";
-      saveSessions();
-      renderHistory();
-      renderChat();
-      closeMobileSidebar();
-      if (focusInput) document.getElementById("composer-input").focus();
+      return s;
     }
 
-    function selectSession(id) {
-      if (state.isGenerating) return;
-      state.activeId = id;
-      state.lastKvPrefixHash = "";
+    function createNewChat() {
+      if (state.isGenerating) stopGeneration();
+      const s = { id: "chat-" + Date.now(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] };
+      state.sessions.unshift(s);
+      state.activeId = s.id;
       saveSessions();
       renderHistory();
       renderChat();
-      closeMobileSidebar();
+      if (window.innerWidth <= 860) {
+        document.getElementById("sidebar").classList.add("collapsed");
+        document.getElementById("mobile-backdrop").classList.add("hidden");
+        updateSidebarTopButtons();
+      }
+    }
+
+    function selectChat(id) {
+      if (state.isGenerating) stopGeneration();
+      state.activeId = id;
+      saveSessions();
+      renderHistory();
+      renderChat();
+      if (window.innerWidth <= 860) {
+        document.getElementById("sidebar").classList.add("collapsed");
+        document.getElementById("mobile-backdrop").classList.add("hidden");
+        updateSidebarTopButtons();
+      }
     }
 
     function renderHistory() {
-      const box = document.getElementById("history-list");
-      const q = (document.getElementById("search-chats-input")?.value || "").trim().toLowerCase();
-      const filtered = q
-        ? state.sessions.filter(s => s.title.toLowerCase().includes(q) || s.messages.some(m => (m.content || "").toLowerCase().includes(q)))
-        : state.sessions;
+      const list = document.getElementById("history-list");
+      if (!list) return;
+      const q = (document.getElementById("search-chats-input")?.value || "").toLowerCase().trim();
+      const filtered = state.sessions
+        .filter(s => !q || s.title.toLowerCase().includes(q) || s.messages.some(m => m.content.toLowerCase().includes(q)))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       const now = Date.now();
       const dayMs = 86400000;
       const groups = { Pinned: [], Today: [], Yesterday: [], "Previous 7 Days": [], Older: [] };
 
-      [...filtered]
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-        .forEach(s => {
-          if (s.pinned) {
-            groups.Pinned.push(s);
-            return;
-          }
-          const age = now - (s.updatedAt || now);
-          if (age < dayMs) groups.Today.push(s);
-          else if (age < dayMs * 2) groups.Yesterday.push(s);
-          else if (age < dayMs * 7) groups["Previous 7 Days"].push(s);
-          else groups.Older.push(s);
-        });
+      for (const s of filtered) {
+        if (s.pinned) groups.Pinned.push(s);
+        else if (now - s.updatedAt < dayMs) groups.Today.push(s);
+        else if (now - s.updatedAt < dayMs * 2) groups.Yesterday.push(s);
+        else if (now - s.updatedAt < dayMs * 7) groups["Previous 7 Days"].push(s);
+        else groups.Older.push(s);
+      }
 
-      box.innerHTML = Object.entries(groups)
-        .filter(([, list]) => list.length > 0)
-        .map(([label, list]) => {
-          const items = list.map((s, i) => `
-            <div class="chat-item ${s.id === state.activeId ? "active" : ""}" style="animation-delay:${Math.min(i, 8) * 0.025}s" data-action="select-chat" data-chat-id="${esc(s.id)}">
-              <span class="chat-item-title">${s.pinned ? "📌 " : ""}${esc(s.title)}</span>
-              <button type="button" class="chat-more-btn" data-action="chat-menu" data-chat-id="${esc(s.id)}" title="Chat options">•••</button>
-            </div>
-          `).join("");
-          return `<div class="history-group-title">${label}</div>${items}`;
-        }).join("");
+      let html = "";
+      for (const [label, items] of Object.entries(groups)) {
+        if (!items.length) continue;
+        html += `<div class="history-group-title">${label}</div>`;
+        html += items.map(s => `
+          <div class="chat-item ${s.id === state.activeId ? "active" : ""}" data-action="select-chat" data-id="${s.id}">
+            <span class="chat-item-title">${escapeHtml(s.title)}</span>
+            <button type="button" class="chat-more-btn" data-action="open-chat-menu" data-id="${s.id}" title="Chat options">•••</button>
+          </div>
+        `).join("");
+      }
+
+      list.innerHTML = html || `<div style="padding:18px 10px;text-align:center;font-size:12.5px;color:var(--text-muted);">No conversations yet</div>`;
     }
 
-    function openChatContextMenu(ev, id) {
-      const menu = document.getElementById("chat-context-menu");
+    function openChatContextMenu(id, btnEl) {
       const s = state.sessions.find(x => x.id === id);
       if (!s) return;
-
-      menu.innerHTML = `
-        <button type="button" class="ctx-menu-item" data-action="ctx-pin" data-chat-id="${esc(id)}">${s.pinned ? "Unpin chat" : "Pin chat"}</button>
-        <button type="button" class="ctx-menu-item" data-action="ctx-rename" data-chat-id="${esc(id)}">Rename</button>
-        <button type="button" class="ctx-menu-item" data-action="ctx-export-md" data-chat-id="${esc(id)}">Export Markdown</button>
-        <button type="button" class="ctx-menu-item" data-action="ctx-export-json" data-chat-id="${esc(id)}">Export JSON</button>
-        <button type="button" class="ctx-menu-item danger" data-action="ctx-delete" data-chat-id="${esc(id)}">Delete</button>
-      `;
-
-      const rect = ev.target.getBoundingClientRect();
-      menu.style.top = Math.min(window.innerHeight - 185, rect.bottom + 4) + "px";
+      const menu = document.getElementById("chat-context-menu");
+      const rect = btnEl.getBoundingClientRect();
+      menu.style.top = Math.min(window.innerHeight - 160, rect.bottom + 4) + "px";
       menu.style.left = Math.min(window.innerWidth - 175, rect.left) + "px";
+      menu.innerHTML = `
+        <button type="button" class="ctx-menu-item" data-action="ctx-pin" data-id="${id}">${s.pinned ? "Unpin chat" : "Pin chat"}</button>
+        <button type="button" class="ctx-menu-item" data-action="ctx-rename" data-id="${id}">Rename</button>
+        <button type="button" class="ctx-menu-item" data-action="ctx-export" data-id="${id}">Export .md</button>
+        <button type="button" class="ctx-menu-item danger" data-action="ctx-delete" data-id="${id}">Delete</button>
+      `;
       menu.classList.remove("hidden");
     }
 
@@ -3816,84 +3673,79 @@
       document.getElementById("chat-context-menu")?.classList.add("hidden");
     }
 
-    function togglePinSession(id) {
-      closeChatContextMenu();
+    function togglePinChat(id) {
       const s = state.sessions.find(x => x.id === id);
-      if (s) {
-        s.pinned = !s.pinned;
-        saveSessions();
-        renderHistory();
-      }
+      if (!s) return;
+      s.pinned = !s.pinned;
+      saveSessions();
+      renderHistory();
     }
 
-    function startInlineRename(id) {
-      closeChatContextMenu();
+    function promptRenameChat(id) {
       const s = state.sessions.find(x => x.id === id);
-      const itemEl = document.querySelector(`.chat-item[data-chat-id="${CSS.escape(id)}"] .chat-item-title`);
-      if (!s || !itemEl) return;
-
+      if (!s) return;
+      const item = document.querySelector(`.chat-item[data-id="${id}"] .chat-item-title`);
+      if (!item) return;
       const inp = document.createElement("input");
       inp.type = "text";
       inp.value = s.title;
       inp.className = "field-input";
       inp.style.padding = "2px 6px";
       inp.style.fontSize = "12.5px";
-      itemEl.replaceWith(inp);
+      item.replaceWith(inp);
       inp.focus();
       inp.select();
-
       const commit = () => {
-        const next = inp.value.trim();
-        if (next) s.title = next;
+        if (inp.value.trim()) s.title = inp.value.trim();
         saveSessions();
         renderHistory();
       };
       inp.addEventListener("blur", commit);
       inp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          inp.blur();
-        } else if (e.key === "Escape") {
-          renderHistory();
-        }
+        if (e.key === "Enter") commit();
+        if (e.key === "Escape") renderHistory();
       });
     }
 
-    function exportSessionMarkdown(id) {
-      closeChatContextMenu();
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
-      const md = `# ${s.title}\n\n` + s.messages.map(m => `### ${m.role === "user" ? "User" : "Assistant"}\n\n${m.content}`).join("\n\n---\n\n");
-      downloadBlob(md, `${s.title.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.md`, "text/markdown");
-    }
-
-    function exportSessionJson(id) {
-      closeChatContextMenu();
-      const s = state.sessions.find(x => x.id === id);
-      if (!s) return;
-      downloadBlob(JSON.stringify(s, null, 2), `${s.title.replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.json`, "application/json");
-    }
-
-    function deleteSession(id) {
-      closeChatContextMenu();
-      state.sessions = state.sessions.filter(s => s.id !== id);
-      if (!state.sessions.length) {
-        state.sessions = [{ id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] }];
-      }
-      if (!state.sessions.some(s => s.id === state.activeId)) {
-        state.activeId = state.sessions[0].id;
+    function deleteChat(id) {
+      state.sessions = state.sessions.filter(x => x.id !== id);
+      if (state.activeId === id) {
+        state.activeId = state.sessions[0]?.id || null;
       }
       saveSessions();
       renderHistory();
       renderChat();
     }
 
+    function exportSingleMarkdown(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const md = `# ${s.title}\n\n` + s.messages.map(m => `### ${m.role === "user" ? "User" : "Assistant"}\n\n${m.content}`).join("\n\n---\n\n");
+      downloadBlob(md, `${s.title.replace(/[^a-z0-9]/gi, "_").toLowerCase()}.md`, "text/markdown");
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById("sidebar");
+      sb.classList.toggle("collapsed");
+      const isCollapsed = sb.classList.contains("collapsed");
+      if (window.innerWidth <= 860) {
+        document.getElementById("mobile-backdrop").classList.toggle("hidden", isCollapsed);
+      }
+      updateSidebarTopButtons();
+    }
+
+    function updateSidebarTopButtons() {
+      const isCollapsed = document.getElementById("sidebar").classList.contains("collapsed");
+      document.getElementById("newChatBtn").classList.toggle("hidden", !isCollapsed);
+    }
+
     // =========================================================================
-    // 8. SETTINGS, DECLUTTERED ACTIVE CHIPS & MODALS
+    // 9. SETTINGS, THEME, ACCENTS, KNOWLEDGE MODAL & CACHE MODAL
     // =========================================================================
     function loadSettings() {
       try {
-        state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(store.get(KEYS.SETTINGS) || "{}") };
+        const raw = store.get(KEYS.SETTINGS);
+        if (raw) state.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
       } catch (err) {
         state.settings = { ...DEFAULT_SETTINGS };
       }
@@ -3903,21 +3755,25 @@
       store.set(KEYS.SETTINGS, JSON.stringify(state.settings));
     }
 
-    function applyThemeAndAccent() {
-      let theme = state.settings.theme || "dark";
-      if (theme === "system") {
-        theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    function updateSetting(key, val, requiresReload = false) {
+      state.settings[key] = val;
+      saveSettings();
+      syncAllUI();
+      if (requiresReload && state.loadedModelId) {
+        showToast("Backend updated — reload model to apply.");
       }
-      document.documentElement.classList.toggle("dark", theme === "dark");
+    }
+
+    function applyThemeAndAccent() {
+      const t = state.settings.theme;
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = t === "dark" || (t === "system" && prefersDark);
+      document.documentElement.classList.toggle("dark", isDark);
 
       const acc = ACCENTS[state.settings.accent] || ACCENTS.emerald;
       document.documentElement.style.setProperty("--accent", acc.hex);
       document.documentElement.style.setProperty("--accent-soft", acc.soft);
       document.documentElement.style.setProperty("--accent-border", acc.border);
-
-      document.querySelectorAll(".accent-swatch").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.accent === (state.settings.accent || "emerald"));
-      });
     }
 
     function setTheme(theme) {
@@ -3927,56 +3783,39 @@
       syncAllUI();
     }
 
+    function cycleTheme() {
+      const order = ["dark", "light", "system"];
+      const next = order[(order.indexOf(state.settings.theme) + 1) % order.length];
+      setTheme(next);
+    }
+
     function setAccent(accent) {
       state.settings.accent = accent;
       saveSettings();
       applyThemeAndAccent();
+      syncAllUI();
     }
 
     function setRagMode(mode) {
       state.settings.ragMode = mode;
       saveSettings();
       syncAllUI();
+      renderActiveChips();
     }
 
-    function setMemoryProfile(profile) {
-      state.settings.memoryProfile = profile;
-      const presets = {
-        featherweight: { ctx: 768, chunk: 32 },
-        low: { ctx: 1536, chunk: 128 },
-        balanced: { ctx: 3072, chunk: 256 },
-        full: { ctx: 4096, chunk: 512 }
-      };
-      const p = presets[profile] || presets.low;
-      state.settings.contextWindow = p.ctx;
-      state.settings.prefillChunkSize = p.chunk;
+    function setPersona(p) {
+      state.settings.persona = p;
+      state.settings.systemPrompt = PERSONAS[p] || PERSONAS.default;
       saveSettings();
       syncAllUI();
-      probeHardware().then(() => refreshModels());
-    }
-
-    function setPersona(key) {
-      state.settings.persona = key;
-      state.settings.systemPrompt = PERSONAS[key] || PERSONAS.default;
-      saveSettings();
-      syncAllUI();
+      renderActiveChips();
     }
 
     function setResponseLength(len) {
       state.settings.responseLength = len;
-      const map = { concise: 512, balanced: 1024, detailed: 2048 };
-      state.settings.maxTokens = map[len] || 1024;
+      state.settings.maxTokens = len === "concise" ? 512 : (len === "detailed" ? 2048 : 1024);
       saveSettings();
       syncAllUI();
-    }
-
-    function updateSetting(key, val, requiresReload = false) {
-      state.settings[key] = val;
-      saveSettings();
-      syncAllUI();
-      if (requiresReload && state.loadedModelId) {
-        toast("Reload model to apply backend change");
-      }
     }
 
     function resetSettings() {
@@ -3984,219 +3823,160 @@
       saveSettings();
       applyThemeAndAccent();
       syncAllUI();
-      probeHardware().then(() => refreshModels());
-      toast("Defaults restored");
-    }
-
-    function renderActiveComposerChips() {
-      const bar = document.getElementById("active-chips-bar");
-      if (!bar) return;
-      const chips = [];
-
-      if (state.attachedSnippet) {
-        chips.push(`<span class="active-chip">📄 ${esc(state.attachedSnippet.name)} <button type="button" data-action="clear-attachment" title="Remove">✕</button></span>`);
-      }
-      if (state.settings.ragMode !== "auto") {
-        const label = state.settings.ragMode === "offline" ? "Offline Packs Only" : "Wiki RAG Off";
-        chips.push(`<span class="active-chip">🌐 ${label} <button type="button" data-action="reset-rag" title="Reset to Auto">✕</button></span>`);
-      }
-      if (state.settings.persona !== "default" && chips.length < 2) {
-        chips.push(`<span class="active-chip">✦ ${esc(PERSONA_LABELS[state.settings.persona] || state.settings.persona)} <button type="button" data-action="reset-persona" title="Reset Persona">✕</button></span>`);
-      }
-
-      if (chips.length === 0) {
-        bar.classList.add("hidden");
-        bar.innerHTML = "";
-      } else {
-        bar.classList.remove("hidden");
-        bar.innerHTML = chips.slice(0, 2).join("");
-      }
+      renderActiveChips();
+      showToast("Restored default options");
     }
 
     function syncAllUI() {
       const s = state.settings;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+      setVal("qc-rag-select", s.ragMode);
+      setVal("ct-rag-select", s.ragMode);
+      setVal("qc-mem-select", s.memoryProfile);
+      setVal("ct-mem-select", s.memoryProfile);
+      setVal("opt-memoryProfile", s.memoryProfile);
+      setVal("qc-theme-select", s.theme);
+      setVal("opt-theme", s.theme);
+      setVal("ct-persona-select", s.persona);
+      setVal("opt-persona", s.persona);
+      setVal("opt-length", s.responseLength);
+
+      setVal("kb-wiki-lang", s.wikiLang);
+      setVal("opt-wikiLang", s.wikiLang);
+      setVal("kb-max-snippets", String(s.ragMaxSnippets));
+      setVal("opt-ragMaxSnippets", String(s.ragMaxSnippets));
+      setVal("kb-extract-depth", s.wikiDepth);
+      setChk("kb-auto-cache", s.wikiAutoCache);
+      setChk("kb-compress-context", s.compressContext);
+
+      setVal("opt-systemPrompt", s.systemPrompt);
+      setVal("opt-temperature", s.temperature);
+      setVal("opt-topP", s.topP);
+      setVal("opt-topK", s.topK);
+      setVal("opt-repPenalty", s.repetitionPenalty);
+      setVal("opt-presPenalty", s.presencePenalty);
+      setVal("opt-maxTokens", s.maxTokens);
+      setVal("opt-seed", s.seed);
+
+      setVal("opt-backendOverride", s.backendOverride);
+      setVal("opt-contextWindow", String(s.contextWindow));
+      setVal("opt-prefillChunk", String(s.prefillChunkSize));
+      setVal("opt-streamMode", s.streamMode);
+      setVal("opt-idleUnload", String(s.idleUnloadMinutes));
+      setChk("opt-rollingDigest", s.rollingDigest);
+      setChk("opt-kvPrefixReuse", s.kvPrefixReuse);
+      setChk("opt-showTelemetry", s.showTelemetry);
+
+      document.getElementById("lbl-temp").textContent = s.temperature;
+      document.getElementById("lbl-topP").textContent = s.topP;
+      document.getElementById("lbl-topK").textContent = s.topK;
+
       const memNames = { featherweight: "Featherweight", low: "Low-Mem", balanced: "Balanced", full: "Full" };
       document.getElementById("sb-mem-badge").textContent = memNames[s.memoryProfile] || "Low-Mem";
+      const themeNames = { dark: "Dark", light: "Light", system: "System" };
+      document.getElementById("sb-theme-badge").textContent = themeNames[s.theme] || "Dark";
 
-      ["qc-rag-select", "ct-rag-select"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = s.ragMode;
-      });
-      ["qc-mem-select", "ct-mem-select", "opt-memoryProfile"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = s.memoryProfile;
-      });
-      ["qc-theme-select", "opt-theme"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = s.theme;
-      });
-      ["ct-persona-select", "opt-persona"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = s.persona;
+      document.querySelectorAll(".accent-swatch").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.accent === s.accent);
       });
 
-      document.getElementById("opt-length").value = s.responseLength || "balanced";
-      document.getElementById("opt-systemPrompt").value = s.systemPrompt;
-      document.getElementById("opt-temperature").value = s.temperature;
-      document.getElementById("lbl-temp").textContent = s.temperature;
-      document.getElementById("opt-topP").value = s.topP;
-      document.getElementById("lbl-topP").textContent = s.topP;
-      document.getElementById("opt-topK").value = s.topK;
-      document.getElementById("lbl-topK").textContent = s.topK;
-      document.getElementById("opt-repPenalty").value = s.repetitionPenalty;
-      document.getElementById("opt-presPenalty").value = s.presencePenalty || 0;
-      document.getElementById("opt-maxTokens").value = s.maxTokens;
-      document.getElementById("opt-seed").value = s.seed;
+      renderActiveChips();
+      updateContextCounter();
+    }
 
-      document.getElementById("opt-backendOverride").value = s.backendOverride;
-      document.getElementById("opt-contextWindow").value = String(s.contextWindow);
-      document.getElementById("opt-prefillChunk").value = String(s.prefillChunkSize);
-      document.getElementById("opt-streamMode").value = s.streamMode || "raf";
-      document.getElementById("opt-idleUnload").value = String(s.idleUnloadMinutes || 0);
-      document.getElementById("opt-rollingDigest").checked = s.rollingDigest !== false;
-      document.getElementById("opt-kvPrefixReuse").checked = s.kvPrefixReuse !== false;
-      document.getElementById("opt-showTelemetry").checked = s.showTelemetry !== false;
+    function renderActiveChips() {
+      const bar = document.getElementById("active-chips-bar");
+      if (!bar) return;
+      const chips = [];
+      if (state.settings.ragMode !== "auto") {
+        chips.push(`<span class="active-chip">Wiki RAG: ${state.settings.ragMode} <button type="button" data-action="dismiss-chip" data-kind="rag">✕</button></span>`);
+      }
+      if (state.settings.memoryProfile !== "low") {
+        chips.push(`<span class="active-chip">${state.settings.memoryProfile} <button type="button" data-action="dismiss-chip" data-kind="mem">✕</button></span>`);
+      }
+      if (state.settings.persona !== "default") {
+        chips.push(`<span class="active-chip">${PERSONA_LABELS[state.settings.persona] || state.settings.persona} <button type="button" data-action="dismiss-chip" data-kind="persona">✕</button></span>`);
+      }
+      if (state.attachedSnippet) {
+        chips.push(`<span class="active-chip">📎 ${escapeHtml(state.attachedSnippet.name)} <button type="button" data-action="dismiss-chip" data-kind="file">✕</button></span>`);
+      }
 
-      document.getElementById("kb-wiki-lang").value = s.wikiLang || "en";
-      document.getElementById("opt-wikiLang").value = s.wikiLang || "en";
-      document.getElementById("kb-max-snippets").value = String(s.ragMaxSnippets || 3);
-      document.getElementById("opt-ragMaxSnippets").value = String(s.ragMaxSnippets || 3);
-      document.getElementById("kb-extract-depth").value = s.wikiDepth || "intro";
-      document.getElementById("kb-auto-cache").checked = s.wikiAutoCache !== false;
-      document.getElementById("kb-compress-context").checked = s.compressContext !== false;
-
-      renderActiveComposerChips();
-      updateContextCounter(0, s.contextWindow);
-      updateSendButton();
+      if (!chips.length) {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+      } else {
+        bar.classList.remove("hidden");
+        bar.innerHTML = chips.join("");
+      }
     }
 
     function updateSendButton() {
       const btn = document.getElementById("send-btn");
-      const icon = document.getElementById("send-icon");
-      const hasText = document.getElementById("composer-input").value.trim().length > 0;
+      const ico = document.getElementById("send-icon");
+      const hasText = Boolean(document.getElementById("composer-input").value.trim());
       if (state.isGenerating) {
         btn.classList.remove("empty");
-        icon.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2"/>`;
+        ico.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>`;
       } else {
         btn.classList.toggle("empty", !hasText);
-        icon.innerHTML = `<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>`;
+        ico.innerHTML = `<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>`;
       }
+      updateContextCounter();
     }
 
-    // Popover & Sidebar Navigation
-    function togglePopover(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const wasHidden = el.classList.contains("hidden");
-      closeAllPopovers();
-      if (wasHidden) {
-        el.classList.remove("hidden");
-        const triggerMap = {
-          "model-popover": "modelBtn",
-          "quick-popover": "controlBtn",
-          "composer-tools-popover": "plusBtn"
-        };
-        const btn = document.getElementById(triggerMap[id]);
-        if (btn) btn.setAttribute("aria-expanded", "true");
-        if (id === "model-popover") {
-          setTimeout(() => document.getElementById("model-search-input")?.focus(), 40);
-        }
-      }
-    }
-
-    function closeAllPopovers() {
-      ["model-popover", "quick-popover", "composer-tools-popover"].forEach(id => {
-        document.getElementById(id)?.classList.add("hidden");
-      });
-      ["modelBtn", "controlBtn", "plusBtn"].forEach(btnId => {
-        document.getElementById(btnId)?.setAttribute("aria-expanded", "false");
-      });
-    }
-
-    function toggleSidebar() {
-      const sb = document.getElementById("sidebar");
-      sb.classList.toggle("collapsed");
-      const isMobile = window.innerWidth <= 860;
-      document.getElementById("mobile-backdrop").classList.toggle("hidden", !isMobile || sb.classList.contains("collapsed"));
-      updateSidebarTopButtons();
-    }
-
-    function closeMobileSidebar() {
-      if (window.innerWidth <= 860) {
-        document.getElementById("sidebar").classList.add("collapsed");
-        document.getElementById("mobile-backdrop").classList.add("hidden");
-        updateSidebarTopButtons();
-      }
-    }
-
-    function updateSidebarTopButtons() {
-      const collapsed = document.getElementById("sidebar").classList.contains("collapsed");
-      document.getElementById("newChatBtn").classList.toggle("hidden", !collapsed);
-    }
-
-    // Quick Local File Attachment
-    async function quickAttachLocalFile(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      state.attachedSnippet = {
-        name: file.name,
-        text: text.slice(0, 2600)
-      };
-      ev.target.value = "";
-      renderActiveComposerChips();
-      toast(`Attached "${file.name}" to current context`);
-    }
-
-    function clearAttachment() {
-      state.attachedSnippet = null;
-      renderActiveComposerChips();
-    }
-
-    // Knowledge Modal Actions
+    // Knowledge Modal
     function openKnowledgeModal() {
-      renderSmartPacks();
-      updateKnowledgeCounts();
+      renderSmartPacksList();
+      updateKbBadges();
       document.getElementById("knowledge-modal").classList.remove("hidden");
     }
-
     function closeKnowledgeModal() {
       document.getElementById("knowledge-modal").classList.add("hidden");
     }
 
-    function renderSmartPacks() {
+    function renderSmartPacksList() {
       const box = document.getElementById("kb-packs-container");
+      if (!box) return;
       box.innerHTML = state.smartPacks.map(p => `
         <div class="pack-card">
           <div style="min-width:0;">
-            <div style="font-weight:600;font-size:13px;">${esc(p.name)} <span style="color:var(--text-muted);font-weight:400;">(${p.entries.length} chunks)</span></div>
-            <div style="font-size:11.5px;color:var(--text-secondary);">${esc(p.desc || "")}</div>
+            <div style="font-weight:600;font-size:13px;">${escapeHtml(p.name)} <span class="perf-tag">(${p.entries.length} entries)</span></div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">${escapeHtml(p.desc)}</div>
           </div>
-          <input type="checkbox" ${p.enabled ? "checked" : ""} data-action="toggle-pack" data-pack-id="${esc(p.id)}" />
+          <button type="button" class="${p.enabled ? "primary-pill-btn" : "secondary-pill-btn"}" data-action="toggle-pack" data-id="${p.id}">
+            ${p.enabled ? "Enabled" : "Disabled"}
+          </button>
         </div>
       `).join("");
     }
 
     async function toggleSmartPack(id) {
-      const pack = state.smartPacks.find(p => p.id === id);
-      if (!pack) return;
-      pack.enabled = !pack.enabled;
-      if (state.kbDb) await dbPut(state.kbDb, "smart_packs", pack);
-      updateKnowledgeCounts();
-      scheduleInvertedIndexBuild();
+      const p = state.smartPacks.find(x => x.id === id);
+      if (!p) return;
+      p.enabled = !p.enabled;
+      await idbPut("packs", p);
+      rebuildRagInvertedIndex();
+      updateKbBadges();
+      renderSmartPacksList();
     }
 
-    async function precacheWikiTopic() {
+    async function manualPrecacheWiki() {
       const inp = document.getElementById("wiki-precache-input");
       const topic = inp.value.trim();
       if (!topic) return;
       inp.value = "";
-      toast(`Fetching Wikipedia for "${topic}"...`);
-      const hits = await fetchWikipediaAndCache(topic, 2);
-      toast(hits.length ? `Saved "${hits[0].title}" for offline chat` : "No Wikipedia article found");
+      showToast(`Fetching "${topic}" from Wikipedia...`);
+      const fetched = await fetchWikipediaTopics([topic]);
+      if (fetched.length) {
+        showToast(`Saved ${fetched.length} Wikipedia article(s) offline!`);
+      } else {
+        showToast("No matching Wikipedia articles found.");
+      }
     }
 
-    async function runOfflineRetrievalTest() {
+    function runOfflineRetrievalTest() {
       const q = document.getElementById("kb-test-query").value.trim();
       const box = document.getElementById("kb-test-results");
       if (!q) {
@@ -4204,86 +3984,77 @@
         box.innerHTML = "";
         return;
       }
-      const hits = await retrieveRAGContext(q);
+      const hits = bm25RankDocuments(q, [], 4);
       box.classList.remove("hidden");
       box.innerHTML = hits.length
-        ? hits.map(h => `
-            <div class="source-item">
-              <div style="display:flex;justify-content:space-between;font-weight:600;">
-                <span>${esc(h.title)}</span>
-                <span style="color:var(--accent);">${esc(h.source)} · ${h.score}</span>
-              </div>
-              <div style="color:var(--text-secondary);margin-top:2px;">${esc(h.snippet)}</div>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:var(--text-muted);">No matching chunks above relevance threshold.</div>`;
+        ? hits.map(h => `<div class="source-item"><strong>${escapeHtml(h.title)}</strong> <span class="perf-tag">(${h.score.toFixed(2)})</span><div style="color:var(--text-secondary);">${escapeHtml(h.text.slice(0, 150))}...</div></div>`).join("")
+        : `<div class="perf-tag">No local chunks matched yet.</div>`;
     }
 
-    async function clearCachedWiki() {
-      if (state.kbDb) await dbClear(state.kbDb, "wiki_cache");
+    async function clearWikiCache() {
+      await idbClear("wikiCache");
       state.wikiCache = [];
-      updateKnowledgeCounts();
-      scheduleInvertedIndexBuild();
-      toast("Cleared auto-cached Wikipedia articles");
+      rebuildRagInvertedIndex();
+      updateKbBadges();
+      showToast("Cleared auto-cached Wikipedia articles");
     }
 
-    async function importKnowledgeFile(ev) {
-      const file = ev.target.files?.[0];
+    async function quickAttachLocalFile(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
       const text = await file.text();
+      state.attachedSnippet = { name: file.name, text: text.slice(0, 4000) };
+      e.target.value = "";
+      renderActiveChips();
+      updateContextCounter();
+      showToast(`Attached ${file.name}`);
+    }
+
+    async function importKnowledgeFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const raw = await file.text();
+      e.target.value = "";
       let entries = [];
-      try {
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed)) {
-          entries = parsed.map((x, i) => ({
-            title: x.title || `${file.name} #${i + 1}`,
-            text: x.text || JSON.stringify(x)
-          }));
-        }
-      } catch (err) {
-        entries = text
-          .split(/\n{2,}/)
-          .map(p => p.trim())
-          .filter(p => p.length > 35)
-          .slice(0, 60)
-          .map((p, i) => ({ title: `${file.name} §${i + 1}`, text: p }));
+      if (file.name.endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) entries = parsed.map((x, i) => ({ title: x.title || `${file.name} #${i + 1}`, text: String(x.text || JSON.stringify(x)) }));
+        } catch (err) {}
       }
-      if (entries.length) {
-        const pack = {
-          id: `custom-${uid()}`,
-          name: file.name.replace(/\.[^.]+$/, ""),
-          desc: "Imported custom offline Smart Pack",
-          enabled: true,
-          entries
-        };
-        state.smartPacks.push(pack);
-        if (state.kbDb) await dbPut(state.kbDb, "smart_packs", pack);
-        renderSmartPacks();
-        updateKnowledgeCounts();
-        scheduleInvertedIndexBuild();
-        toast(`Imported ${entries.length} knowledge chunks`);
+      if (!entries.length) {
+        const chunks = raw.split(/\n{2,}/).map(s => s.trim()).filter(Boolean).slice(0, 40);
+        entries = chunks.map((c, i) => ({ title: `${file.name} — Section ${i + 1}`, text: c.slice(0, 1200) }));
       }
-      ev.target.value = "";
+      const pack = {
+        id: "pack-custom-" + Date.now(),
+        name: file.name,
+        desc: "Imported local Smart Pack",
+        enabled: true,
+        entries
+      };
+      state.smartPacks.push(pack);
+      await idbPut("packs", pack);
+      rebuildRagInvertedIndex();
+      updateKbBadges();
+      renderSmartPacksList();
+      showToast(`Imported ${entries.length} chunks from ${file.name}`);
     }
 
     function exportKnowledgeJson() {
-      downloadBlob(
-        JSON.stringify({ smartPacks: state.smartPacks, wikiCache: state.wikiCache }, null, 2),
-        "browserllm-knowledge-backup.json",
-        "application/json"
-      );
+      const payload = JSON.stringify({ smartPacks: state.smartPacks, wikiCache: state.wikiCache }, null, 2);
+      downloadBlob(payload, "browserllm-knowledge-packs.json", "application/json");
     }
 
-    // Tabbed Engine & AI Options Modal
+    // Options Modal
     function openOptionsModal(tab = "generation") {
+      syncAllUI();
       switchOptionsTab(tab);
       document.getElementById("options-modal").classList.remove("hidden");
     }
-
     function closeOptionsModal() {
       document.getElementById("options-modal").classList.add("hidden");
     }
-
     function switchOptionsTab(tab) {
       ["generation", "memory", "appearance"].forEach(t => {
         document.getElementById(`opt-tab-${t}`).classList.toggle("active", t === tab);
@@ -4291,116 +4062,97 @@
       });
     }
 
-    // Hardware & Cache Modal
+    // Storage & Cache Modal
     async function openCacheModal() {
       document.getElementById("cache-modal").classList.remove("hidden");
-      updateHwDiagBox();
-      if (navigator.storage?.estimate) {
+      document.getElementById("hw-diag-box").innerHTML = `
+        <div><strong>Compute Runtime:</strong> ${escapeHtml(state.hw.desc)}</div>
+        <div><strong>Memory Budget:</strong> ~${Math.round(state.hw.budgetMB)} MB safe active ceiling · Profile: <strong>${state.settings.memoryProfile}</strong></div>
+        <div><strong>WebGPU FP16:</strong> ${state.hw.shaderF16 ? "Supported" : "FP32 Safe Mode"} · <strong>CPU Threads:</strong> ${state.hw.cores}</div>
+      `;
+
+      if (navigator.storage && navigator.storage.estimate) {
         const est = await navigator.storage.estimate();
         const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
         const quotaGB = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(1);
-        document.getElementById("storage-quota-text").textContent = `Browser Offline Cache: ${usedMB} MB used of ${quotaGB} GB available`;
+        document.getElementById("storage-quota-text").textContent = `Browser Cache Storage Used: ${usedMB} MB of ${quotaGB} GB available quota`;
       }
-      await refreshModels();
-      const cached = state.models.filter(m => m.cached);
-      const box = document.getElementById("cached-models-list");
-      box.innerHTML = cached.length
-        ? cached.map(m => `
-            <div class="pack-card">
-              <div><strong>${esc(m.name)}</strong> <span style="font-size:11.5px;color:var(--text-secondary);">(${esc(m.size)})</span></div>
-              <button type="button" class="secondary-pill-btn" style="color:var(--red);" data-action="delete-cached-model" data-model-id="${esc(m.id)}">Delete</button>
-            </div>
-          `).join("")
-        : `<div style="font-size:12.5px;color:var(--text-muted);">No model weights cached yet. Models cache automatically on first use.</div>`;
-    }
 
+      const list = document.getElementById("cached-models-list");
+      list.innerHTML = state.models.map(m => `
+        <div class="pack-card">
+          <div>
+            <div style="font-weight:600;font-size:13px;">${escapeHtml(m.name)} <span class="badge ${m.cached ? "cached" : "safe"}">${m.cached ? "Cached Offline" : m.size}</span></div>
+            <div class="perf-tag">${escapeHtml(m.id)}</div>
+          </div>
+          ${m.cached ? `<button type="button" class="secondary-pill-btn" style="color:var(--red);" data-action="delete-cached-model" data-id="${escapeHtml(m.id)}">Remove</button>` : ""}
+        </div>
+      `).join("");
+    }
     function closeCacheModal() {
       document.getElementById("cache-modal").classList.add("hidden");
     }
 
     async function deleteCachedModel(id) {
-      if (!id) return;
-      if (state.loadedModelId === id) await unloadModel(true);
-      try {
-        if (webllmMod?.deleteModelAllInfoInCache) {
-          await webllmMod.deleteModelAllInfoInCache(id, webllmMod.prebuiltAppConfig);
-        }
-        if (typeof caches !== "undefined") {
-          for (const key of await caches.keys()) {
-            const cache = await caches.open(key);
-            for (const req of await cache.keys()) {
-              if (req.url.includes(id)) await cache.delete(req);
-            }
+      if (state.loadedModelId === id) await unloadActiveModel(true);
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        for (const k of keys) {
+          if (k.includes("webllm") || k.includes("transformers")) {
+            await caches.delete(k);
           }
         }
-      } catch (err) {}
-      await openCacheModal();
-      toast("Removed cached model weights");
+      }
+      await refreshModels();
+      openCacheModal();
+      showToast("Cleared cached model files");
     }
 
     function exportAllJson() {
-      downloadBlob(
-        JSON.stringify({ sessions: state.sessions, settings: state.settings }, null, 2),
-        "browserllm-workspace.json",
-        "application/json"
-      );
+      const payload = JSON.stringify({ sessions: state.sessions, settings: state.settings }, null, 2);
+      downloadBlob(payload, "browserllm-workspace.json", "application/json");
     }
 
-    async function importAllJson(ev) {
-      const file = ev.target.files?.[0];
+    async function importAllJson(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
       try {
-        const data = JSON.parse(await file.text());
-        if (Array.isArray(data.sessions)) {
-          state.sessions = data.sessions;
-          state.activeId = state.sessions[0]?.id || null;
-          saveSessions();
-          renderHistory();
-          renderChat();
-        }
-        if (data.settings) {
-          state.settings = { ...DEFAULT_SETTINGS, ...data.settings };
-          saveSettings();
-          applyThemeAndAccent();
-          syncAllUI();
-        }
-        toast("Workspace restored");
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.sessions)) state.sessions = parsed.sessions;
+        if (parsed.settings) state.settings = { ...DEFAULT_SETTINGS, ...parsed.settings };
+        saveSessions();
+        saveSettings();
+        applyThemeAndAccent();
+        syncAllUI();
+        renderHistory();
+        renderChat();
+        showToast("Restored workspace backup");
       } catch (err) {
-        toast("Invalid backup file");
+        showToast("Invalid JSON workspace file");
       }
-      ev.target.value = "";
+      e.target.value = "";
     }
 
-    function downloadBlob(content, filename, type) {
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.href = url;
       a.download = filename;
       a.click();
-    }
-
-    function copyToClipboard(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch (err) {}
-      document.body.removeChild(ta);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     let toastTimer = null;
-    function toast(msg) {
+    function showToast(msg) {
       const el = document.getElementById("toast-banner");
       el.textContent = msg;
       el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    window.onload = init;
+    init();
   </script>
 </body>
 </html>
