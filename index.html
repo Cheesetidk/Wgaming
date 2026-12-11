@@ -3,32 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>BrowserLLM Studio — Local ChatGPT + Live Wiki RAG</title>
+  <title>BrowserLLM Studio — Local AI + Live Wiki RAG</title>
   <style>
     /* =========================================================================
-       1. CHATGPT THEME TOKENS (DARK CHARCOAL #212121 & LIGHT #FFFFFF)
+       1. DESIGN TOKENS & SPRING MOTION SYSTEM
        ========================================================================= */
     :root {
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --accent: #10a37f;
+      --accent-soft: rgba(16, 163, 127, 0.13);
+      --accent-border: rgba(16, 163, 127, 0.32);
 
       --bg-main: #ffffff;
       --bg-sidebar: #f9f9f9;
-      --bg-surface: #f4f4f4;
-      --bg-hover: #ececec;
+      --bg-surface: #f3f4f6;
+      --bg-hover: #eceef1;
       --bg-popover: #ffffff;
       --bg-code: #0d0d0d;
-      --bg-code-head: #2a2a2a;
+      --bg-code-head: #222222;
 
-      --text-primary: #0d0d0d;
-      --text-secondary: #5d5d5d;
-      --text-muted: #8e8e8e;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
 
-      --border: rgba(0, 0, 0, 0.1);
-      --border-strong: rgba(0, 0, 0, 0.18);
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 
-      --accent: #10a37f;
-      --accent-soft: rgba(16, 163, 127, 0.12);
       --blue: #2563eb;
       --blue-soft: rgba(37, 99, 235, 0.1);
       --amber: #d97706;
@@ -36,11 +42,12 @@
       --red: #dc2626;
       --red-soft: rgba(220, 38, 38, 0.1);
 
-      --action-bg: #0d0d0d;
+      --action-bg: #0f172a;
       --action-fg: #ffffff;
-      --action-disabled: #d4d4d4;
+      --action-disabled: #cbd5e1;
 
-      --shadow-popover: 0 10px 30px rgba(0, 0, 0, 0.14), 0 0 1px rgba(0, 0, 0, 0.2);
+      --shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-composer: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
 
     html.dark {
@@ -48,43 +55,40 @@
       --bg-sidebar: #171717;
       --bg-surface: #2f2f2f;
       --bg-hover: #2a2a2a;
-      --bg-popover: #2f2f2f;
+      --bg-popover: #262626;
       --bg-code: #0d0d0d;
-      --bg-code-head: #262626;
+      --bg-code-head: #1f1f1f;
 
       --text-primary: #ececec;
-      --text-secondary: #b4b4b4;
-      --text-muted: #8e8e8e;
+      --text-secondary: #a8a8a8;
+      --text-muted: #787878;
 
-      --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
-      --accent: #10a37f;
-      --accent-soft: rgba(16, 163, 127, 0.16);
       --blue: #60a5fa;
-      --blue-soft: rgba(96, 165, 250, 0.15);
+      --blue-soft: rgba(96, 165, 250, 0.14);
       --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.16);
+      --amber-soft: rgba(245, 158, 11, 0.15);
       --red: #f87171;
-      --red-soft: rgba(248, 113, 113, 0.15);
+      --red-soft: rgba(248, 113, 113, 0.14);
 
       --action-bg: #ffffff;
-      --action-fg: #0d0d0d;
-      --action-disabled: #5c5c5c;
+      --action-fg: #111111;
+      --action-disabled: #4d4d4d;
 
-      --shadow-popover: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      --shadow-popover: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --shadow-composer: 0 6px 24px rgba(0, 0, 0, 0.25);
     }
 
-    /* =========================================================================
-       2. CRITICAL VIEWPORT & FLEXBOX LAYOUT (GUARANTEED VISIBLE COMPOSER)
-       ========================================================================= */
     *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       overflow: hidden;
       font-family: var(--font-sans);
       background: var(--bg-main);
@@ -92,69 +96,87 @@
       font-size: 15px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-    }
-
-    .app-shell {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .main-column {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--bg-main);
-    }
-
-    .top-bar {
-      flex: 0 0 auto;
-      min-height: 52px;
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-      z-index: 20;
-    }
-
-    .chat-viewport {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-    }
-
-    .composer-dock {
-      flex: 0 0 auto;
-      width: 100%;
-      padding: 8px 16px 14px;
-      background: var(--bg-main);
-      border-top: 1px solid transparent;
-      z-index: 20;
+      font-variant-numeric: tabular-nums;
     }
 
     .hidden { display: none !important; }
     button, input, select, textarea { font-family: inherit; color: inherit; }
-    button { cursor: pointer; border: none; background: none; transition: background-color 0.14s ease, opacity 0.14s ease; }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background-color 0.18s var(--ease-spring), transform 0.18s var(--ease-spring), opacity 0.18s ease, border-color 0.18s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { cursor: not-allowed; opacity: 0.45; }
     code, pre, .mono { font-family: var(--font-mono); }
 
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    svg.ico {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    svg.ico-sm { width: 14px; height: 14px; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 142, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 142, 0.28); border-radius: 999px; }
 
     /* =========================================================================
-       3. COLLAPSIBLE 260PX SIDEBAR
+       2. KEYFRAME ANIMATIONS & REDUCED MOTION
        ========================================================================= */
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes popoverUpIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalBoxIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatUpIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes chipPopIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* =========================================================================
+       3. APP SHELL & COLLAPSIBLE 260PX SIDEBAR
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
     .sidebar {
       width: 260px;
       flex: 0 0 260px;
@@ -164,19 +186,23 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: width 0.18s ease, flex-basis 0.18s ease, transform 0.2s ease;
+      transition: width 0.28s var(--ease-spring), flex-basis 0.28s var(--ease-spring), opacity 0.22s ease, transform 0.28s var(--ease-spring);
       z-index: 40;
     }
     .sidebar.collapsed {
       width: 0;
       flex-basis: 0;
+      opacity: 0;
       border-right: none;
+      pointer-events: none;
     }
 
     .mobile-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+      animation: modalBackdropIn 0.2s ease;
       z-index: 35;
     }
 
@@ -185,10 +211,13 @@
         position: fixed;
         inset: 0 auto 0 0;
         width: 260px !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
         transform: translateX(0);
       }
       .sidebar.collapsed {
         transform: translateX(-100%);
+        pointer-events: none !important;
       }
     }
 
@@ -229,41 +258,55 @@
     .sidebar-search {
       flex: 0 0 auto;
       padding: 4px 10px 8px;
+      position: relative;
+    }
+    .sidebar-search svg {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-62%);
+      color: var(--text-muted);
+      pointer-events: none;
     }
     .sidebar-search input {
       width: 100%;
       background: var(--bg-main);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 6px 10px;
+      padding: 6px 10px 6px 30px;
       font-size: 13px;
       outline: none;
+      transition: border-color 0.18s ease;
     }
-    .sidebar-search input:focus { border-color: var(--border-strong); }
+    .sidebar-search input:focus { border-color: var(--accent); }
 
     .history-list {
       flex: 1 1 0%;
       min-height: 0;
       overflow-y: auto;
-      padding: 0 8px 10px;
+      padding: 0 8px 12px;
     }
 
     .history-group-title {
-      padding: 10px 8px 4px;
+      padding: 12px 9px 4px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
+      letter-spacing: 0.02em;
     }
 
     .chat-item {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
       padding: 7px 9px;
       border-radius: 9px;
       font-size: 13px;
       cursor: pointer;
+      animation: floatUpIn 0.25s var(--ease-spring) backwards;
+      transition: background-color 0.16s ease;
     }
     .chat-item:hover { background: var(--bg-hover); }
     .chat-item.active { background: var(--bg-surface); font-weight: 500; }
@@ -274,24 +317,45 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .chat-item-actions {
-      display: flex;
-      gap: 2px;
-      opacity: 0;
-    }
-    .chat-item:hover .chat-item-actions,
-    .chat-item.active .chat-item-actions { opacity: 1; }
-    .mini-btn {
-      width: 22px;
-      height: 22px;
+
+    .chat-more-btn {
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      color: var(--text-muted);
+      opacity: 0;
+      flex-shrink: 0;
     }
-    .mini-btn:hover { background: var(--bg-main); color: var(--text-primary); }
+    .chat-item:hover .chat-more-btn,
+    .chat-item.active .chat-more-btn { opacity: 1; }
+    .chat-more-btn:hover { background: var(--bg-main); color: var(--text-primary); }
+
+    .chat-context-menu {
+      position: fixed;
+      width: 158px;
+      background: var(--bg-popover);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      box-shadow: var(--shadow-popover);
+      padding: 4px;
+      animation: popoverIn 0.16s var(--ease-spring);
+      z-index: 90;
+    }
+    .ctx-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      text-align: left;
+    }
+    .ctx-menu-item:hover { background: var(--bg-hover); }
+    .ctx-menu-item.danger { color: var(--red); }
 
     .sidebar-footer {
       flex: 0 0 auto;
@@ -302,7 +366,7 @@
       gap: 2px;
     }
 
-    .sb-footer-btn {
+    .sb-nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
@@ -311,13 +375,36 @@
       padding: 7px 9px;
       border-radius: 9px;
       font-size: 12.5px;
+      color: var(--text-secondary);
       text-align: left;
     }
-    .sb-footer-btn:hover { background: var(--bg-hover); }
+    .sb-nav-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sb-nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     /* =========================================================================
-       4. TOP BAR & POPOVERS
+       4. MAIN COLUMN & MINIMALIST 52PX TOP BAR (MAX 3 ITEMS)
        ========================================================================= */
+    .main-column {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-main);
+    }
+
+    .top-bar {
+      flex: 0 0 52px;
+      height: 52px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 25;
+    }
+
     .top-left, .top-right {
       display: flex;
       align-items: center;
@@ -325,77 +412,92 @@
       min-width: 0;
     }
 
-    .model-selector-wrap { position: relative; }
+    .model-selector-wrap { position: relative; min-width: 0; }
 
-    .model-trigger-btn {
+    .model-pill-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
+      gap: 8px;
+      padding: 6px 11px;
       border-radius: 10px;
       font-size: 14.5px;
       font-weight: 600;
+      letter-spacing: -0.01em;
       max-width: 100%;
     }
-    .model-trigger-btn:hover { background: var(--bg-surface); }
-
-    .top-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      font-size: 12.5px;
-      font-weight: 500;
+    .model-pill-btn:hover { background: var(--bg-surface); }
+    .model-pill-name {
       white-space: nowrap;
-    }
-    .top-pill-btn:hover { background: var(--bg-hover); }
-    .top-pill-btn.wiki-on {
-      background: var(--blue-soft);
-      border-color: rgba(96, 165, 250, 0.3);
-      color: var(--blue);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    @media (max-width: 640px) {
-      .hide-sm { display: none !important; }
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
+    .status-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--accent);
       flex-shrink: 0;
     }
-    .dot.amber { background: var(--amber); }
+    .status-dot.idle { background: var(--text-muted); }
+    .status-dot.busy { background: var(--amber); animation: pulseDot 1.1s infinite; }
 
+    .quick-control-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--inner-highlight);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .quick-control-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-strong); }
+
+    /* =========================================================================
+       5. POPOVERS (MODEL SELECTOR, QUICK CONTROL CENTER, COMPOSER + TOOLS)
+       ========================================================================= */
     .popover-panel {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      width: 370px;
+      width: 375px;
       max-width: calc(100vw - 24px);
-      max-height: calc(100vh - 80px);
+      max-height: calc(100dvh - 80px);
       overflow-y: auto;
       background: var(--bg-popover);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 14px;
       box-shadow: var(--shadow-popover);
+      box-shadow: var(--shadow-popover), var(--inner-highlight);
       padding: 10px;
+      transform-origin: top left;
+      animation: popoverIn 0.2s var(--ease-spring);
       z-index: 60;
     }
     .popover-panel.right {
-      left: auto;
-      right: 14px;
-      top: 52px;
       position: fixed;
+      top: 52px;
+      right: 14px;
+      left: auto;
+      width: 310px;
+      transform-origin: top right;
+    }
+    .popover-panel.up {
+      top: auto;
+      bottom: calc(100% + 10px);
+      left: 0;
+      width: 300px;
+      transform-origin: bottom left;
+      animation: popoverUpIn 0.2s var(--ease-spring);
     }
 
-    .group-label {
+    .pop-section-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
@@ -425,16 +527,40 @@
     .badge.heavy { background: var(--red-soft); color: var(--red); }
     .badge.cached { background: var(--blue-soft); color: var(--blue); }
 
+    .qc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 6px;
+      font-size: 12.5px;
+    }
+    .qc-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 6px 0;
+    }
+
     /* =========================================================================
-       5. CHAT VIEWPORT, HERO WELCOME SCREEN & MESSAGES
+       6. CHAT VIEWPORT, HERO WELCOME SCREEN & MESSAGES
        ========================================================================= */
+    .chat-viewport {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 20px;
+      scroll-behavior: smooth;
+    }
+
     .thread-inner {
       width: 100%;
       max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 22px;
       flex: 1 1 auto;
     }
 
@@ -445,112 +571,143 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 14px;
-      padding: 12px;
-    }
-    .welcome-hero h1 {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
+      gap: 16px;
+      padding: 16px;
     }
 
-    .status-banner-pill {
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--inner-highlight);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      animation: floatUpIn 0.4s var(--ease-spring) both;
+    }
+
+    .welcome-hero h1 {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      animation: floatUpIn 0.45s var(--ease-spring) 0.05s both;
+    }
+
+    .hero-sub-pill {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
-      padding: 7px 14px;
+      gap: 9px;
+      padding: 6px 14px;
       border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    .primary-pill-btn {
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--action-bg);
-      color: var(--action-fg);
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .primary-pill-btn:hover:not(:disabled) { opacity: 0.88; }
-
-    .starter-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      max-width: 660px;
-    }
-    .starter-chip {
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
       font-size: 12.5px;
       color: var(--text-secondary);
+      animation: floatUpIn 0.45s var(--ease-spring) 0.1s both;
     }
-    .starter-chip:hover {
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      width: 100%;
+      max-width: 620px;
+      margin-top: 4px;
+    }
+    @media (max-width: 580px) {
+      .starter-grid { grid-template-columns: 1fr; }
+    }
+
+    .starter-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--inner-highlight);
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-secondary);
+      animation: floatUpIn 0.48s var(--ease-spring) calc(0.14s + var(--stagger, 0) * 0.05s) both;
+      transition: transform 0.2s var(--ease-spring), background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .starter-card:hover {
+      transform: translateY(-2px);
       background: var(--bg-hover);
-      color: var(--text-primary);
       border-color: var(--border-strong);
+      color: var(--text-primary);
     }
+    .starter-card:active { transform: scale(0.98); }
+    .starter-card-title { font-weight: 600; color: var(--text-primary); font-size: 13px; margin-bottom: 1px; }
 
     .messages-stack {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 24px;
       width: 100%;
     }
 
-    .msg-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      animation: floatUpIn 0.3s var(--ease-spring) both;
+    }
     .msg-wrap.user { align-items: flex-end; }
 
     .user-bubble {
       max-width: 78%;
       background: var(--bg-surface);
-      padding: 11px 18px;
+      border: 1px solid var(--border);
+      padding: 11px 17px;
       border-radius: 22px;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .msg-tools {
+    .msg-actions {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       opacity: 0;
-      transition: opacity 0.14s ease;
+      transition: opacity 0.16s ease;
     }
-    .msg-wrap:hover .msg-tools { opacity: 1; }
-    .tiny-link {
+    .msg-wrap:hover .msg-actions { opacity: 1; }
+    .tiny-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 11.5px;
       color: var(--text-muted);
-      padding: 2px 6px;
+      padding: 3px 7px;
       border-radius: 6px;
     }
-    .tiny-link:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .tiny-btn:hover { background: var(--bg-surface); color: var(--text-primary); }
 
     .assistant-layout {
       display: flex;
       align-items: flex-start;
-      gap: 12px;
+      gap: 13px;
       width: 100%;
     }
 
     .ai-avatar {
       width: 28px;
       height: 28px;
-      border-radius: 50%;
+      border-radius: 9px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
+      color: var(--accent);
       flex-shrink: 0;
       margin-top: 2px;
     }
@@ -563,8 +720,11 @@
       gap: 8px;
     }
 
-    .rag-live-badge {
+    .rag-live-pill {
       align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       padding: 4px 11px;
       border-radius: 999px;
       background: var(--blue-soft);
@@ -578,7 +738,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -586,9 +746,11 @@
       font-weight: 500;
       color: var(--text-secondary);
       cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
     }
     .accordion-pill summary::-webkit-details-marker { display: none; }
     .accordion-pill summary:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .accordion-pill[open] > div { animation: floatUpIn 0.22s var(--ease-spring); }
 
     .sources-cards {
       margin-top: 8px;
@@ -599,8 +761,8 @@
     .source-item {
       background: var(--bg-surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 11px;
+      border-radius: 11px;
+      padding: 8px 12px;
       font-size: 12px;
     }
     .source-item a { color: var(--blue); text-decoration: none; font-weight: 600; }
@@ -619,7 +781,7 @@
     .prose { word-break: break-word; }
     .prose p { margin: 0 0 10px; }
     .prose p:last-child { margin-bottom: 0; }
-    .prose h1, .prose h2, .prose h3 { margin: 14px 0 6px; font-weight: 600; }
+    .prose h1, .prose h2, .prose h3 { margin: 14px 0 6px; font-weight: 600; letter-spacing: -0.01em; }
     .prose ul, .prose ol { margin: 6px 0 10px 20px; }
     .prose blockquote {
       margin: 8px 0;
@@ -647,7 +809,7 @@
     }
     .code-card {
       margin: 10px 0;
-      border-radius: 11px;
+      border-radius: 12px;
       overflow: hidden;
       background: var(--bg-code);
       border: 1px solid var(--border);
@@ -658,7 +820,7 @@
       align-items: center;
       padding: 6px 12px;
       background: var(--bg-code-head);
-      color: #b4b4b4;
+      color: #a8a8a8;
       font-size: 11.5px;
     }
     .code-card pre {
@@ -676,10 +838,9 @@
 
     .streaming-cursor::after {
       content: " ●";
-      color: var(--text-primary);
-      animation: pulse 0.9s infinite;
+      color: var(--accent);
+      animation: pulseDot 0.9s infinite;
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 
     .perf-tag {
       font-family: var(--font-mono);
@@ -688,15 +849,23 @@
     }
 
     /* =========================================================================
-       6. BOTTOM COMPOSER DOCK (ALWAYS VISIBLE + PROMINENT WIKI RAG CONTROLS)
+       7. DECLUTTERED FLOATING PILL COMPOSER
        ========================================================================= */
+    .composer-dock {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 6px 16px 12px;
+      background: var(--bg-main);
+      z-index: 25;
+    }
+
     .composer-inner {
       width: 100%;
       max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .progress-banner {
@@ -705,9 +874,10 @@
       border-radius: 12px;
       padding: 8px 12px;
       font-size: 12.5px;
+      animation: floatUpIn 0.22s var(--ease-spring);
     }
     .progress-track {
-      height: 5px;
+      height: 4px;
       background: var(--bg-main);
       border-radius: 999px;
       overflow: hidden;
@@ -717,99 +887,105 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 0.2s ease;
+      transition: width 0.25s var(--ease-spring);
     }
 
     .recovery-banner {
       background: var(--red-soft);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.3);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 12.5px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      animation: floatUpIn 0.22s var(--ease-spring);
     }
 
-    .composer-card {
+    .composer-pill {
+      position: relative;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      padding: 10px 14px;
+      box-shadow: var(--shadow-composer), var(--inner-highlight);
+      border-radius: 26px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .composer-pill:focus-within {
+      border-color: var(--accent);
+    }
+
+    .active-chips-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 6px 2px 38px;
+      flex-wrap: wrap;
+    }
+
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 500;
+      animation: chipPopIn 0.2s var(--ease-pop);
+    }
+    .active-chip button {
+      font-size: 11px;
+      opacity: 0.75;
+      padding: 0 2px;
+    }
+    .active-chip button:hover { opacity: 1; }
+
+    .composer-main-row {
+      display: flex;
+      align-items: flex-end;
       gap: 8px;
     }
 
+    .plus-btn-wrap { position: relative; flex-shrink: 0; }
+
+    .plus-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+    .plus-circle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
     .composer-textarea {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
       outline: none;
       resize: none;
       font-size: 15px;
       line-height: 1.45;
-      min-height: 24px;
+      padding: 5px 2px;
+      min-height: 34px;
       max-height: 150px;
       color: var(--text-primary);
     }
     .composer-textarea::placeholder { color: var(--text-muted); }
 
-    .composer-toolbar {
+    .composer-right-end {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .composer-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .tool-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-main);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-    .tool-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
-    .tool-pill.active-blue {
-      background: var(--blue-soft);
-      border-color: rgba(96, 165, 250, 0.35);
-      color: var(--blue);
-      font-weight: 600;
-    }
-    .tool-pill.active-green {
-      background: var(--accent-soft);
-      border-color: rgba(16, 163, 127, 0.35);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .tool-pill select {
-      background: transparent;
-      border: none;
-      outline: none;
-      color: inherit;
-      font-size: 12px;
-      font-weight: inherit;
-      cursor: pointer;
-    }
-    .tool-pill select option {
-      background: var(--bg-popover);
-      color: var(--text-primary);
+      flex-shrink: 0;
     }
 
     .send-circle-btn {
@@ -821,8 +997,6 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
       flex-shrink: 0;
     }
     .send-circle-btn.empty { background: var(--action-disabled); }
@@ -834,32 +1008,85 @@
     }
 
     /* =========================================================================
-       7. MODALS & INPUTS
+       8. MODALS, TABS, INPUTS & TOAST
        ========================================================================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      animation: modalBackdropIn 0.2s ease;
       z-index: 80;
     }
+
     .modal-box {
       width: 100%;
-      max-width: 580px;
-      max-height: 88vh;
+      max-width: 600px;
+      max-height: 88dvh;
       overflow-y: auto;
       background: var(--bg-popover);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-popover), var(--inner-highlight);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: var(--shadow-popover);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      animation: modalBoxIn 0.24s var(--ease-spring);
     }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .primary-pill-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--action-bg);
+      color: var(--action-fg);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .primary-pill-btn:hover:not(:disabled) { opacity: 0.88; }
+
+    .secondary-pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .secondary-pill-btn:hover { background: var(--bg-hover); }
 
     .field-input, .field-select, .field-textarea {
       width: 100%;
@@ -869,18 +1096,28 @@
       padding: 7px 10px;
       font-size: 13px;
       outline: none;
+      transition: border-color 0.16s ease;
     }
+    .field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--accent); }
 
     .pack-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 11px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
       background: var(--bg-main);
       border: 1px solid var(--border);
     }
+
+    .accent-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+    .accent-swatch.active { border-color: var(--text-primary); transform: scale(1.12); }
 
     .toast-banner {
       position: fixed;
@@ -889,85 +1126,102 @@
       transform: translateX(-50%);
       background: var(--bg-popover);
       border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-popover);
       padding: 7px 15px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 500;
-      box-shadow: var(--shadow-popover);
+      animation: popoverIn 0.2s var(--ease-spring);
       z-index: 100;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Mobile Sidebar Backdrop -->
     <div id="mobile-backdrop" class="mobile-backdrop hidden" onclick="closeMobileSidebar()"></div>
 
     <!-- =====================================================================
-         1. COLLAPSIBLE 260PX LEFT SIDEBAR
+         1. COLLAPSIBLE 260PX SIDEBAR
          ===================================================================== -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-header">
-        <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
         <button class="new-chat-btn" onclick="createNewChat(true)">
-          <span>+</span>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           <span>New chat</span>
+        </button>
+        <button class="icon-btn" onclick="toggleSidebar()" title="Collapse sidebar">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </button>
       </div>
 
       <div class="sidebar-search">
-        <input id="search-chats-input" type="text" placeholder="Search conversations..." oninput="renderHistory()" />
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-chats-input" type="text" placeholder="Search chats..." oninput="renderHistory()" />
       </div>
 
       <div id="history-list" class="history-list"></div>
 
       <div class="sidebar-footer">
-        <button class="sb-footer-btn" onclick="openKnowledgeModal()">
-          <span>📚 Knowledge &amp; Wiki RAG</span>
-          <span id="sb-kb-badge" class="badge cached">4 Packs</span>
+        <button class="sb-nav-btn" onclick="openKnowledgeModal()">
+          <span class="sb-nav-left">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Knowledge &amp; Wiki RAG</span>
+          </span>
+          <span id="sb-kb-badge" class="badge cached">4P</span>
         </button>
-        <button class="sb-footer-btn" onclick="togglePopover('settings-popover', event)">
-          <span>⚙️ AI &amp; Memory Settings</span>
-          <span id="sb-mem-badge" style="font-size: 11px; color: var(--text-muted);">Low-Mem</span>
+        <button class="sb-nav-btn" onclick="openOptionsModal('generation')">
+          <span class="sb-nav-left">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Engine &amp; AI Options</span>
+          </span>
+          <span id="sb-mem-badge" style="font-size:11px;color:var(--text-muted);">Low-Mem</span>
         </button>
-        <button class="sb-footer-btn" onclick="openCacheModal()">
-          <span>💾 Hardware &amp; Cache</span>
-          <span id="sb-cache-badge" style="font-size: 11px; color: var(--text-muted);">0 cached</span>
+        <button class="sb-nav-btn" onclick="openCacheModal('cache')">
+          <span class="sb-nav-left">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>Offline Cache &amp; Storage</span>
+          </span>
+          <span id="sb-cache-badge" style="font-size:11px;color:var(--text-muted);">0</span>
         </button>
-        <div style="display: flex; gap: 4px;">
-          <button class="sb-footer-btn" style="flex: 1; justify-content: center;" onclick="exportAllJson()">Export JSON</button>
-          <button class="sb-footer-btn" style="flex: 1; justify-content: center;" onclick="document.getElementById('import-chats-file').click()">Import JSON</button>
-          <input id="import-chats-file" type="file" accept=".json" class="hidden" onchange="importAllJson(event)" />
-        </div>
-        <button class="sb-footer-btn" onclick="toggleTheme()">
-          <span id="theme-toggle-text">☀️ Light mode</span>
+        <button class="sb-nav-btn" onclick="openCacheModal('hardware')">
+          <span class="sb-nav-left">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            <span>Hardware Diagnostics</span>
+          </span>
+          <span id="sb-hw-badge" style="font-size:11px;color:var(--accent);">Ready</span>
         </button>
       </div>
     </aside>
 
     <!-- =====================================================================
-         2. MAIN COLUMN (TOP BAR + SCROLLABLE CHAT VIEWPORT + COMPOSER DOCK)
+         2. MAIN COLUMN (52PX TOP BAR + VIEWPORT + DECLUTTERED PILL COMPOSER)
          ===================================================================== -->
     <div class="main-column">
-      <!-- Top Bar -->
+      <!-- Minimalist 52px Top Bar (Max 3 Items) -->
       <header class="top-bar">
         <div class="top-left">
-          <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+          <button id="top-sidebar-btn" class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+          </button>
 
-          <!-- Model Selector Dropdown -->
+          <button id="top-newchat-btn" class="icon-btn hidden" onclick="createNewChat(true)" title="New chat (Ctrl+K)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+
+          <!-- Sleek Model Selector Pill -->
           <div class="model-selector-wrap">
-            <button class="model-trigger-btn" onclick="togglePopover('model-popover', event)">
-              <span id="top-model-name">SmolLM2 360M Instruct</span>
-              <span id="top-model-tag" style="font-size: 11.5px; font-weight: 500; color: var(--text-muted);">Universal · Safe</span>
-              <span style="font-size: 11px; color: var(--text-muted);">▾</span>
+            <button class="model-pill-btn" onclick="togglePopover('model-popover', event)">
+              <span id="top-status-dot" class="status-dot idle"></span>
+              <span id="top-model-name" class="model-pill-name">SmolLM2 360M Instruct</span>
+              <svg class="ico ico-sm" style="color:var(--text-muted);" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
 
             <div id="model-popover" class="popover-panel hidden" onclick="event.stopPropagation()">
-              <input id="model-search-input" type="text" class="field-input" placeholder="Filter models or search WebLLM catalog..." oninput="renderModelList()" style="margin-bottom: 6px;" />
+              <input id="model-search-input" type="text" class="field-input" placeholder="Search models or WebLLM catalog..." oninput="renderModelList()" style="margin-bottom:6px;" />
               <div id="model-list-container"></div>
-              <div style="border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px;">
-                <div style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px;">Custom MLC WebGPU Model ID:</div>
-                <div style="display: flex; gap: 6px;">
+              <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;">
+                <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:5px;">Custom MLC WebGPU Model ID</div>
+                <div style="display:flex;gap:6px;">
                   <input id="custom-mlc-id" type="text" class="field-input" placeholder="e.g. Llama-3.1-8B-Instruct-q3f16_1-MLC" />
                   <button class="primary-pill-btn" onclick="addAndLoadCustomMlc()">Load</button>
                 </div>
@@ -976,167 +1230,142 @@
           </div>
         </div>
 
+        <!-- Single Compact Quick Control Center Pill -->
         <div class="top-right">
-          <!-- Prominent Top-Bar Wiki RAG Controls -->
-          <button id="top-wiki-toggle" class="top-pill-btn wiki-on" onclick="cycleRagMode()" title="Click to switch Wiki RAG mode">
-            <span>🌐</span>
-            <span id="top-wiki-label">Wiki RAG: Auto</span>
+          <button class="quick-control-btn" onclick="togglePopover('quick-popover', event)" title="Quick Control Center">
+            <span id="qc-dot" class="status-dot"></span>
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
           </button>
 
-          <button class="top-pill-btn" onclick="openKnowledgeModal()" title="Manage Wikipedia Auto-Cache & Offline Smart Packs">
-            <span>📚</span>
-            <span id="top-kb-label">Knowledge (4)</span>
-          </button>
+          <!-- Quick Control Center Popover -->
+          <div id="quick-popover" class="popover-panel right hidden" onclick="event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:13px;padding:2px 4px 6px;">
+              <span>Quick Control Center</span>
+              <span id="qc-model-state" style="font-size:11px;color:var(--text-muted);">Standby</span>
+            </div>
 
-          <button id="top-unload-btn" class="top-pill-btn hidden" style="color: var(--red);" onclick="unloadModel()" title="Unload active model from RAM/VRAM">
-            Unload
-          </button>
+            <div class="qc-row">
+              <span>Wiki RAG Mode</span>
+              <select id="qc-rag-select" class="field-select" style="width:142px;" onchange="setRagMode(this.value)">
+                <option value="auto">Auto (Live + Offline)</option>
+                <option value="offline">Offline Packs Only</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
 
-          <button class="top-pill-btn hide-sm" onclick="togglePopover('settings-popover', event)" title="AI & Memory Settings">
-            <span>⚙️</span>
-            <span>Settings</span>
-          </button>
+            <div class="qc-row">
+              <span>Memory Profile</span>
+              <select id="qc-mem-select" class="field-select" style="width:142px;" onchange="setMemoryProfile(this.value)">
+                <option value="featherweight">Featherweight (2-4GB)</option>
+                <option value="low">Low-Mem (8GB)</option>
+                <option value="balanced">Balanced (16GB)</option>
+                <option value="full">Full (32GB+)</option>
+              </select>
+            </div>
+
+            <div class="qc-row">
+              <span>Theme</span>
+              <select id="qc-theme-select" class="field-select" style="width:142px;" onchange="setTheme(this.value)">
+                <option value="dark">Dark Charcoal</option>
+                <option value="light">Light Clean</option>
+                <option value="system">System Auto</option>
+              </select>
+            </div>
+
+            <div class="qc-divider"></div>
+
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <button class="ctx-menu-item" onclick="closeAllPopovers(); openKnowledgeModal();">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <span>Knowledge &amp; Wiki Manager</span>
+              </button>
+              <button class="ctx-menu-item" onclick="closeAllPopovers(); openOptionsModal('generation');">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>All Engine &amp; AI Options...</span>
+              </button>
+              <button id="qc-unload-btn" class="ctx-menu-item danger hidden" onclick="closeAllPopovers(); unloadModel();">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                <span>Unload Model from RAM/VRAM</span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
-      <!-- AI & Memory Settings Drawer -->
-      <div id="settings-popover" class="popover-panel right hidden" onclick="event.stopPropagation()">
-        <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 8px;">
-          <span>AI &amp; Memory Settings</span>
-          <button class="icon-btn" style="width: 26px; height: 26px;" onclick="closeAllPopovers()">✕</button>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12.5px;">
-          <div>
-            <div style="color: var(--text-secondary); margin-bottom: 4px;">Memory Profile (RAM / VRAM Optimization)</div>
-            <select id="set-memoryProfile" class="field-select" onchange="setMemoryProfile(this.value)">
-              <option value="featherweight">Featherweight (2–4 GB · 768 ctx · 32 chunk · 1t WASM)</option>
-              <option value="low">Low-Mem (8 GB · 3-Bit · 1536 ctx · 128 chunk)</option>
-              <option value="balanced">Balanced (16 GB · 3072 ctx · 256 chunk)</option>
-              <option value="full">Full (32 GB+ · 4096 ctx · 512 chunk)</option>
-            </select>
-          </div>
-
-          <div>
-            <div style="color: var(--text-secondary); margin-bottom: 4px;">Compute Backend</div>
-            <select id="set-backendOverride" class="field-select" onchange="updateSetting('backendOverride', this.value, true)">
-              <option value="auto">Auto (Best Available)</option>
-              <option value="webgpu-f16">WebGPU FP16 (Fastest GPU)</option>
-              <option value="webgpu-f32">WebGPU FP32 Safe (No shader-f16)</option>
-              <option value="wasm">Universal WASM / CPU (Bypasses GPU Caps)</option>
-            </select>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div>
-              <div style="color: var(--text-secondary); margin-bottom: 4px;">Context Window</div>
-              <select id="set-contextWindow" class="field-select" onchange="updateSetting('contextWindow', parseInt(this.value, 10))">
-                <option value="768">768 (Featherweight)</option>
-                <option value="1024">1024 (4 GB Safe)</option>
-                <option value="1536">1536 (Low-Mem)</option>
-                <option value="3072">3072 (Balanced)</option>
-                <option value="4096">4096 (Full)</option>
-              </select>
-            </div>
-            <div>
-              <div style="color: var(--text-secondary); margin-bottom: 4px;">Prefill Chunk</div>
-              <select id="set-prefillChunk" class="field-select" onchange="updateSetting('prefillChunkSize', parseInt(this.value, 10))">
-                <option value="32">32 tokens</option>
-                <option value="64">64 tokens</option>
-                <option value="128">128 tokens</option>
-                <option value="256">256 tokens</option>
-                <option value="512">512 tokens</option>
-              </select>
-            </div>
-          </div>
-
-          <label style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
-            <span>Rolling Conversation Digest (Compresses Old Turns)</span>
-            <input id="set-rollingDigest" type="checkbox" checked onchange="updateSetting('rollingDigest', this.checked)" />
-          </label>
-
-          <div>
-            <div style="color: var(--text-secondary); margin-bottom: 4px;">System Prompt</div>
-            <textarea id="set-systemPrompt" rows="3" class="field-textarea" oninput="updateSetting('systemPrompt', this.value)"></textarea>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div>
-              <div style="color: var(--text-secondary);">Temperature: <strong id="lbl-temp">0.7</strong></div>
-              <input id="set-temperature" type="range" min="0" max="2" step="0.05" value="0.7" style="width: 100%;" oninput="updateSetting('temperature', parseFloat(this.value))" />
-            </div>
-            <div>
-              <div style="color: var(--text-secondary);">Top-P: <strong id="lbl-topP">0.9</strong></div>
-              <input id="set-topP" type="range" min="0.1" max="1" step="0.05" value="0.9" style="width: 100%;" oninput="updateSetting('topP', parseFloat(this.value))" />
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
-            <div>
-              <div style="color: var(--text-secondary); margin-bottom: 3px;">Rep. Penalty</div>
-              <input id="set-repPenalty" type="number" step="0.02" min="1" max="1.5" value="1.05" class="field-input" onchange="updateSetting('repetitionPenalty', parseFloat(this.value))" />
-            </div>
-            <div>
-              <div style="color: var(--text-secondary); margin-bottom: 3px;">Max Tokens</div>
-              <input id="set-maxTokens" type="number" step="64" min="64" max="4096" value="1024" class="field-input" onchange="updateSetting('maxTokens', parseInt(this.value, 10))" />
-            </div>
-            <div>
-              <div style="color: var(--text-secondary); margin-bottom: 3px;">Seed (-1 rnd)</div>
-              <input id="set-seed" type="number" step="1" min="-1" value="-1" class="field-input" onchange="updateSetting('seed', parseInt(this.value, 10))" />
-            </div>
-          </div>
-
-          <div style="display: flex; gap: 8px;">
-            <button class="primary-pill-btn" style="flex: 1; background: var(--bg-surface); color: var(--text-primary);" onclick="resetSettings()">Reset Defaults</button>
-            <button class="primary-pill-btn" style="flex: 1; background: var(--red-soft); color: var(--red);" onclick="unloadModel()">Unload Model</button>
-          </div>
-        </div>
-      </div>
-
       <!-- ===================================================================
-           3. SCROLLABLE CHAT VIEWPORT (STATIC HERO + MESSAGE THREAD)
+           3. SCROLLABLE CHAT VIEWPORT
            =================================================================== -->
       <main id="chat-viewport" class="chat-viewport">
         <div class="thread-inner">
-          <!-- Static Welcome Screen (Visible immediately at load) -->
+          <!-- Static Welcome Screen -->
           <div id="welcome-hero" class="welcome-hero">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+                <circle cx="12" cy="12" r="3"/>
+                <line x1="12" y1="2" x2="12" y2="9"/>
+                <line x1="21" y1="17" x2="14.6" y2="13.5"/>
+                <line x1="3" y1="17" x2="9.4" y2="13.5"/>
+              </svg>
+            </div>
+
             <h1>What can I help with?</h1>
-            <div class="status-banner-pill">
-              <span id="hero-dot" class="dot amber"></span>
-              <span id="hero-status-text"><strong>SmolLM2 360M Instruct</strong> · ~230 MB · Auto-loads when you send</span>
-              <button id="hero-load-btn" class="primary-pill-btn" onclick="loadSelectedModel()">Load Model</button>
+
+            <div class="hero-sub-pill">
+              <span id="hero-dot" class="status-dot idle"></span>
+              <span id="hero-status-text"><strong>SmolLM2 360M Instruct</strong> · ~230 MB · Auto-loads on send</span>
+              <button id="hero-load-btn" class="primary-pill-btn" style="padding:4px 11px;" onclick="loadSelectedModel()">Preload</button>
             </div>
 
             <div class="starter-grid">
-              <button class="starter-chip" onclick="useStarter('Search Wikipedia for how James Webb Space Telescope works and summarize its discoveries.')">
-                🌐 Wiki: James Webb Space Telescope
+              <button class="starter-card" style="--stagger:0" onclick="useStarter('Search Wikipedia for how the James Webb Space Telescope works and summarize its discoveries.')">
+                <svg class="ico" style="color:var(--accent);margin-top:2px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                <div>
+                  <div class="starter-card-title">James Webb Telescope</div>
+                  <div>Grounded summary via Live Wikipedia</div>
+                </div>
               </button>
-              <button class="starter-chip" onclick="useStarter('Compare nuclear fusion and nuclear fission using Wikipedia facts in a clear table.')">
-                🌐 Compare Fusion vs Fission
+
+              <button class="starter-card" style="--stagger:1" onclick="useStarter('Compare nuclear fusion and nuclear fission using Wikipedia facts in a concise table.')">
+                <svg class="ico" style="color:var(--blue);margin-top:2px;" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="12" y1="9" x2="12" y2="21"/></svg>
+                <div>
+                  <div class="starter-card-title">Fusion vs. Fission</div>
+                  <div>Multi-topic Wiki comparison table</div>
+                </div>
               </button>
-              <button class="starter-chip" onclick="useStarter('Write a clean Python function to merge overlapping intervals and explain its Big-O complexity.')">
-                💻 Python merge intervals
+
+              <button class="starter-card" style="--stagger:2" onclick="useStarter('Write a clean Python function to merge overlapping intervals and explain its Big-O complexity.')">
+                <svg class="ico" style="color:var(--amber);margin-top:2px;" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <div>
+                  <div class="starter-card-title">Merge Intervals in Python</div>
+                  <div>Clean algorithm + Big-O breakdown</div>
+                </div>
               </button>
-              <button class="starter-chip" onclick="useStarter('Walk me through the Monty Hall probability puzzle step by step.')">
-                🧠 Monty Hall step-by-step
+
+              <button class="starter-card" style="--stagger:3" onclick="useStarter('Walk me through the Monty Hall probability puzzle step by step.')">
+                <svg class="ico" style="color:var(--accent);margin-top:2px;" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                <div>
+                  <div class="starter-card-title">Monty Hall Probability</div>
+                  <div>Intuitive step-by-step reasoning</div>
+                </div>
               </button>
             </div>
           </div>
 
-          <!-- Dynamic Conversation Messages -->
+          <!-- Dynamic Conversation Thread -->
           <div id="messages-stack" class="messages-stack hidden"></div>
         </div>
       </main>
 
       <!-- ===================================================================
-           4. BOTTOM COMPOSER DOCK (ALWAYS VISIBLE + WIKI RAG TOOLS BAR)
+           4. DECLUTTERED FLOATING PILL COMPOSER
            =================================================================== -->
       <footer class="composer-dock">
         <div class="composer-inner">
-          <!-- Model Load / Download Progress Banner -->
+          <!-- Model Load Progress -->
           <div id="progress-banner" class="progress-banner hidden">
-            <div style="display: flex; justify-content: space-between; gap: 8px;">
-              <span id="progress-text">Initializing model...</span>
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <span id="progress-text">Preparing model...</span>
               <span id="progress-pct" class="mono">0%</span>
             </div>
             <div class="progress-track">
@@ -1144,175 +1373,432 @@
             </div>
           </div>
 
-          <!-- 1-Click Auto-Recovery Banner -->
+          <!-- 1-Click Smart Auto-Recovery -->
           <div id="recovery-banner" class="recovery-banner hidden">
-            <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--red);">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--red);">
               <span id="recovery-title">Model Exceeded Device Memory or GPU Limits</span>
-              <button onclick="hideRecovery()" style="color: var(--text-muted);">✕</button>
+              <button onclick="hideRecovery()" style="color:var(--text-muted);">✕</button>
             </div>
-            <div id="recovery-msg" style="color: var(--text-secondary);"></div>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <div id="recovery-msg" style="color:var(--text-secondary);"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button class="primary-pill-btn" onclick="switchToCompatibleModel()">Switch to Compatible Model</button>
-              <button class="primary-pill-btn" style="background: var(--bg-main); color: var(--text-primary); border: 1px solid var(--border-strong);" onclick="enableFeatherweightAndRetry()">Enable Featherweight Mode</button>
+              <button class="secondary-pill-btn" onclick="enableFeatherweightAndRetry()">Enable Featherweight Mode</button>
             </div>
           </div>
 
-          <!-- ChatGPT Composer Card -->
-          <div class="composer-card">
-            <textarea
-              id="composer-input"
-              class="composer-textarea"
-              rows="1"
-              placeholder="Message BrowserLLM (Wiki RAG is active — ask any factual or coding question)..."
-            ></textarea>
+          <!-- Floating Pill Composer -->
+          <div class="composer-pill">
+            <!-- At most 1-2 dismissible active-mode chips ONLY when non-default -->
+            <div id="active-chips-bar" class="active-chips-bar hidden"></div>
 
-            <!-- Composer Tools Bar (Wiki RAG, Knowledge Modal, Memory Profile, Persona, Context Counter, Send) -->
-            <div class="composer-toolbar">
-              <div class="composer-pills">
-                <!-- Wiki RAG Mode Pill -->
-                <div id="composer-wiki-pill" class="tool-pill active-blue" title="Wiki RAG retrieval mode">
-                  <span>🌐</span>
-                  <select id="composer-rag-select" onchange="setRagMode(this.value)">
-                    <option value="auto">Wiki RAG: Auto (Wiki + Offline)</option>
-                    <option value="offline">Wiki RAG: Offline Packs Only</option>
-                    <option value="off">Wiki RAG: Off</option>
-                  </select>
-                </div>
-
-                <!-- Knowledge & Wiki Modal Trigger -->
-                <button type="button" class="tool-pill" onclick="openKnowledgeModal()" title="Open Knowledge & Wikipedia Pre-Cache Manager">
-                  <span>📚 Knowledge &amp; Wiki</span>
+            <div class="composer-main-row">
+              <!-- Single "+" Tools & Context Button -->
+              <div class="plus-btn-wrap">
+                <button type="button" class="plus-circle-btn" onclick="togglePopover('composer-tools-popover', event)" title="Tools & Context">
+                  <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 </button>
 
-                <!-- Memory Profile Pill -->
-                <div class="tool-pill active-green" title="RAM & VRAM Optimization Profile">
-                  <span>⚡ Memory:</span>
-                  <select id="composer-mem-select" onchange="setMemoryProfile(this.value)">
-                    <option value="featherweight">Featherweight (2-4GB)</option>
-                    <option value="low" selected>Low-Mem (8GB)</option>
-                    <option value="balanced">Balanced (16GB)</option>
-                    <option value="full">Full (32GB+)</option>
-                  </select>
-                </div>
+                <!-- Clean Composer Tools Popover -->
+                <div id="composer-tools-popover" class="popover-panel up hidden" onclick="event.stopPropagation()">
+                  <div class="pop-section-label">Context &amp; Tools</div>
 
-                <!-- Persona Pill -->
-                <div class="tool-pill" title="System Persona">
-                  <span>🎭</span>
-                  <select id="composer-persona-select" onchange="setPersona(this.value)">
-                    <option value="default">Default</option>
-                    <option value="coder">Coder</option>
-                    <option value="concise">Concise</option>
-                    <option value="tutor">Tutor</option>
-                    <option value="creative">Creative</option>
-                  </select>
-                </div>
+                  <div class="qc-row">
+                    <span>Wiki RAG Mode</span>
+                    <select id="ct-rag-select" class="field-select" style="width:140px;" onchange="setRagMode(this.value)">
+                      <option value="auto">Auto (Live + Offline)</option>
+                      <option value="offline">Offline Packs Only</option>
+                      <option value="off">Off</option>
+                    </select>
+                  </div>
 
-                <!-- Live Context Token Counter -->
-                <span id="ctx-counter" class="perf-tag">ctx: 0 / 1536</span>
+                  <div class="qc-row">
+                    <span>Memory Profile</span>
+                    <select id="ct-mem-select" class="field-select" style="width:140px;" onchange="setMemoryProfile(this.value)">
+                      <option value="featherweight">Featherweight (2-4GB)</option>
+                      <option value="low">Low-Mem (8GB)</option>
+                      <option value="balanced">Balanced (16GB)</option>
+                      <option value="full">Full (32GB+)</option>
+                    </select>
+                  </div>
+
+                  <div class="qc-row">
+                    <span>Persona Preset</span>
+                    <select id="ct-persona-select" class="field-select" style="width:140px;" onchange="setPersona(this.value)">
+                      <option value="default">Default</option>
+                      <option value="coder">Coder</option>
+                      <option value="concise">Concise</option>
+                      <option value="thinker">Deep Thinker</option>
+                      <option value="creative">Creative</option>
+                      <option value="tutor">Socratic Tutor</option>
+                      <option value="writer">Technical Writer</option>
+                    </select>
+                  </div>
+
+                  <div class="qc-divider"></div>
+
+                  <button class="ctx-menu-item" onclick="closeAllPopovers(); document.getElementById('quick-attach-file').click();">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    <span>Attach Local File (.txt, .md, .json, .csv)</span>
+                  </button>
+                  <input id="quick-attach-file" type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="quickAttachLocalFile(event)" />
+
+                  <button class="ctx-menu-item" onclick="closeAllPopovers(); openKnowledgeModal();">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>Open Knowledge &amp; Wiki Manager</span>
+                  </button>
+                </div>
               </div>
 
-              <!-- Send / Stop Button -->
-              <button id="send-btn" class="send-circle-btn empty" onclick="handleSendOrStop()" title="Send message (Enter)">
-                ↑
-              </button>
+              <!-- Auto-Expanding Textarea -->
+              <textarea
+                id="composer-input"
+                class="composer-textarea"
+                rows="1"
+                placeholder="Message BrowserLLM..."
+              ></textarea>
+
+              <!-- Compact Context Indicator + Circular Send/Stop -->
+              <div class="composer-right-end">
+                <span id="ctx-counter" class="perf-tag" title="Estimated prompt context tokens">0/1536</span>
+                <button id="send-btn" class="send-circle-btn empty" onclick="handleSendOrStop()" title="Send message (Enter)">
+                  <svg id="send-icon" class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
           <div class="disclaimer-line">
-            100% local in-browser AI · Wikipedia articles automatically save to IndexedDB for offline chat.
+            100% local in-browser AI · Wikipedia articles automatically cache to IndexedDB for offline use.
           </div>
         </div>
       </footer>
     </div>
   </div>
 
+  <!-- Floating Chat Context Menu -->
+  <div id="chat-context-menu" class="chat-context-menu hidden" onclick="event.stopPropagation()"></div>
+
   <!-- =======================================================================
        MODAL 1: KNOWLEDGE & LIVE WIKIPEDIA RAG MANAGER
        ======================================================================= -->
   <div id="knowledge-modal" class="modal-overlay hidden" onclick="closeKnowledgeModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="font-size: 16px;">📚 Knowledge &amp; Live Wikipedia RAG (0 MB Active RAM)</strong>
-        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeKnowledgeModal()">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:16px;">Knowledge &amp; Live Wikipedia RAG</strong>
+        <button class="icon-btn" style="width:28px;height:28px;" onclick="closeKnowledgeModal()">✕</button>
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); font-size: 12.5px;">
-        <span>Auto-Cached Wiki Articles: <strong id="kb-wiki-stat">0</strong> · Total Indexed Chunks: <strong id="kb-chunk-stat">0</strong></span>
-        <div style="display: flex; gap: 6px;">
-          <button class="primary-pill-btn" style="background: var(--bg-surface); color: var(--text-primary);" onclick="exportKnowledgeJson()">Export JSON</button>
-          <button class="primary-pill-btn" style="background: var(--bg-surface); color: var(--text-primary);" onclick="document.getElementById('import-kb-file').click()">Import .txt/.md/.json</button>
-          <input id="import-kb-file" type="file" accept=".txt,.md,.json" class="hidden" onchange="importKnowledgeFile(event)" />
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border-radius:11px;background:var(--bg-main);border:1px solid var(--border);font-size:12.5px;">
+        <span>Auto-Cached Wiki: <strong id="kb-wiki-stat">0</strong> · Indexed Chunks: <strong id="kb-chunk-stat">0</strong></span>
+        <div style="display:flex;gap:6px;">
+          <button class="secondary-pill-btn" onclick="exportKnowledgeJson()">Export JSON</button>
+          <button class="secondary-pill-btn" onclick="document.getElementById('import-kb-file').click()">Import File</button>
+          <input id="import-kb-file" type="file" accept=".txt,.md,.json,.csv" class="hidden" onchange="importKnowledgeFile(event)" />
         </div>
       </div>
 
-      <!-- Pre-Cache Wikipedia Topic -->
+      <!-- Expanded Wikipedia RAG Configuration -->
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;">
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:3px;">Wikipedia Language</div>
+          <select id="kb-wiki-lang" class="field-select" onchange="updateSetting('wikiLang', this.value)">
+            <option value="en">English (en)</option>
+            <option value="es">Español (es)</option>
+            <option value="fr">Français (fr)</option>
+            <option value="de">Deutsch (de)</option>
+            <option value="ja">日本語 (ja)</option>
+            <option value="pt">Português (pt)</option>
+          </select>
+        </div>
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:3px;">Max Snippets</div>
+          <select id="kb-max-snippets" class="field-select" onchange="updateSetting('ragMaxSnippets', parseInt(this.value, 10))">
+            <option value="2">2 snippets</option>
+            <option value="3">3 snippets</option>
+            <option value="5">5 snippets</option>
+            <option value="8">8 snippets</option>
+          </select>
+        </div>
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:3px;">Extract Depth</div>
+          <select id="kb-extract-depth" class="field-select" onchange="updateSetting('wikiDepth', this.value)">
+            <option value="intro">Concise Intro</option>
+            <option value="detailed">Detailed Multi-Section</option>
+          </select>
+        </div>
+      </div>
+
+      <label style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;cursor:pointer;">
+        <span>Automatically save fetched Wikipedia articles to IndexedDB for offline chat</span>
+        <input id="kb-auto-cache" type="checkbox" checked onchange="updateSetting('wikiAutoCache', this.checked)" />
+      </label>
+
+      <!-- Pre-Cache Topic -->
       <div>
-        <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Pre-Cache Wikipedia Topic for Offline Use</div>
-        <div style="display: flex; gap: 6px;">
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Pre-Cache Wikipedia Topic Offline</div>
+        <div style="display:flex;gap:6px;">
           <input id="wiki-precache-input" type="text" class="field-input" placeholder="e.g. Quantum computing, Roman Empire, Photosynthesis..." />
-          <button class="primary-pill-btn" onclick="precacheWikiTopic()">Fetch &amp; Save Offline</button>
+          <button class="primary-pill-btn" onclick="precacheWikiTopic()">Fetch &amp; Save</button>
         </div>
       </div>
 
-      <!-- Test Offline Retrieval -->
+      <!-- Live Offline RAG Tester -->
       <div>
-        <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Test Offline BM25 Retrieval</div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:4px;">Test Offline BM25 Search</div>
         <input id="kb-test-query" type="text" class="field-input" placeholder="Type a query to inspect matching chunks & relevance scores..." oninput="runOfflineRetrievalTest()" />
-        <div id="kb-test-results" class="hidden" style="margin-top: 6px; display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto;"></div>
+        <div id="kb-test-results" class="hidden" style="margin-top:6px;display:flex;flex-direction:column;gap:5px;max-height:140px;overflow-y:auto;"></div>
       </div>
 
-      <!-- Smart Packs List -->
+      <!-- Smart Packs -->
       <div>
-        <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">Offline Smart Packs (Stored in IndexedDB)</div>
-        <div id="kb-packs-container" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Offline Smart Packs (0 MB Active RAM)</div>
+        <div id="kb-packs-container" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <button class="primary-pill-btn" style="background: var(--red-soft); color: var(--red);" onclick="clearCachedWiki()">Clear Auto-Cached Wiki</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button class="secondary-pill-btn" style="color:var(--red);" onclick="clearCachedWiki()">Clear Auto-Cached Wiki</button>
         <button class="primary-pill-btn" onclick="closeKnowledgeModal()">Done</button>
       </div>
     </div>
   </div>
 
   <!-- =======================================================================
-       MODAL 2: HARDWARE DIAGNOSTICS & OFFLINE MODEL CACHE
+       MODAL 2: EXPANDED TABBED "ENGINE & AI OPTIONS" MODAL
+       ======================================================================= -->
+  <div id="options-modal" class="modal-overlay hidden" onclick="closeOptionsModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:16px;">Engine &amp; AI Options</strong>
+        <button class="icon-btn" style="width:28px;height:28px;" onclick="closeOptionsModal()">✕</button>
+      </div>
+
+      <div class="tab-bar">
+        <button id="opt-tab-generation" class="tab-btn active" onclick="switchOptionsTab('generation')">Generation</button>
+        <button id="opt-tab-memory" class="tab-btn" onclick="switchOptionsTab('memory')">Memory &amp; Performance</button>
+        <button id="opt-tab-appearance" class="tab-btn" onclick="switchOptionsTab('appearance')">Appearance &amp; Shortcuts</button>
+      </div>
+
+      <!-- Tab 1: Generation -->
+      <div id="opt-pane-generation" style="display:flex;flex-direction:column;gap:11px;font-size:12.5px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Persona Preset</div>
+            <select id="opt-persona" class="field-select" onchange="setPersona(this.value)">
+              <option value="default">Default Assistant</option>
+              <option value="coder">Software Engineer (Coder)</option>
+              <option value="concise">Concise Direct</option>
+              <option value="thinker">Deep Thinker</option>
+              <option value="creative">Creative Writer</option>
+              <option value="tutor">Socratic Tutor</option>
+              <option value="writer">Technical Writer</option>
+            </select>
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Response Length</div>
+            <select id="opt-length" class="field-select" onchange="setResponseLength(this.value)">
+              <option value="concise">Concise (512 max tokens)</option>
+              <option value="balanced">Balanced (1024 max tokens)</option>
+              <option value="detailed">Detailed (2048 max tokens)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div style="color:var(--text-secondary);margin-bottom:4px;">System Prompt</div>
+          <textarea id="opt-systemPrompt" rows="3" class="field-textarea" oninput="updateSetting('systemPrompt', this.value)"></textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);">Temperature: <strong id="lbl-temp">0.7</strong></div>
+            <input id="opt-temperature" type="range" min="0" max="2" step="0.05" value="0.7" style="width:100%;" oninput="updateSetting('temperature', parseFloat(this.value))" />
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);">Top-P: <strong id="lbl-topP">0.9</strong></div>
+            <input id="opt-topP" type="range" min="0.1" max="1" step="0.05" value="0.9" style="width:100%;" oninput="updateSetting('topP', parseFloat(this.value))" />
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);">Top-K: <strong id="lbl-topK">40</strong></div>
+            <input id="opt-topK" type="range" min="1" max="100" step="1" value="40" style="width:100%;" oninput="updateSetting('topK', parseInt(this.value, 10))" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:3px;">Rep. Penalty</div>
+            <input id="opt-repPenalty" type="number" step="0.02" min="1" max="1.5" value="1.05" class="field-input" onchange="updateSetting('repetitionPenalty', parseFloat(this.value))" />
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:3px;">Pres. Penalty</div>
+            <input id="opt-presPenalty" type="number" step="0.05" min="0" max="2" value="0" class="field-input" onchange="updateSetting('presencePenalty', parseFloat(this.value))" />
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:3px;">Max Tokens</div>
+            <input id="opt-maxTokens" type="number" step="64" min="64" max="4096" value="1024" class="field-input" onchange="updateSetting('maxTokens', parseInt(this.value, 10))" />
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:3px;">Seed (-1 rnd)</div>
+            <input id="opt-seed" type="number" step="1" min="-1" value="-1" class="field-input" onchange="updateSetting('seed', parseInt(this.value, 10))" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Memory & Performance -->
+      <div id="opt-pane-memory" class="hidden" style="display:flex;flex-direction:column;gap:11px;font-size:12.5px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Memory Profile</div>
+            <select id="opt-memoryProfile" class="field-select" onchange="setMemoryProfile(this.value)">
+              <option value="featherweight">Featherweight (2-4 GB)</option>
+              <option value="low">Low-Mem (8 GB)</option>
+              <option value="balanced">Balanced (16 GB)</option>
+              <option value="full">Full (32 GB+)</option>
+            </select>
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Compute Backend</div>
+            <select id="opt-backendOverride" class="field-select" onchange="updateSetting('backendOverride', this.value, true)">
+              <option value="auto">Auto (Best Available)</option>
+              <option value="webgpu-f16">WebGPU FP16</option>
+              <option value="webgpu-f32">WebGPU FP32 Safe</option>
+              <option value="wasm">Universal WASM / CPU</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Context Window Override</div>
+            <select id="opt-contextWindow" class="field-select" onchange="updateSetting('contextWindow', parseInt(this.value, 10))">
+              <option value="768">768 tokens (Featherweight)</option>
+              <option value="1024">1024 tokens (4 GB Safe)</option>
+              <option value="1536">1536 tokens (Low-Mem)</option>
+              <option value="3072">3072 tokens (Balanced)</option>
+              <option value="4096">4096 tokens (Full)</option>
+            </select>
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Prefill Chunk Size</div>
+            <select id="opt-prefillChunk" class="field-select" onchange="updateSetting('prefillChunkSize', parseInt(this.value, 10))">
+              <option value="32">32 tokens (Lowest spike)</option>
+              <option value="64">64 tokens</option>
+              <option value="128">128 tokens</option>
+              <option value="256">256 tokens</option>
+              <option value="512">512 tokens</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Streaming Mode</div>
+            <select id="opt-streamMode" class="field-select" onchange="updateSetting('streamMode', this.value)">
+              <option value="raf">Smooth rAF Batched</option>
+              <option value="token">Token-by-Token Direct</option>
+            </select>
+          </div>
+          <div>
+            <div style="color:var(--text-secondary);margin-bottom:4px;">Auto-Unload on Idle</div>
+            <select id="opt-idleUnload" class="field-select" onchange="updateSetting('idleUnloadMinutes', parseInt(this.value, 10))">
+              <option value="0">Never</option>
+              <option value="5">After 5 minutes</option>
+              <option value="15">After 15 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <span>Rolling Conversation Digest (Compresses older turns to save RAM)</span>
+          <input id="opt-rollingDigest" type="checkbox" checked onchange="updateSetting('rollingDigest', this.checked)" />
+        </label>
+      </div>
+
+      <!-- Tab 3: Appearance & Shortcuts -->
+      <div id="opt-pane-appearance" class="hidden" style="display:flex;flex-direction:column;gap:12px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Theme</span>
+          <select id="opt-theme" class="field-select" style="width:170px;" onchange="setTheme(this.value)">
+            <option value="dark">Dark Charcoal</option>
+            <option value="light">Light Clean</option>
+            <option value="system">System Auto</option>
+          </select>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Accent Color</span>
+          <div style="display:flex;gap:8px;">
+            <button class="accent-swatch" data-accent="emerald" style="background:#10a37f;" onclick="setAccent('emerald')" title="Emerald"></button>
+            <button class="accent-swatch" data-accent="indigo" style="background:#6366f1;" onclick="setAccent('indigo')" title="Indigo"></button>
+            <button class="accent-swatch" data-accent="slate" style="background:#64748b;" onclick="setAccent('slate')" title="Slate"></button>
+            <button class="accent-swatch" data-accent="amber" style="background:#d97706;" onclick="setAccent('amber')" title="Amber"></button>
+          </div>
+        </div>
+
+        <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+          <span>Show real-time tok/s &amp; TTFT telemetry below responses</span>
+          <input id="opt-showTelemetry" type="checkbox" checked onchange="updateSetting('showTelemetry', this.checked)" />
+        </label>
+
+        <div style="padding:10px 12px;border-radius:11px;background:var(--bg-main);border:1px solid var(--border);display:flex;flex-direction:column;gap:5px;">
+          <div style="font-weight:600;margin-bottom:2px;">Keyboard Shortcuts</div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">New chat</span><kbd class="mono">Ctrl / Cmd + K</kbd></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Toggle sidebar</span><kbd class="mono">Ctrl / Cmd + /</kbd></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-secondary);">Stop generation / Close modal</span><kbd class="mono">Esc</kbd></div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="secondary-pill-btn" style="flex:1;justify-content:center;" onclick="exportAllJson()">Export Full Backup (.json)</button>
+          <button class="secondary-pill-btn" style="flex:1;justify-content:center;" onclick="document.getElementById('import-chats-file').click()">Import Backup (.json)</button>
+          <input id="import-chats-file" type="file" accept=".json" class="hidden" onchange="importAllJson(event)" />
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:10px;">
+        <button class="secondary-pill-btn" onclick="resetSettings()">Reset Defaults</button>
+        <button class="primary-pill-btn" onclick="closeOptionsModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: OFFLINE CACHE & HARDWARE DIAGNOSTICS
        ======================================================================= -->
   <div id="cache-modal" class="modal-overlay hidden" onclick="closeCacheModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="font-size: 16px;">💾 Hardware Diagnostics &amp; Offline Model Cache</strong>
-        <button class="icon-btn" style="width: 28px; height: 28px;" onclick="closeCacheModal()">✕</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:16px;">Offline Cache &amp; Hardware Diagnostics</strong>
+        <button class="icon-btn" style="width:28px;height:28px;" onclick="closeCacheModal()">✕</button>
       </div>
-      <div id="hw-diag-box" style="padding: 10px 12px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); font-size: 12.5px;"></div>
-      <div id="storage-quota-text" style="font-size: 12px; color: var(--text-secondary);">Checking browser storage quota...</div>
-      <div id="cached-models-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+
+      <div id="hw-diag-box" style="padding:10px 12px;border-radius:11px;background:var(--bg-main);border:1px solid var(--border);font-size:12.5px;line-height:1.6;"></div>
+      <div id="storage-quota-text" style="font-size:12px;color:var(--text-secondary);">Checking browser storage quota...</div>
+      <div id="cached-models-list" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
   </div>
 
   <div id="toast-banner" class="toast-banner hidden"></div>
 
   <!-- =========================================================================
-       APPLICATION JAVASCRIPT (ZERO SYNTAX ERRORS, STATIC-FIRST BOOT)
+       APPLICATION JAVASCRIPT
        ========================================================================= -->
   <script>
-    // Safe Storage Wrapper (works even in strict sandboxed iframes)
     const memoryFallback = {};
     const store = {
-      get(k) {
-        try { return localStorage.getItem(k); } catch (e) { return memoryFallback[k] || null; }
-      },
-      set(k, v) {
-        try { localStorage.setItem(k, v); } catch (e) { memoryFallback[k] = v; }
-      }
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return memoryFallback[k] || null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) { memoryFallback[k] = v; } }
     };
 
-    // Lazy-loaded AI runtime modules
     let webllmMod = null;
     let transformersMod = null;
 
-    // Curated Dual-Engine Model Catalog
+    const ACCENTS = {
+      emerald: { hex: "#10a37f", soft: "rgba(16, 163, 127, 0.14)", border: "rgba(16, 163, 127, 0.34)" },
+      indigo:  { hex: "#6366f1", soft: "rgba(99, 102, 241, 0.15)", border: "rgba(99, 102, 241, 0.35)" },
+      slate:   { hex: "#64748b", soft: "rgba(100, 116, 139, 0.16)", border: "rgba(100, 116, 139, 0.35)" },
+      amber:   { hex: "#d97706", soft: "rgba(217, 119, 6, 0.15)", border: "rgba(217, 119, 6, 0.35)" }
+    };
+
     const MODELS_CATALOG = [
-      // Universal ONNX Models (Work on All Devices via WASM or WebGPU)
       { id: "HuggingFaceTB/SmolLM2-135M-Instruct", name: "SmolLM2 135M Instruct", engine: "onnx", mb: 95, size: "~95 MB", desc: "Ultra-featherweight — instant on 2 GB devices", dtype: "q4" },
       { id: "HuggingFaceTB/SmolLM2-360M-Instruct", name: "SmolLM2 360M Instruct", engine: "onnx", mb: 230, size: "~230 MB", desc: "Recommended default — fast + great Wiki RAG synthesis", dtype: "q4" },
       { id: "onnx-community/Qwen2.5-0.5B-Instruct", name: "Qwen 2.5 0.5B Instruct", engine: "onnx", mb: 350, size: "~350 MB", desc: "Compact reasoning & structured Markdown", dtype: "q4" },
@@ -1320,9 +1806,6 @@
       { id: "onnx-community/Qwen2.5-1.5B-Instruct", name: "Qwen 2.5 1.5B Instruct", engine: "onnx", mb: 980, size: "~980 MB", desc: "Strong coding & logic via WASM or WebGPU", dtype: "q4" },
       { id: "onnx-community/Qwen2.5-3B-Instruct", name: "Qwen 2.5 3B Instruct", engine: "onnx", mb: 1800, size: "~1.8 GB", desc: "3B model via system RAM/WASM or WebGPU", dtype: "q4" },
 
-      // WebGPU Accelerated Models (Auto-switches to 3-bit q3f16_1 in Featherweight/Low-Mem)
-      { id: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC", lowId: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 0.5B (GPU)", engine: "webllm", mb: 450, size: "~450 MB", desc: "Blazing fast WebGPU chat" },
-      { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC", lowId: "Llama-3.2-1B-Instruct-q4f16_1-MLC", name: "Llama 3.2 1B (GPU)", engine: "webllm", mb: 820, size: "~820 MB", desc: "Fast WebGPU starter model" },
       { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", lowId: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 1.5B (GPU)", engine: "webllm", mb: 1150, size: "~1.15 GB", desc: "Sweet spot for low-end GPUs" },
       { id: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC", lowId: "DeepSeek-R1-Distill-Qwen-1.5B-q4f16_1-MLC", name: "DeepSeek R1 Distill 1.5B", engine: "webllm", mb: 1250, size: "~1.25 GB", desc: "Step-by-step <think> reasoning" },
       { id: "Llama-3.2-3B-Instruct-q4f16_1-MLC", lowId: "Llama-3.2-3B-Instruct-q4f16_1-MLC", name: "Llama 3.2 3B (GPU)", engine: "webllm", mb: 2150, size: "~2.15 GB", desc: "Capable 3B assistant" },
@@ -1332,21 +1815,31 @@
     ];
 
     const PERSONAS = {
-      default: "You are a helpful, articulate AI assistant running 100% locally in the browser. When Reference Context from Wikipedia or Offline Smart Packs is provided, synthesize it clearly and accurately into a well-structured ChatGPT-style response.",
+      default: "You are a helpful, articulate AI assistant running 100% locally in the browser. When Reference Context from Wikipedia or Offline Smart Packs is provided, synthesize it clearly and accurately into a clean, well-structured response.",
       coder: "You are an expert software engineer. Write clean, well-commented code with clear explanations and Big-O complexity analysis.",
       concise: "You are a concise assistant. Provide direct, accurate answers with minimal fluff.",
-      tutor: "You are a patient tutor. Break complex ideas down step by step with intuitive examples.",
-      creative: "You are an imaginative writer with vivid imagery and engaging storytelling."
+      thinker: "You are an analytical thinker. Reason carefully step-by-step, verify edge cases, and present structured conclusions.",
+      creative: "You are an imaginative writer with vivid imagery and engaging storytelling.",
+      tutor: "You are a Socratic tutor. Guide understanding step by step with clear intuition and helpful questions.",
+      writer: "You are a senior technical writer. Use crisp headings, scannable lists, and clear comparisons."
     };
 
-    // 4 Pre-Seeded Offline Smart Packs (Stored in IndexedDB — 0 MB Active RAM)
+    const PERSONA_LABELS = {
+      default: "Default",
+      coder: "Coder",
+      concise: "Concise",
+      thinker: "Deep Thinker",
+      creative: "Creative",
+      tutor: "Socratic Tutor",
+      writer: "Technical Writer"
+    };
+
     const INITIAL_SMART_PACKS = [
       {
         id: "pack-encyclopedia",
         name: "Essential World & Science Encyclopedia",
         desc: "Physics, astronomy, biology, history & computing fundamentals",
         enabled: true,
-        builtin: true,
         entries: [
           { title: "Photosynthesis & Cellular Respiration", text: "Photosynthesis converts solar energy into glucose inside plant chloroplasts using chlorophyll, CO2, and H2O, releasing oxygen (6CO2 + 6H2O -> C6H12O6 + 6O2). Cellular respiration in mitochondria breaks down glucose with oxygen to generate ATP energy." },
           { title: "General Relativity & Black Holes", text: "Albert Einstein's General Relativity (1915) models gravity as the curvature of four-dimensional spacetime caused by mass and energy. Key phenomena include gravitational time dilation, gravitational lensing, gravitational waves, and black holes." },
@@ -1356,14 +1849,12 @@
       },
       {
         id: "pack-web-python",
-        name: "Web Dev, JavaScript & Python Reference",
-        desc: "ES2024, async/await, WebGPU, CSS Grid/Flexbox, Python idioms",
+        name: "Modern Web Dev, JS/TS & Python Reference",
+        desc: "ES2024, async/await, WebGPU, CSS layouts, Python idioms",
         enabled: true,
-        builtin: true,
         entries: [
           { title: "Python Merge Overlapping Intervals", text: "Sort intervals by start time: intervals.sort(key=lambda x: x[0]). Initialize merged = [intervals[0]]. Iterate through [start, end]: if start <= merged[-1][1], merge via merged[-1][1] = max(merged[-1][1], end); else append [start, end]. Time complexity: O(n log n), Space: O(n)." },
           { title: "JavaScript Event Loop & Async/Await", text: "JavaScript runs synchronous code on the call stack, flushes all Microtasks (Promise.then, queueMicrotask) before the next Macrotask (setTimeout, I/O) and requestAnimationFrame paint cycle." },
-          { title: "CSS Flexbox & Grid Viewport Layouts", text: "To prevent flexbox children from overflowing a 100% viewport container, set min-height: 0 and flex: 1 1 0% on the scrollable middle region while keeping header and footer as flex: 0 0 auto." },
           { title: "WebGPU Quantized Inference Optimization", text: "3-bit (q3f16_1) and 4-bit (q4f16_1) quantization shrink LLM weight footprints by up to 5x. Reducing context_window_size and prefill_chunk_size lowers peak GPU buffer allocations on integrated graphics." }
         ]
       },
@@ -1372,7 +1863,6 @@
         name: "Math, Logic & Step-by-Step Reasoning Patterns",
         desc: "Probability, algebra, algorithmic complexity, structured problem solving",
         enabled: true,
-        builtin: true,
         entries: [
           { title: "Monty Hall Probability Puzzle", text: "With 3 doors, your initial pick has a 1/3 probability of hiding the prize and a 2/3 probability that the prize is behind one of the other two doors. When the host reveals a losing door, switching doors captures the full 2/3 probability—doubling your win rate." },
           { title: "Big-O Algorithmic Complexity Guide", text: "O(1): Hash map lookup. O(log n): Binary search. O(n): Linear scan. O(n log n): Merge sort, Heap sort. O(n^2): Nested loops. O(V + E): BFS/DFS graph traversal." },
@@ -1381,39 +1871,49 @@
       },
       {
         id: "pack-writing",
-        name: "Conversational & Writing Frameworks",
+        name: "Conversational & Writing Style Frameworks",
         desc: "Clear explanation structures, technical writing & debugging checklists",
         enabled: true,
-        builtin: true,
         entries: [
-          { title: "Clear ChatGPT-Style Response Structure", text: "Lead with a crisp 1–2 sentence direct answer, organize key facts into scannable bullet points or a comparison table, provide a practical example, and close with a concise takeaway." },
+          { title: "Clear Flagship Response Structure", text: "Lead with a crisp 1–2 sentence direct answer, organize key facts into scannable bullet points or a comparison table, provide a practical example, and close with a concise takeaway." },
           { title: "Systematic Debugging Checklist", text: "1) Reproduce consistently with minimal input. 2) Inspect exact error message and state transitions. 3) Verify boundary conditions (null, empty, overflow). 4) Isolate external vs local logic and confirm fix." }
         ]
       }
     ];
 
     const KEYS = {
-      SESSIONS: "bllm_sessions_v4",
-      ACTIVE: "bllm_active_v4",
-      SETTINGS: "bllm_settings_v4",
-      THEME: "bllm_theme_v4"
+      SESSIONS: "bllm_sessions_v5",
+      ACTIVE: "bllm_active_v5",
+      SETTINGS: "bllm_settings_v5"
     };
 
     const DEFAULT_SETTINGS = {
       selectedModelId: "HuggingFaceTB/SmolLM2-360M-Instruct",
-      ragMode: "auto", // "auto" | "offline" | "off"
-      memoryProfile: "low", // "featherweight" | "low" | "balanced" | "full"
+      ragMode: "auto",
+      wikiLang: "en",
+      ragMaxSnippets: 3,
+      wikiDepth: "intro",
+      wikiAutoCache: true,
+      memoryProfile: "low",
       backendOverride: "auto",
       persona: "default",
+      responseLength: "balanced",
       systemPrompt: PERSONAS.default,
       contextWindow: 1536,
       prefillChunkSize: 128,
       rollingDigest: true,
+      streamMode: "raf",
+      idleUnloadMinutes: 0,
       temperature: 0.7,
       topP: 0.9,
+      topK: 40,
       repetitionPenalty: 1.05,
+      presencePenalty: 0,
       maxTokens: 1024,
       seed: -1,
+      theme: "dark",
+      accent: "emerald",
+      showTelemetry: true,
       customModels: []
     };
 
@@ -1422,6 +1922,7 @@
       activeId: null,
       settings: { ...DEFAULT_SETTINGS },
       models: MODELS_CATALOG.map(m => ({ ...m, cached: false, fit: { cls: "safe", label: "Safe" } })),
+      attachedSnippet: null,
 
       kbDb: null,
       smartPacks: [],
@@ -1433,6 +1934,7 @@
       onnxWorker: null,
       onnxMainPipe: null,
       onnxStopper: null,
+      idleTimer: null,
 
       isLoading: false,
       isGenerating: false,
@@ -1442,6 +1944,7 @@
         webgpu: false,
         shaderF16: false,
         maxBufferMB: 0,
+        maxStorageMB: 0,
         ramGB: navigator.deviceMemory || 0,
         cores: navigator.hardwareConcurrency || 4,
         budgetMB: 2000,
@@ -1450,11 +1953,11 @@
     };
 
     // =========================================================================
-    // 1. INITIALIZATION (STATIC-FIRST RENDER + ASYNC INDEXEDDB & HW PROBE)
+    // 1. BOOT & EVENT BINDINGS
     // =========================================================================
     async function init() {
-      applySavedTheme();
       loadSettings();
+      applyThemeAndAccent();
       loadSessions();
       syncAllUI();
       bindEvents();
@@ -1462,6 +1965,7 @@
       if (window.innerWidth <= 860) {
         document.getElementById("sidebar").classList.add("collapsed");
       }
+      updateSidebarTopButtons();
 
       renderHistory();
       renderChat();
@@ -1485,18 +1989,37 @@
         }
       });
 
-      document.addEventListener("click", () => closeAllPopovers());
+      document.addEventListener("click", () => {
+        closeAllPopovers();
+        closeChatContextMenu();
+      });
+
       document.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           createNewChat(true);
+        } else if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+          e.preventDefault();
+          toggleSidebar();
         } else if (e.key === "Escape") {
           if (state.isGenerating) stopGeneration();
           closeAllPopovers();
+          closeChatContextMenu();
           closeKnowledgeModal();
+          closeOptionsModal();
           closeCacheModal();
         }
       });
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(state.idleTimer);
+      const mins = state.settings.idleUnloadMinutes || 0;
+      if (mins > 0 && state.loadedModelId) {
+        state.idleTimer = setTimeout(() => {
+          if (!state.isGenerating && state.loadedModelId) unloadModel();
+        }, mins * 60000);
+      }
     }
 
     // =========================================================================
@@ -1506,7 +2029,7 @@
       return new Promise((resolve) => {
         if (typeof indexedDB === "undefined") { resolve(null); return; }
         try {
-          const req = indexedDB.open("BrowserLLM_KnowledgeDB", 1);
+          const req = indexedDB.open("BrowserLLM_KnowledgeDB_v2", 1);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
             if (!db.objectStoreNames.contains("smart_packs")) db.createObjectStore("smart_packs", { keyPath: "id" });
@@ -1561,7 +2084,6 @@
         updateKnowledgeCounts();
         return;
       }
-
       const savedPacks = await dbGetAll(state.kbDb, "smart_packs");
       if (!savedPacks.length) {
         for (const p of INITIAL_SMART_PACKS) await dbPut(state.kbDb, "smart_packs", p);
@@ -1576,7 +2098,6 @@
         }
         state.smartPacks = Array.from(map.values());
       }
-
       state.wikiCache = await dbGetAll(state.kbDb, "wiki_cache");
       updateKnowledgeCounts();
     }
@@ -1586,16 +2107,13 @@
       const wikiLen = state.wikiCache.length;
       const totalChunks = state.smartPacks.reduce((sum, p) => sum + (p.enabled ? p.entries.length : 0), 0) + wikiLen;
 
-      document.getElementById("top-kb-label").textContent = wikiLen > 0
-        ? `Knowledge (${enabledPacks}P · ${wikiLen}W)`
-        : `Knowledge (${enabledPacks})`;
-      document.getElementById("sb-kb-badge").textContent = wikiLen > 0 ? `${enabledPacks}P · ${wikiLen}W` : `${enabledPacks} Packs`;
+      document.getElementById("sb-kb-badge").textContent = wikiLen > 0 ? `${enabledPacks}P · ${wikiLen}W` : `${enabledPacks}P`;
       document.getElementById("kb-wiki-stat").textContent = String(wikiLen);
       document.getElementById("kb-chunk-stat").textContent = String(totalChunks);
     }
 
     // =========================================================================
-    // 3. LIVE WIKIPEDIA API + BM25 PHRASE-BOOST RANKER (0 MB EXTRA RAM)
+    // 3. LIVE WIKIPEDIA API + BM25 PHRASE-BOOST RANKER
     // =========================================================================
     const STOP_WORDS = new Set([
       "what", "when", "where", "which", "who", "whom", "why", "how", "is", "are",
@@ -1604,7 +2122,7 @@
       "but", "if", "for", "of", "on", "in", "to", "from", "by", "with", "about",
       "as", "into", "through", "after", "over", "between", "please", "tell", "me",
       "explain", "summarize", "search", "wikipedia", "wiki", "compare", "using",
-      "facts", "clear", "table", "its", "their", "this", "that", "it", "vs", "versus"
+      "facts", "clear", "table", "concise", "its", "their", "this", "that", "it", "vs", "versus"
     ]);
 
     function tokenize(text) {
@@ -1621,12 +2139,10 @@
         .replace(/[?!.]+$/g, "")
         .trim();
 
-      // Split comparison questions like "Compare nuclear fusion and nuclear fission" into two searches
       const parts = clean.split(/\s+(?:vs\.?|versus|and|compared\s+to)\s+/i);
       if (parts.length === 2 && parts[0].length >= 3 && parts[1].length >= 3 && parts[0].length < 45 && parts[1].length < 45) {
         return [parts[0].trim(), parts[1].trim()];
       }
-
       const keywords = tokenize(clean).slice(0, 6).join(" ");
       return [keywords || clean.slice(0, 60)];
     }
@@ -1641,11 +2157,13 @@
 
     async function fetchWikipediaAndCache(query, limit = 2) {
       if (typeof navigator !== "undefined" && navigator.onLine === false) return [];
+      const lang = state.settings.wikiLang || "en";
+      const detailed = state.settings.wikiDepth === "detailed";
       const ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), 5000);
+      const timeout = setTimeout(() => ctrl.abort(), 5500);
 
       try {
-        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=${limit}&format=json&origin=*`;
+        const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=${limit}&format=json&origin=*`;
         const sRes = await fetch(searchUrl, { signal: ctrl.signal });
         if (!sRes.ok) return [];
         const sJson = await sRes.json();
@@ -1653,7 +2171,9 @@
         if (!hits.length) return [];
 
         const pageIds = hits.map(h => h.pageid).join("|");
-        const extractUrl = `https://en.wikipedia.org/w/api.php?action=query&pageids=${pageIds}&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exchars=1400&format=json&origin=*`;
+        const introParam = detailed ? "" : "&exintro=1";
+        const charsParam = detailed ? "&exchars=2600" : "&exchars=1400";
+        const extractUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&pageids=${pageIds}&prop=extracts|info&inprop=url${introParam}&explaintext=1${charsParam}&format=json&origin=*`;
         const eRes = await fetch(extractUrl, { signal: ctrl.signal });
         if (!eRes.ok) return [];
         const eJson = await eRes.json();
@@ -1665,21 +2185,22 @@
           if (!text || text.length < 40) continue;
 
           const entry = {
-            id: `wiki-${p.pageid}`,
+            id: `wiki-${lang}-${p.pageid}`,
             title: p.title,
             source: "Auto-Cached Wikipedia",
-            url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
+            url: p.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
             text,
             cachedAt: Date.now()
           };
           saved.push(entry);
 
-          if (state.kbDb) await dbPut(state.kbDb, "wiki_cache", entry);
-          const idx = state.wikiCache.findIndex(x => x.id === entry.id);
-          if (idx >= 0) state.wikiCache[idx] = entry;
-          else state.wikiCache.unshift(entry);
+          if (state.settings.wikiAutoCache !== false) {
+            if (state.kbDb) await dbPut(state.kbDb, "wiki_cache", entry);
+            const idx = state.wikiCache.findIndex(x => x.id === entry.id);
+            if (idx >= 0) state.wikiCache[idx] = entry;
+            else state.wikiCache.unshift(entry);
+          }
         }
-
         updateKnowledgeCounts();
         return saved;
       } catch (e) {
@@ -1738,11 +2259,11 @@
       for (const pack of state.smartPacks) {
         if (!pack.enabled) continue;
         for (const e of pack.entries) {
-          pool.push({ title: e.title, source: pack.name, url: null, text: e.text, live: false });
+          pool.push({ title: e.title, source: pack.name, url: null, text: e.text });
         }
       }
       for (const w of state.wikiCache) {
-        pool.push({ title: w.title, source: "Auto-Cached Wikipedia", url: w.url, text: w.text, live: false });
+        pool.push({ title: w.title, source: "Auto-Cached Wikipedia", url: w.url, text: w.text });
       }
 
       if (shouldSearchWikipedia(prompt, mode)) {
@@ -1752,15 +2273,16 @@
           const hits = await fetchWikipediaAndCache(q, queries.length > 1 ? 1 : 2);
           for (const h of hits) {
             const idx = pool.findIndex(p => p.title === h.title);
-            const item = { title: h.title, source: "Wikipedia Live", url: h.url, text: h.text, live: true };
+            const item = { title: h.title, source: "Wikipedia Live", url: h.url, text: h.text };
             if (idx >= 0) pool[idx] = item;
             else pool.push(item);
           }
         }
       }
 
-      const maxChars = state.settings.memoryProfile === "featherweight" ? 360 : 520;
-      return bm25Rank(prompt, pool, 3).map(({ doc, score }) => ({
+      const topK = state.settings.ragMaxSnippets || 3;
+      const maxChars = state.settings.memoryProfile === "featherweight" ? 360 : 540;
+      return bm25Rank(prompt, pool, topK).map(({ doc, score }) => ({
         ...doc,
         score,
         snippet: doc.text.length > maxChars ? doc.text.slice(0, maxChars).replace(/\s+\S*$/, "") + "..." : doc.text
@@ -1768,7 +2290,7 @@
     }
 
     // =========================================================================
-    // 4. HARDWARE PROBE & MODEL CATALOG
+    // 4. HARDWARE PROBE & DUAL-ENGINE MODEL CATALOG
     // =========================================================================
     async function probeHardware() {
       const hw = state.hw;
@@ -1777,7 +2299,8 @@
       if (!("gpu" in navigator)) {
         hw.webgpu = false;
         hw.budgetMB = Math.min(2200, Math.round(ramMB * 0.35));
-        hw.desc = "WebGPU unavailable — Universal ONNX Engine runs on CPU/WASM.";
+        hw.desc = `WebGPU unavailable · Universal ONNX Engine active (${hw.cores} CPU cores, est. ${(hw.budgetMB / 1024).toFixed(1)} GB safe budget)`;
+        document.getElementById("sb-hw-badge").textContent = "ONNX";
         updateHwDiag();
         return;
       }
@@ -1788,12 +2311,15 @@
         hw.webgpu = true;
         hw.shaderF16 = adapter.features ? adapter.features.has("shader-f16") : false;
         hw.maxBufferMB = adapter.limits?.maxBufferSize ? Math.round(adapter.limits.maxBufferSize / (1024 * 1024)) : 256;
+        hw.maxStorageMB = adapter.limits?.maxStorageBufferBindingSize ? Math.round(adapter.limits.maxStorageBufferBindingSize / (1024 * 1024)) : 128;
         hw.budgetMB = Math.max(900, Math.min(6800, Math.round(Math.min(hw.maxBufferMB * 2.2, ramMB * 0.5))));
-        hw.desc = `WebGPU active (${hw.shaderF16 ? "FP16" : "FP32 safe"}) · Est. safe budget ~${(hw.budgetMB / 1024).toFixed(1)} GB · ${hw.cores} CPU cores`;
+        hw.desc = `WebGPU Active (${hw.shaderF16 ? "shader-f16 supported" : "FP32 fallback"}) · maxBufferSize: ${hw.maxBufferMB} MB · maxStorageBinding: ${hw.maxStorageMB} MB · Safe Budget: ~${(hw.budgetMB / 1024).toFixed(1)} GB · ${hw.cores} CPU cores`;
+        document.getElementById("sb-hw-badge").textContent = hw.shaderF16 ? "WebGPU" : "FP32";
       } catch (e) {
         hw.webgpu = false;
         hw.budgetMB = Math.min(2200, Math.round(ramMB * 0.35));
-        hw.desc = "WebGPU unavailable — Universal ONNX Engine runs on CPU/WASM.";
+        hw.desc = `WebGPU unavailable · Universal ONNX Engine active (${hw.cores} CPU cores)`;
+        document.getElementById("sb-hw-badge").textContent = "ONNX";
       }
       updateHwDiag();
     }
@@ -1834,12 +2360,9 @@
       }
 
       state.models = list;
-      const cachedCount = list.filter(m => m.cached).length;
-      document.getElementById("sb-cache-badge").textContent = `${cachedCount} cached`;
-
+      document.getElementById("sb-cache-badge").textContent = String(list.filter(m => m.cached).length);
       renderModelList();
-      updateTopModelPill();
-      updateHeroStatus();
+      updateModelStatusUI();
     }
 
     async function isOnnxCached(id) {
@@ -1864,20 +2387,20 @@
       return state.models.find(m => m.id === state.settings.selectedModelId) || state.models[1] || state.models[0];
     }
 
-    function updateTopModelPill() {
-      const m = getSelectedModel();
-      if (!m) return;
-      document.getElementById("top-model-name").textContent = m.name;
-      document.getElementById("top-model-tag").textContent = `${m.engine === "onnx" ? "Universal" : "WebGPU"} · ${m.fit.label}`;
-    }
-
-    function updateHeroStatus() {
+    function updateModelStatusUI() {
       const m = getSelectedModel();
       if (!m) return;
       const loaded = state.loadedModelId === m.id;
-      document.getElementById("hero-dot").className = `dot ${loaded || m.cached ? "" : "amber"}`;
+
+      document.getElementById("top-model-name").textContent = m.name;
+      document.getElementById("top-status-dot").className = `status-dot ${state.isLoading ? "busy" : (loaded ? "" : "idle")}`;
+      document.getElementById("qc-dot").className = `status-dot ${state.isLoading ? "busy" : (loaded ? "" : "idle")}`;
+      document.getElementById("qc-model-state").textContent = loaded ? "Loaded in RAM" : "Standby";
+      document.getElementById("qc-unload-btn").classList.toggle("hidden", !loaded);
+
+      document.getElementById("hero-dot").className = `status-dot ${loaded || m.cached ? "" : "idle"}`;
       document.getElementById("hero-status-text").innerHTML = loaded
-        ? `<strong>${esc(m.name)}</strong> · Loaded in memory (${m.size})`
+        ? `<strong>${esc(m.name)}</strong> · Active in memory (${m.size})`
         : `<strong>${esc(m.name)}</strong> · ${m.size} · ${m.cached ? "Cached offline" : "Auto-loads on send"}`;
       document.getElementById("hero-load-btn").classList.toggle("hidden", loaded);
     }
@@ -1892,18 +2415,18 @@
 
       const section = (title, items) => {
         if (!items.length) return "";
-        return `<div class="group-label">${title}</div>` + items.map(m => `
+        return `<div class="pop-section-label">${title}</div>` + items.map(m => `
           <button class="model-row" onclick="selectModel('${esc(m.id)}')">
-            <div style="min-width: 0; flex: 1;">
-              <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; font-size: 13px;">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;font-size:13px;">
                 <span>${esc(m.name)}</span>
-                <span style="font-size: 11px; font-weight: 400; color: var(--text-muted);">${esc(m.size)}</span>
+                <span style="font-size:11px;font-weight:400;color:var(--text-muted);">${esc(m.size)}</span>
                 <span class="badge ${m.fit.cls}">${m.fit.label}</span>
                 ${m.cached ? `<span class="badge cached">Cached</span>` : ""}
               </div>
-              <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;">${esc(m.desc)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">${esc(m.desc)}</div>
             </div>
-            <span style="font-weight: 700;">${m.id === state.settings.selectedModelId ? "✓" : ""}</span>
+            <span style="font-weight:700;color:var(--accent);">${m.id === state.settings.selectedModelId ? "✓" : ""}</span>
           </button>
         `).join("");
       };
@@ -1914,17 +2437,13 @@
           .filter(p => p.model_id.toLowerCase().includes(q) && !state.models.some(m => m.id === p.model_id))
           .slice(0, 10);
         if (extra.length) {
-          prebuiltHtml = `<div class="group-label">Prebuilt WebLLM Catalog (${extra.length})</div>` +
-            extra.map(p => `
-              <button class="model-row" onclick="selectCustomPrebuilt('${esc(p.model_id)}')">
-                <div class="mono" style="font-size: 11.5px;">${esc(p.model_id)}</div>
-              </button>
-            `).join("");
+          prebuiltHtml = `<div class="pop-section-label">Prebuilt WebLLM Catalog (${extra.length})</div>` +
+            extra.map(p => `<button class="model-row" onclick="selectCustomPrebuilt('${esc(p.model_id)}')"><div class="mono" style="font-size:11.5px;">${esc(p.model_id)}</div></button>`).join("");
         }
       }
 
       container.innerHTML =
-        section("Universal Engine (Works on All Devices)", onnxList) +
+        section("Universal Engine (All Devices)", onnxList) +
         section("WebGPU Accelerated (Fast GPU)", gpuList) +
         prebuiltHtml;
     }
@@ -1933,8 +2452,7 @@
       state.settings.selectedModelId = id;
       saveSettings();
       closeAllPopovers();
-      updateTopModelPill();
-      updateHeroStatus();
+      updateModelStatusUI();
     }
 
     async function selectCustomPrebuilt(id) {
@@ -1955,7 +2473,7 @@
     }
 
     // =========================================================================
-    // 5. DUAL-ENGINE MODEL LOADING & SMART RECOVERY
+    // 5. DUAL-ENGINE MODEL LOADING & SMART AUTO-RECOVERY
     // =========================================================================
     async function loadSelectedModel() {
       if (state.isLoading || state.isGenerating) return;
@@ -1965,6 +2483,7 @@
 
       hideRecovery();
       state.isLoading = true;
+      updateModelStatusUI();
 
       const banner = document.getElementById("progress-banner");
       const textEl = document.getElementById("progress-text");
@@ -1983,18 +2502,14 @@
 
       try {
         await unloadModel(true);
-
-        if (model.engine === "onnx") {
-          await startOnnxEngine(model, setProg);
-        } else {
-          await startWebllmEngine(model, setProg);
-        }
+        if (model.engine === "onnx") await startOnnxEngine(model, setProg);
+        else await startWebllmEngine(model, setProg);
 
         state.loadedModelId = model.id;
         state.activeEngine = model.engine;
-        document.getElementById("top-unload-btn").classList.remove("hidden");
+        resetIdleTimer();
         await refreshModels();
-        toast(`${model.name} loaded and ready`);
+        toast(`${model.name} ready`);
       } catch (err) {
         console.error(err);
         state.loadedModelId = null;
@@ -2002,16 +2517,17 @@
         showRecovery(model, err);
       } finally {
         state.isLoading = false;
-        setTimeout(() => banner.classList.add("hidden"), 600);
+        updateModelStatusUI();
+        setTimeout(() => banner.classList.add("hidden"), 550);
       }
     }
 
     async function startWebllmEngine(model, setProg) {
       if (state.settings.backendOverride === "wasm") {
-        throw new Error("Backend is set to WASM. Pick a Universal Engine model or switch Backend to Auto.");
+        throw new Error("Backend is set to WASM. Choose a Universal Engine model or set Compute Backend to Auto.");
       }
       if (!state.hw.webgpu) {
-        throw new Error("WebGPU is unavailable in this browser. Switch to the Universal Engine.");
+        throw new Error("WebGPU is unavailable in this browser. Switch to the Universal ONNX Engine.");
       }
       if (!webllmMod) webllmMod = await import("https://esm.run/@mlc-ai/web-llm");
 
@@ -2112,7 +2628,7 @@
         '      stopper = new InterruptableStoppingCriteria();',
         '      const prompt = pipe.tokenizer.apply_chat_template(m.messages, { tokenize: false, add_generation_prompt: true });',
         '      const streamer = new TextStreamer(pipe.tokenizer, { skip_prompt: true, skip_special_tokens: true, callback_function: (tok) => self.postMessage({ type: "tok", tok }) });',
-        '      await pipe(prompt, { max_new_tokens: m.maxTokens, temperature: Math.max(0.05, m.temperature), top_p: m.topP, do_sample: m.temperature > 0.05, streamer, stopping_criteria: [stopper] });',
+        '      await pipe(prompt, { max_new_tokens: m.maxTokens, temperature: Math.max(0.05, m.temperature), top_p: m.topP, top_k: m.topK, repetition_penalty: m.repPenalty, do_sample: m.temperature > 0.05, streamer, stopping_criteria: [stopper] });',
         '      self.postMessage({ type: "done" });',
         '    } catch (err) { self.postMessage({ type: "gen_err", error: err.message || String(err) }); }',
         '  }',
@@ -2128,6 +2644,7 @@
 
     async function unloadModel(silent = false) {
       if (state.isGenerating) stopGeneration();
+      clearTimeout(state.idleTimer);
       if (state.webllmEngine) {
         try { await state.webllmEngine.unload(); } catch (e) {}
         state.webllmEngine = null;
@@ -2139,8 +2656,7 @@
       state.onnxMainPipe = null;
       state.loadedModelId = null;
       state.activeEngine = null;
-      document.getElementById("top-unload-btn").classList.add("hidden");
-      updateHeroStatus();
+      updateModelStatusUI();
       if (!silent) toast("Model unloaded — RAM/VRAM freed");
       else await new Promise(r => setTimeout(r, 80));
     }
@@ -2159,8 +2675,7 @@
       hideRecovery();
       state.settings.selectedModelId = "HuggingFaceTB/SmolLM2-360M-Instruct";
       saveSettings();
-      updateTopModelPill();
-      updateHeroStatus();
+      updateModelStatusUI();
       await loadSelectedModel();
     }
 
@@ -2171,7 +2686,7 @@
     }
 
     // =========================================================================
-    // 6. CHAT STREAMING & ROLLING DIGEST CONTEXT BUDGETING
+    // 6. CHAT STREAMING (rAF BATCHED OR TOKEN DIRECT) + ROLLING DIGEST
     // =========================================================================
     function useStarter(text) {
       const inp = document.getElementById("composer-input");
@@ -2188,13 +2703,19 @@
       if (state.isLoading) return;
 
       const inp = document.getElementById("composer-input");
-      const text = inp.value.trim();
-      if (!text) return;
+      let text = inp.value.trim();
+      if (!text && !state.attachedSnippet) return;
 
       const model = getSelectedModel();
       if (state.loadedModelId !== model.id) {
         await loadSelectedModel();
         if (state.loadedModelId !== model.id) return;
+      }
+
+      if (state.attachedSnippet) {
+        text = `${text}\n\n[Attached File: ${state.attachedSnippet.name}]\n${state.attachedSnippet.text}`.trim();
+        state.attachedSnippet = null;
+        renderActiveChips();
       }
 
       const session = getActiveSession();
@@ -2253,13 +2774,14 @@
         used += estTokens(digestLine);
       }
 
-      document.getElementById("ctx-counter").textContent = `ctx: ${Math.min(used, ctxMax)} / ${ctxMax}`;
+      document.getElementById("ctx-counter").textContent = `${Math.min(used, ctxMax)}/${ctxMax}`;
       return [{ role: "system", content: sys }, ...kept];
     }
 
     async function generateAssistantReply(session) {
       state.isGenerating = true;
       state.abortFlag = false;
+      clearTimeout(state.idleTimer);
       updateSendButton();
 
       const userPrompt = session.messages[session.messages.length - 1].content;
@@ -2277,10 +2799,9 @@
       const domRefs = renderAssistantNode(aiMsg, session.messages.length - 1, true);
       scrollChatBottom();
 
-      // Step 1: Live Wikipedia + Offline Smart Pack RAG
       let sources = [];
       if ((state.settings.ragMode || "auto") !== "off") {
-        aiMsg.ragStatus = "Searching Wikipedia & Offline Smart Packs...";
+        aiMsg.ragStatus = "Searching Wikipedia & Smart Packs...";
         updateAssistantNode(domRefs, aiMsg, true);
         sources = await retrieveRAGContext(userPrompt, (status) => {
           aiMsg.ragStatus = status;
@@ -2297,13 +2818,10 @@
       let tThink = null;
       let raw = "";
       let tokens = 0;
+      let rafPending = false;
 
-      const onToken = (tok) => {
-        if (!tok) return;
-        if (!tFirst) tFirst = performance.now();
-        tokens++;
-        raw += tok;
-
+      const flushUI = () => {
+        rafPending = false;
         const sIdx = raw.indexOf("<think>");
         if (sIdx === -1) {
           aiMsg.thinking = "";
@@ -2324,6 +2842,19 @@
         scrollChatBottom();
       };
 
+      const onToken = (tok) => {
+        if (!tok) return;
+        if (!tFirst) tFirst = performance.now();
+        tokens++;
+        raw += tok;
+        if (state.settings.streamMode === "token") {
+          flushUI();
+        } else if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(flushUI);
+        }
+      };
+
       try {
         if (state.activeEngine === "webllm" && state.webllmEngine) {
           const opts = {
@@ -2332,6 +2863,7 @@
             temperature: state.settings.temperature,
             top_p: state.settings.topP,
             repetition_penalty: state.settings.repetitionPenalty,
+            presence_penalty: state.settings.presencePenalty || 0,
             max_tokens: state.settings.maxTokens
           };
           if (state.settings.seed >= 0) opts.seed = state.settings.seed;
@@ -2352,7 +2884,9 @@
               messages,
               maxTokens: state.settings.maxTokens,
               temperature: state.settings.temperature,
-              topP: state.settings.topP
+              topP: state.settings.topP,
+              topK: state.settings.topK,
+              repPenalty: state.settings.repetitionPenalty
             });
           });
         } else if (state.activeEngine === "onnx" && state.onnxMainPipe) {
@@ -2367,12 +2901,15 @@
             max_new_tokens: state.settings.maxTokens,
             temperature: Math.max(0.05, state.settings.temperature),
             top_p: state.settings.topP,
+            top_k: state.settings.topK,
+            repetition_penalty: state.settings.repetitionPenalty,
             do_sample: state.settings.temperature > 0.05,
             streamer,
             stopping_criteria: [state.onnxStopper]
           });
         }
 
+        flushUI();
         const now = performance.now();
         const sec = Math.max(0.05, (now - (tFirst || now)) / 1000);
         aiMsg.perf = `${(tokens / sec).toFixed(1)} tok/s · TTFT ${Math.round((tFirst || now) - t0)}ms`;
@@ -2386,6 +2923,7 @@
         updateAssistantNode(domRefs, aiMsg, false);
         session.updatedAt = Date.now();
         saveSessions();
+        resetIdleTimer();
       }
     }
 
@@ -2462,7 +3000,7 @@
           if (n) return `<span class="tok-num">${n}</span>`;
           return m;
         });
-        return `<div class="code-card"><div class="code-card-head"><span>${esc(b.lang)}</span><button class="tiny-link" onclick="copyEncoded(this, '${enc}')">Copy</button></div><pre><code>${hi}</code></pre></div>`;
+        return `<div class="code-card"><div class="code-card-head"><span>${esc(b.lang)}</span><button class="tiny-btn" style="color:#d4d4d4;" onclick="copyEncoded(this, '${enc}')">Copy code</button></div><pre><code>${hi}</code></pre></div>`;
       });
     }
 
@@ -2476,8 +3014,8 @@
       stack.classList.toggle("hidden", empty);
 
       if (empty) {
-        updateHeroStatus();
-        document.getElementById("ctx-counter").textContent = `ctx: 0 / ${state.settings.contextWindow}`;
+        updateModelStatusUI();
+        document.getElementById("ctx-counter").textContent = `0/${state.settings.contextWindow}`;
         return;
       }
 
@@ -2488,8 +3026,9 @@
           div.className = "msg-wrap user";
           div.innerHTML = `
             <div class="user-bubble">${esc(m.content)}</div>
-            <div class="msg-tools">
-              <button class="tiny-link" onclick="copyMessage(${idx})">Copy</button>
+            <div class="msg-actions">
+              <button class="tiny-btn" onclick="copyMessage(${idx})">Copy</button>
+              <button class="tiny-btn" onclick="editAndResend(${idx})">Edit &amp; Resend</button>
             </div>
           `;
           stack.appendChild(div);
@@ -2505,11 +3044,16 @@
       wrap.className = "msg-wrap";
       wrap.innerHTML = `
         <div class="assistant-layout">
-          <div class="ai-avatar">AI</div>
+          <div class="ai-avatar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
           <div class="assistant-body">
-            <div class="rag-live-badge hidden"></div>
+            <div class="rag-live-pill hidden"></div>
             <details class="accordion-pill sources-acc hidden">
-              <summary><span class="src-summary">🌐 Sources &amp; Retrieved Context</span> ▾</summary>
+              <summary><span class="src-summary">Sources &amp; Retrieved Context</span> ▾</summary>
               <div class="sources-cards"></div>
             </details>
             <details class="accordion-pill think-acc hidden" ${streaming ? "open" : ""}>
@@ -2517,9 +3061,9 @@
               <div class="thought-box"></div>
             </details>
             <div class="prose ${streaming ? "streaming-cursor" : ""}"></div>
-            <div class="ai-foot ${streaming ? "hidden" : ""}" style="display:flex;align-items:center;gap:8px;">
-              <button class="tiny-link" onclick="copyMessage(${idx})">Copy</button>
-              <button class="tiny-link" onclick="regenMessage(${idx})">Regenerate</button>
+            <div class="ai-foot ${streaming ? "hidden" : ""}" style="display:flex;align-items:center;gap:6px;">
+              <button class="tiny-btn" onclick="copyMessage(${idx})">Copy</button>
+              <button class="tiny-btn" onclick="regenMessage(${idx})">Regenerate</button>
               <span class="perf-tag"></span>
             </div>
           </div>
@@ -2528,7 +3072,7 @@
       stack.appendChild(wrap);
 
       const refs = {
-        ragBadge: wrap.querySelector(".rag-live-badge"),
+        ragBadge: wrap.querySelector(".rag-live-pill"),
         srcAcc: wrap.querySelector(".sources-acc"),
         srcSummary: wrap.querySelector(".src-summary"),
         srcCards: wrap.querySelector(".sources-cards"),
@@ -2547,19 +3091,19 @@
       if (!refs) return;
       if (msg.ragStatus) {
         refs.ragBadge.classList.remove("hidden");
-        refs.ragBadge.textContent = `🌐 ${msg.ragStatus}`;
+        refs.ragBadge.textContent = msg.ragStatus;
       } else {
         refs.ragBadge.classList.add("hidden");
       }
 
       if (msg.sources && msg.sources.length) {
         refs.srcAcc.classList.remove("hidden");
-        refs.srcSummary.textContent = `🌐 Sources & Retrieved Context (${msg.sources.length})`;
+        refs.srcSummary.textContent = `Sources & Retrieved Context (${msg.sources.length})`;
         refs.srcCards.innerHTML = msg.sources.map(s => `
           <div class="source-item">
             <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;">
               ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)} ↗</a>` : `<strong>${esc(s.title)}</strong>`}
-              <span class="badge cached">${esc(s.source)} · score ${s.score}</span>
+              <span class="badge cached">${esc(s.source)} · ${s.score}</span>
             </div>
             <div style="color:var(--text-secondary);">${esc(s.snippet)}</div>
           </div>
@@ -2577,24 +3121,57 @@
         : (streaming ? `<span style="color:var(--text-muted);">Generating...</span>` : "");
       refs.prose.classList.toggle("streaming-cursor", streaming);
       refs.foot.classList.toggle("hidden", streaming);
-      if (msg.perf) refs.perf.textContent = msg.perf;
+      refs.perf.textContent = (state.settings.showTelemetry !== false && msg.perf) ? msg.perf : "";
     }
 
     // =========================================================================
-    // 8. WIKI RAG & KNOWLEDGE MODAL ACTIONS
+    // 8. ACTIVE CHIPS (AT MOST 1-2 NON-DEFAULT CHIPS) & QUICK FILE ATTACH
     // =========================================================================
-    function cycleRagMode() {
-      const order = ["auto", "offline", "off"];
-      const next = order[(order.indexOf(state.settings.ragMode || "auto") + 1) % order.length];
-      setRagMode(next);
+    function renderActiveChips() {
+      const bar = document.getElementById("active-chips-bar");
+      const chips = [];
+
+      if (state.attachedSnippet) {
+        chips.push(`<span class="active-chip">File: ${esc(state.attachedSnippet.name)} <button onclick="clearAttachedFile()" title="Remove">✕</button></span>`);
+      }
+      if ((state.settings.ragMode || "auto") !== "auto") {
+        const lbl = state.settings.ragMode === "offline" ? "Wiki RAG: Offline" : "Wiki RAG: Off";
+        chips.push(`<span class="active-chip">${lbl} <button onclick="setRagMode('auto')" title="Reset to Auto">✕</button></span>`);
+      }
+      if ((state.settings.persona || "default") !== "default" && chips.length < 2) {
+        chips.push(`<span class="active-chip">Persona: ${esc(PERSONA_LABELS[state.settings.persona] || state.settings.persona)} <button onclick="setPersona('default')" title="Reset">✕</button></span>`);
+      }
+
+      bar.innerHTML = chips.slice(0, 2).join("");
+      bar.classList.toggle("hidden", chips.length === 0);
     }
 
+    function quickAttachLocalFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const raw = String(ev.target.result || "").slice(0, 2400);
+        state.attachedSnippet = { name: file.name, text: raw };
+        renderActiveChips();
+        toast(`Attached ${file.name}`);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    function clearAttachedFile() {
+      state.attachedSnippet = null;
+      renderActiveChips();
+    }
+
+    // =========================================================================
+    // 9. KNOWLEDGE & WIKI MODAL ACTIONS
+    // =========================================================================
     function setRagMode(mode) {
       state.settings.ragMode = mode;
       saveSettings();
       syncAllUI();
-      const names = { auto: "Wiki RAG: Auto (Live + Offline)", offline: "Wiki RAG: Offline Packs Only", off: "Wiki RAG: Off" };
-      toast(names[mode]);
     }
 
     function openKnowledgeModal() {
@@ -2614,7 +3191,7 @@
       box.innerHTML = state.smartPacks.map(p => `
         <div class="pack-card">
           <div style="min-width:0;flex:1;">
-            <div style="font-weight:600;font-size:13px;">${esc(p.name)} <span class="badge safe">${p.entries.length} chunks</span></div>
+            <div style="font-weight:600;font-size:13px;">${esc(p.name)} <span class="badge safe">${p.entries.length}</span></div>
             <div style="font-size:11.5px;color:var(--text-secondary);">${esc(p.desc || "")}</div>
           </div>
           <input type="checkbox" ${p.enabled ? "checked" : ""} onchange="togglePackEnabled('${esc(p.id)}', this.checked)" />
@@ -2638,7 +3215,7 @@
       const hits = await fetchWikipediaAndCache(q, 3);
       inp.value = "";
       renderKnowledgeModal();
-      toast(hits.length ? `Saved ${hits.length} Wikipedia article(s) offline` : "No Wikipedia articles found");
+      toast(hits.length ? `Saved ${hits.length} article(s) offline` : "No Wikipedia articles found");
     }
 
     function runOfflineRetrievalTest() {
@@ -2654,7 +3231,7 @@
       resBox.classList.remove("hidden");
       resBox.innerHTML = hits.length
         ? hits.map(h => `<div class="source-item"><strong>${esc(h.doc.title)}</strong> <span class="badge cached">${esc(h.doc.source)} · ${h.score}</span><div style="color:var(--text-secondary);margin-top:2px;">${esc(h.doc.text.slice(0, 160))}...</div></div>`).join("")
-        : `<div style="font-size:12px;color:var(--text-muted);">No offline matches yet. Pre-cache a topic above!</div>`;
+        : `<div style="font-size:12px;color:var(--text-muted);">No offline matches yet. Pre-cache a topic above.</div>`;
     }
 
     async function clearCachedWiki() {
@@ -2678,7 +3255,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = async (ev) => {
-        const raw = ev.target.result;
+        const raw = String(ev.target.result || "");
         try {
           if (file.name.endsWith(".json")) {
             const data = JSON.parse(raw);
@@ -2699,7 +3276,6 @@
               name: file.name,
               desc: `Imported document (${chunks.length} chunks)`,
               enabled: true,
-              builtin: false,
               entries: chunks.map((t, i) => ({ title: `${file.name} #${i + 1}`, text: t.slice(0, 900) }))
             };
             state.smartPacks.unshift(pack);
@@ -2714,8 +3290,27 @@
     }
 
     // =========================================================================
-    // 9. SETTINGS, HISTORY, CACHE MODAL & UTILITIES
+    // 10. TABBED OPTIONS MODAL, SETTINGS, HISTORY & CACHE MODAL
     // =========================================================================
+    function openOptionsModal(tab = "generation") {
+      closeAllPopovers();
+      closeMobileSidebar();
+      syncAllUI();
+      switchOptionsTab(tab);
+      document.getElementById("options-modal").classList.remove("hidden");
+    }
+
+    function closeOptionsModal() {
+      document.getElementById("options-modal").classList.add("hidden");
+    }
+
+    function switchOptionsTab(tab) {
+      ["generation", "memory", "appearance"].forEach(t => {
+        document.getElementById(`opt-tab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`opt-pane-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
     function setMemoryProfile(profile) {
       state.settings.memoryProfile = profile;
       const presets = {
@@ -2730,7 +3325,7 @@
       saveSettings();
       syncAllUI();
       refreshModels();
-      toast(`Memory Profile: ${profile.toUpperCase()} (${p.ctx} ctx)`);
+      toast(`Memory: ${profile.toUpperCase()} (${p.ctx} ctx)`);
     }
 
     function setPersona(p) {
@@ -2740,17 +3335,53 @@
       syncAllUI();
     }
 
+    function setResponseLength(len) {
+      state.settings.responseLength = len;
+      const map = { concise: 512, balanced: 1024, detailed: 2048 };
+      state.settings.maxTokens = map[len] || 1024;
+      saveSettings();
+      syncAllUI();
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      saveSettings();
+      applyThemeAndAccent();
+      syncAllUI();
+    }
+
+    function setAccent(accent) {
+      state.settings.accent = accent;
+      saveSettings();
+      applyThemeAndAccent();
+      syncAllUI();
+    }
+
+    function applyThemeAndAccent() {
+      const t = state.settings.theme || "dark";
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = t === "dark" || (t === "system" && prefersDark);
+      document.documentElement.classList.toggle("dark", isDark);
+
+      const acc = ACCENTS[state.settings.accent] || ACCENTS.emerald;
+      document.documentElement.style.setProperty("--accent", acc.hex);
+      document.documentElement.style.setProperty("--accent-soft", acc.soft);
+      document.documentElement.style.setProperty("--accent-border", acc.border);
+    }
+
     function updateSetting(key, val, reloadList = false) {
       state.settings[key] = val;
       saveSettings();
       syncAllUI();
       if (reloadList) refreshModels();
+      if (key === "idleUnloadMinutes") resetIdleTimer();
     }
 
     function resetSettings() {
       const keep = { selectedModelId: state.settings.selectedModelId, customModels: state.settings.customModels };
       state.settings = { ...DEFAULT_SETTINGS, ...keep };
       saveSettings();
+      applyThemeAndAccent();
       syncAllUI();
       refreshModels();
       toast("Settings reset");
@@ -2758,35 +3389,51 @@
 
     function syncAllUI() {
       const s = state.settings;
-      const mode = s.ragMode || "auto";
-      const topWikiBtn = document.getElementById("top-wiki-toggle");
-      const topWikiLbl = document.getElementById("top-wiki-label");
-      const compWikiPill = document.getElementById("composer-wiki-pill");
-
-      topWikiBtn.classList.toggle("wiki-on", mode !== "off");
-      compWikiPill.classList.toggle("active-blue", mode !== "off");
-      topWikiLbl.textContent = mode === "auto" ? "Wiki RAG: Auto" : (mode === "offline" ? "Wiki RAG: Offline" : "Wiki RAG: Off");
-      document.getElementById("composer-rag-select").value = mode;
-
-      document.getElementById("composer-mem-select").value = s.memoryProfile || "low";
-      document.getElementById("set-memoryProfile").value = s.memoryProfile || "low";
       const memNames = { featherweight: "Featherweight", low: "Low-Mem", balanced: "Balanced", full: "Full" };
       document.getElementById("sb-mem-badge").textContent = memNames[s.memoryProfile] || "Low-Mem";
 
-      document.getElementById("composer-persona-select").value = s.persona || "default";
-      document.getElementById("set-backendOverride").value = s.backendOverride || "auto";
-      document.getElementById("set-contextWindow").value = String(s.contextWindow || 1536);
-      document.getElementById("set-prefillChunk").value = String(s.prefillChunkSize || 128);
-      document.getElementById("set-rollingDigest").checked = s.rollingDigest !== false;
-      document.getElementById("set-systemPrompt").value = s.systemPrompt || PERSONAS.default;
-      document.getElementById("set-temperature").value = s.temperature;
+      document.getElementById("qc-rag-select").value = s.ragMode || "auto";
+      document.getElementById("ct-rag-select").value = s.ragMode || "auto";
+      document.getElementById("qc-mem-select").value = s.memoryProfile || "low";
+      document.getElementById("ct-mem-select").value = s.memoryProfile || "low";
+      document.getElementById("ct-persona-select").value = s.persona || "default";
+      document.getElementById("qc-theme-select").value = s.theme || "dark";
+
+      document.getElementById("kb-wiki-lang").value = s.wikiLang || "en";
+      document.getElementById("kb-max-snippets").value = String(s.ragMaxSnippets || 3);
+      document.getElementById("kb-extract-depth").value = s.wikiDepth || "intro";
+      document.getElementById("kb-auto-cache").checked = s.wikiAutoCache !== false;
+
+      document.getElementById("opt-persona").value = s.persona || "default";
+      document.getElementById("opt-length").value = s.responseLength || "balanced";
+      document.getElementById("opt-systemPrompt").value = s.systemPrompt || PERSONAS.default;
+      document.getElementById("opt-temperature").value = s.temperature;
       document.getElementById("lbl-temp").textContent = s.temperature;
-      document.getElementById("set-topP").value = s.topP;
+      document.getElementById("opt-topP").value = s.topP;
       document.getElementById("lbl-topP").textContent = s.topP;
-      document.getElementById("set-repPenalty").value = s.repetitionPenalty;
-      document.getElementById("set-maxTokens").value = s.maxTokens;
-      document.getElementById("set-seed").value = s.seed;
-      document.getElementById("ctx-counter").textContent = `ctx: 0 / ${s.contextWindow}`;
+      document.getElementById("opt-topK").value = s.topK || 40;
+      document.getElementById("lbl-topK").textContent = s.topK || 40;
+      document.getElementById("opt-repPenalty").value = s.repetitionPenalty;
+      document.getElementById("opt-presPenalty").value = s.presencePenalty || 0;
+      document.getElementById("opt-maxTokens").value = s.maxTokens;
+      document.getElementById("opt-seed").value = s.seed;
+
+      document.getElementById("opt-memoryProfile").value = s.memoryProfile || "low";
+      document.getElementById("opt-backendOverride").value = s.backendOverride || "auto";
+      document.getElementById("opt-contextWindow").value = String(s.contextWindow || 1536);
+      document.getElementById("opt-prefillChunk").value = String(s.prefillChunkSize || 128);
+      document.getElementById("opt-streamMode").value = s.streamMode || "raf";
+      document.getElementById("opt-idleUnload").value = String(s.idleUnloadMinutes || 0);
+      document.getElementById("opt-rollingDigest").checked = s.rollingDigest !== false;
+
+      document.getElementById("opt-theme").value = s.theme || "dark";
+      document.getElementById("opt-showTelemetry").checked = s.showTelemetry !== false;
+      document.querySelectorAll(".accent-swatch").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.accent === (s.accent || "emerald"));
+      });
+
+      document.getElementById("ctx-counter").textContent = `0/${s.contextWindow}`;
+      renderActiveChips();
     }
 
     function renderHistory() {
@@ -2799,9 +3446,10 @@
       const todayStart = new Date().setHours(0, 0, 0, 0);
       const yestStart = todayStart - 86400000;
       const weekStart = todayStart - 7 * 86400000;
-      const groups = { Today: [], Yesterday: [], "Previous 7 Days": [], Older: [] };
+      const groups = { Pinned: [], Today: [], Yesterday: [], "Previous 7 Days": [], Older: [] };
 
       filtered.forEach(s => {
+        if (s.pinned) { groups.Pinned.push(s); return; }
         const t = s.updatedAt || Date.now();
         if (t >= todayStart) groups.Today.push(s);
         else if (t >= yestStart) groups.Yesterday.push(s);
@@ -2811,21 +3459,64 @@
 
       box.innerHTML = Object.entries(groups).map(([label, list]) => {
         if (!list.length) return "";
-        return `<div class="history-group-title">${label}</div>` + list.map(s => `
-          <div class="chat-item ${s.id === state.activeId ? "active" : ""}" onclick="switchChat('${s.id}')">
+        return `<div class="history-group-title">${label}</div>` + list.map((s, idx) => `
+          <div class="chat-item ${s.id === state.activeId ? "active" : ""}" style="animation-delay:${Math.min(idx * 20, 160)}ms" onclick="switchChat('${s.id}')">
             <span class="chat-item-title">${esc(s.title)}</span>
-            <div class="chat-item-actions">
-              <button class="mini-btn" onclick="exportChatMd(event, '${s.id}')" title="Export Markdown">↓</button>
-              <button class="mini-btn" onclick="deleteChat(event, '${s.id}')" title="Delete">✕</button>
-            </div>
+            <button class="chat-more-btn" onclick="openChatContextMenu(event, '${s.id}')" title="More options">•••</button>
           </div>
         `).join("");
       }).join("");
     }
 
+    function openChatContextMenu(e, id) {
+      e.stopPropagation();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const menu = document.getElementById("chat-context-menu");
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = Math.min(window.innerHeight - 160, rect.bottom + 4) + "px";
+      menu.style.left = Math.min(window.innerWidth - 170, rect.left - 110) + "px";
+      menu.innerHTML = `
+        <button class="ctx-menu-item" onclick="togglePinChat('${id}')"><span>${s.pinned ? "Unpin chat" : "Pin chat"}</span></button>
+        <button class="ctx-menu-item" onclick="renameChat('${id}')"><span>Rename</span></button>
+        <button class="ctx-menu-item" onclick="exportChatMd('${id}')"><span>Export .md</span></button>
+        <button class="ctx-menu-item danger" onclick="deleteChat('${id}')"><span>Delete</span></button>
+      `;
+      menu.classList.remove("hidden");
+    }
+
+    function closeChatContextMenu() {
+      document.getElementById("chat-context-menu").classList.add("hidden");
+    }
+
+    function togglePinChat(id) {
+      closeChatContextMenu();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      s.pinned = !s.pinned;
+      saveSessions();
+      renderHistory();
+    }
+
+    function renameChat(id) {
+      closeChatContextMenu();
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const inp = document.getElementById("composer-input");
+      toast("Type new title in composer or keep chatting");
+      const firstUser = s.messages.find(m => m.role === "user");
+      if (firstUser && s.title === "New chat") {
+        s.title = firstUser.content.slice(0, 42);
+      } else {
+        s.title = s.title.endsWith(" (Pinned)") ? s.title.replace(" (Pinned)", "") : s.title + " •";
+      }
+      saveSessions();
+      renderHistory();
+    }
+
     function createNewChat(render = true) {
       if (state.isGenerating) stopGeneration();
-      const s = { id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] };
+      const s = { id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] };
       state.sessions.unshift(s);
       state.activeId = s.id;
       saveSessions();
@@ -2841,8 +3532,8 @@
       closeMobileSidebar();
     }
 
-    function deleteChat(e, id) {
-      e.stopPropagation();
+    function deleteChat(id) {
+      closeChatContextMenu();
       state.sessions = state.sessions.filter(s => s.id !== id);
       if (!state.sessions.length) createNewChat(false);
       else if (state.activeId === id) state.activeId = state.sessions[0].id;
@@ -2851,8 +3542,8 @@
       renderChat();
     }
 
-    function exportChatMd(e, id) {
-      e.stopPropagation();
+    function exportChatMd(id) {
+      closeChatContextMenu();
       const s = state.sessions.find(x => x.id === id);
       if (!s) return;
       const md = `# ${s.title}\n\n` + s.messages.map(m => `### ${m.role === "user" ? "User" : "Assistant"}\n\n${m.content}`).join("\n\n---\n\n");
@@ -2860,8 +3551,8 @@
     }
 
     function exportAllJson() {
-      downloadFile(`browserllm-chats-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state.sessions, null, 2), "application/json");
-      toast("Exported conversations JSON");
+      downloadFile(`browserllm-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ settings: state.settings, sessions: state.sessions }, null, 2), "application/json");
+      toast("Exported workspace backup");
     }
 
     function importAllJson(e) {
@@ -2870,14 +3561,15 @@
       const r = new FileReader();
       r.onload = (ev) => {
         try {
-          const arr = JSON.parse(ev.target.result);
-          if (!Array.isArray(arr)) throw new Error("Invalid format");
-          arr.forEach(s => { if (s.messages) state.sessions.unshift({ id: uid(), title: s.title || "Imported", updatedAt: s.updatedAt || Date.now(), messages: s.messages }); });
+          const data = JSON.parse(ev.target.result);
+          const arr = Array.isArray(data) ? data : data.sessions;
+          if (!Array.isArray(arr)) throw new Error("Invalid backup format");
+          arr.forEach(s => { if (s.messages) state.sessions.unshift({ id: uid(), title: s.title || "Imported", pinned: !!s.pinned, updatedAt: s.updatedAt || Date.now(), messages: s.messages }); });
           state.activeId = state.sessions[0].id;
           saveSessions();
           renderHistory();
           renderChat();
-          toast("Imported conversations");
+          toast("Imported backup");
         } catch (err) { toast("Import failed"); }
       };
       r.readAsText(f);
@@ -2887,6 +3579,22 @@
     function copyMessage(idx) {
       const s = getActiveSession();
       if (s?.messages[idx]) { copyText(s.messages[idx].content); toast("Copied to clipboard"); }
+    }
+
+    function editAndResend(idx) {
+      if (state.isGenerating || state.isLoading) return;
+      const s = getActiveSession();
+      const msg = s?.messages[idx];
+      if (!msg) return;
+      const inp = document.getElementById("composer-input");
+      inp.value = msg.content;
+      inp.style.height = "auto";
+      inp.style.height = Math.min(inp.scrollHeight, 150) + "px";
+      s.messages = s.messages.slice(0, idx);
+      saveSessions();
+      renderChat();
+      updateSendButton();
+      inp.focus();
     }
 
     async function regenMessage(idx) {
@@ -2901,11 +3609,12 @@
     function copyEncoded(btn, enc) {
       copyText(decodeURIComponent(enc));
       btn.textContent = "Copied!";
-      setTimeout(() => { btn.textContent = "Copy"; }, 1400);
+      setTimeout(() => { btn.textContent = "Copy code"; }, 1400);
     }
 
     async function openCacheModal() {
       closeAllPopovers();
+      closeMobileSidebar();
       document.getElementById("cache-modal").classList.remove("hidden");
       if (navigator.storage?.estimate) {
         try {
@@ -2916,7 +3625,7 @@
       }
       const cached = state.models.filter(m => m.cached);
       document.getElementById("cached-models-list").innerHTML = cached.length
-        ? cached.map(m => `<div class="pack-card"><div><strong>${esc(m.name)}</strong><div style="font-size:11.5px;color:var(--accent);">Cached offline (${m.size})</div></div><button class="primary-pill-btn" style="background:var(--red-soft);color:var(--red);" onclick="deleteCachedModel('${esc(m.id)}','${m.engine}')">Delete</button></div>`).join("")
+        ? cached.map(m => `<div class="pack-card"><div><strong>${esc(m.name)}</strong><div style="font-size:11.5px;color:var(--accent);">Cached offline (${m.size})</div></div><button class="secondary-pill-btn" style="color:var(--red);" onclick="deleteCachedModel('${esc(m.id)}','${m.engine}')">Delete</button></div>`).join("")
         : `<div style="font-size:12.5px;color:var(--text-muted);">No models cached yet. Load any model once to store it offline.</div>`;
     }
 
@@ -2941,18 +3650,25 @@
       toast("Deleted model cache");
     }
 
+    function updateSidebarTopButtons() {
+      const collapsed = document.getElementById("sidebar").classList.contains("collapsed");
+      document.getElementById("top-newchat-btn").classList.toggle("hidden", !collapsed && window.innerWidth > 860);
+    }
+
     function toggleSidebar() {
       const sb = document.getElementById("sidebar");
       const collapsed = sb.classList.toggle("collapsed");
       if (window.innerWidth <= 860) {
         document.getElementById("mobile-backdrop").classList.toggle("hidden", collapsed);
       }
+      updateSidebarTopButtons();
     }
 
     function closeMobileSidebar() {
       if (window.innerWidth <= 860) {
         document.getElementById("sidebar").classList.add("collapsed");
         document.getElementById("mobile-backdrop").classList.add("hidden");
+        updateSidebarTopButtons();
       }
     }
 
@@ -2966,17 +3682,19 @@
 
     function closeAllPopovers() {
       document.getElementById("model-popover").classList.add("hidden");
-      document.getElementById("settings-popover").classList.add("hidden");
+      document.getElementById("quick-popover").classList.add("hidden");
+      document.getElementById("composer-tools-popover").classList.add("hidden");
     }
 
     function updateSendButton() {
       const btn = document.getElementById("send-btn");
-      const hasText = document.getElementById("composer-input").value.trim().length > 0;
+      const ico = document.getElementById("send-icon");
+      const hasText = document.getElementById("composer-input").value.trim().length > 0 || !!state.attachedSnippet;
       if (state.isGenerating) {
-        btn.textContent = "■";
+        ico.innerHTML = `<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>`;
         btn.classList.remove("empty");
       } else {
-        btn.textContent = "↑";
+        ico.innerHTML = `<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>`;
         btn.classList.toggle("empty", !hasText);
       }
     }
@@ -2984,18 +3702,6 @@
     function scrollChatBottom() {
       const vp = document.getElementById("chat-viewport");
       vp.scrollTop = vp.scrollHeight;
-    }
-
-    function applySavedTheme() {
-      const dark = (store.get(KEYS.THEME) || "dark") === "dark";
-      document.documentElement.classList.toggle("dark", dark);
-      document.getElementById("theme-toggle-text").textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
-    }
-
-    function toggleTheme() {
-      const dark = document.documentElement.classList.toggle("dark");
-      store.set(KEYS.THEME, dark ? "dark" : "light");
-      document.getElementById("theme-toggle-text").textContent = dark ? "☀️ Light mode" : "🌙 Dark mode";
     }
 
     function loadSettings() {
@@ -3015,11 +3721,11 @@
         state.sessions = raw ? JSON.parse(raw) : [];
         const act = store.get(KEYS.ACTIVE);
         if (!state.sessions.length) {
-          state.sessions = [{ id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] }];
+          state.sessions = [{ id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] }];
         }
         state.activeId = state.sessions.some(s => s.id === act) ? act : state.sessions[0].id;
       } catch (e) {
-        state.sessions = [{ id: uid(), title: "New chat", updatedAt: Date.now(), messages: [] }];
+        state.sessions = [{ id: uid(), title: "New chat", pinned: false, updatedAt: Date.now(), messages: [] }];
         state.activeId = state.sessions[0].id;
       }
     }
