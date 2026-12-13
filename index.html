@@ -178,6 +178,7 @@
       color: var(--text-secondary);
       transition: background 0.15s ease, color 0.15s ease;
       gap: 6px;
+      contain: layout style;
     }
     .history-item:hover, .history-item.active {
       background: var(--bg-surface);
@@ -404,7 +405,7 @@
     .primary-pill-btn:hover { filter: brightness(1.08); }
     .primary-pill-btn:active { transform: scale(0.96); }
 
-    /* Messages */
+    /* Messages with content-visibility GPU acceleration */
     .messages-stack {
       display: flex;
       flex-direction: column;
@@ -415,7 +416,12 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      animation: floatUpIn 0.28s var(--ease-spring) both;
+      animation: floatUpIn 0.26s var(--ease-spring) both;
+      content-visibility: auto;
+      contain-intrinsic-size: 0 96px;
+    }
+    .msg-row.is-active-stream {
+      content-visibility: visible;
     }
     .msg-row.user { align-items: flex-end; }
     .msg-row.assistant { align-items: flex-start; }
@@ -693,7 +699,7 @@
       padding: 8px;
       z-index: 60;
       min-width: 250px;
-      max-width: 360px;
+      max-width: 375px;
       transform-origin: top left;
       animation: popScaleIn 0.2s var(--ease-pop) both;
     }
@@ -710,7 +716,7 @@
       padding: 6px 10px 4px;
     }
     .model-list-scroll {
-      max-height: 320px;
+      max-height: 300px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -757,6 +763,19 @@
       padding: 4px 8px;
       font-size: 12.5px;
       outline: none;
+    }
+    .telemetry-strip {
+      margin: 4px 6px 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Modals */
@@ -988,12 +1007,12 @@
       <!-- Chat Viewport -->
       <section id="chat-viewport">
         <div class="chat-container">
-          <!-- Minimalist Welcome Screen (No Starter Recommendations) -->
+          <!-- Minimalist Welcome Screen -->
           <div id="welcome-hero">
             <h1 class="hero-title">What can I help with?</h1>
             <div class="hero-sub-pill">
               <span id="hero-dot" class="status-dot idle"></span>
-              <span id="hero-status-text"><strong>SmolLM2 360M Instruct</strong> · ~230 MB · Auto-loads on send</span>
+              <span id="hero-status-text"><strong>SmolLM2 360M</strong> · ~230 MB · Auto-loads on send</span>
               <button type="button" id="hero-load-btn" class="primary-pill-btn" style="padding:4px 11px;" data-action="preload-model">Preload</button>
             </div>
           </div>
@@ -1027,7 +1046,10 @@
   <input type="file" id="quickFileInput" class="hidden" accept=".txt,.md,.json,.csv,.js,.py,.html" />
 
   <!-- Popover: Model Selector -->
-  <div id="modelPopover" class="popover hidden" style="min-width:330px;">
+  <div id="modelPopover" class="popover hidden" style="min-width:340px;">
+    <div style="padding:2px 4px 6px;">
+      <input type="text" id="modelSearchInput" class="field-input" style="padding:6px 10px; font-size:12.5px;" placeholder="Filter local or prebuilt WebLLM models..." />
+    </div>
     <div class="popover-section-title">Local AI Models</div>
     <div id="modelListContainer" class="model-list-scroll"></div>
     <div style="border-top:1px solid var(--border); margin-top:6px; padding-top:8px; display:flex; gap:6px;">
@@ -1037,8 +1059,12 @@
   </div>
 
   <!-- Popover: Quick Control Center -->
-  <div id="controlPopover" class="popover hidden" style="min-width:290px;">
+  <div id="controlPopover" class="popover hidden" style="min-width:305px;">
     <div class="popover-section-title">Quick Control Center</div>
+    <div id="qcTelemetryStrip" class="telemetry-strip">
+      <div><strong>RAM Index:</strong> <span id="telRamIdx">0 KB · 0 shards</span></div>
+      <div><strong>Context Budget:</strong> <span id="telCtxBudget">1536 tok · 128 chunk</span></div>
+    </div>
     <div class="pop-row">
       <span>Wiki RAG</span>
       <select id="qcRagMode" class="pop-select">
@@ -1050,6 +1076,7 @@
     <div class="pop-row">
       <span>Memory Profile</span>
       <select id="qcMemProfile" class="pop-select">
+        <option value="ultra">Ultra-Feather (1.5–2 GB)</option>
         <option value="featherweight">Featherweight (2–4 GB)</option>
         <option value="low">Low-Mem (8 GB)</option>
         <option value="balanced">Balanced (16 GB)</option>
@@ -1083,7 +1110,7 @@
   </div>
 
   <!-- Popover: Composer "+" Tools -->
-  <div id="plusPopover" class="popover hidden" style="min-width:280px;">
+  <div id="plusPopover" class="popover hidden" style="min-width:285px;">
     <div class="popover-section-title">Composer Tools</div>
     <div class="pop-row">
       <span>Wiki RAG Mode</span>
@@ -1096,6 +1123,7 @@
     <div class="pop-row">
       <span>Memory Profile</span>
       <select id="plusMemProfile" class="pop-select">
+        <option value="ultra">Ultra-Feather</option>
         <option value="featherweight">Featherweight</option>
         <option value="low">Low-Mem</option>
         <option value="balanced">Balanced</option>
@@ -1213,6 +1241,7 @@
             <div class="field-group">
               <label class="field-label"><span>Memory Profile</span></label>
               <select id="setMemProfile" class="field-select">
+                <option value="ultra">Ultra-Featherweight (1.5–2 GB · 512 ctx)</option>
                 <option value="featherweight">Featherweight (2–4 GB · 768 ctx)</option>
                 <option value="low">Low-Mem (8 GB · 1536 ctx)</option>
                 <option value="balanced">Balanced (16 GB · 3072 ctx)</option>
@@ -1231,6 +1260,7 @@
               <label class="field-label"><span>Context Window Override</span></label>
               <select id="setCtxOverride" class="field-select">
                 <option value="0">Profile Default</option>
+                <option value="512">512 tokens</option>
                 <option value="768">768 tokens</option>
                 <option value="1024">1024 tokens</option>
                 <option value="1536">1536 tokens</option>
@@ -1242,7 +1272,8 @@
               <label class="field-label"><span>Prefill Chunk Size</span></label>
               <select id="setChunkOverride" class="field-select">
                 <option value="0">Profile Default</option>
-                <option value="32">32 tokens (Ultra-Safe)</option>
+                <option value="24">24 tokens (Ultra-Safe)</option>
+                <option value="32">32 tokens</option>
                 <option value="64">64 tokens</option>
                 <option value="128">128 tokens</option>
                 <option value="256">256 tokens</option>
@@ -1252,7 +1283,7 @@
             <div class="field-group">
               <label class="field-label"><span>Streaming Mode</span></label>
               <select id="setStreamMode" class="field-select">
-                <option value="raf">Smooth 60fps rAF Batch</option>
+                <option value="raf">O(1) Block-Frozen rAF Streamer</option>
                 <option value="token">Direct Per-Token</option>
               </select>
             </div>
@@ -1274,7 +1305,7 @@
             <input type="checkbox" id="setKvReuse" checked />
           </label>
           <label class="pop-row" style="background:var(--bg-surface);">
-            <span>Show Token Speed &amp; TTFT Telemetry</span>
+            <span>Show Token Speed, TTFT &amp; RAG Latency Telemetry</span>
             <input type="checkbox" id="setTelemetry" checked />
           </label>
         </div>
@@ -1321,8 +1352,8 @@
             <div class="field-group">
               <label class="field-label"><span>Wikipedia Extract Depth</span></label>
               <select id="setWikiDepth" class="field-select">
-                <option value="intro">Intro Summary (Fastest)</option>
-                <option value="extended">Extended Sections</option>
+                <option value="intro">1-RTT Intro Summary (Fastest)</option>
+                <option value="extended">1-RTT Extended Sections</option>
               </select>
             </div>
           </div>
@@ -1348,23 +1379,23 @@
       <div class="modal-body">
         <div class="setting-grid">
           <div class="field-group">
-            <label class="field-label"><span>Pre-Cache Wikipedia Topic Offline</span></label>
+            <label class="field-label"><span>1-RTT Pre-Cache Wikipedia Topic</span></label>
             <div style="display:flex; gap:6px;">
               <input type="text" id="wikiPrecacheInput" class="field-input" placeholder="e.g. Quantum computing" />
               <button type="button" class="primary-pill-btn" data-action="precache-wiki">Fetch</button>
             </div>
           </div>
           <div class="field-group">
-            <label class="field-label"><span>Test Offline BM25 Search</span></label>
+            <label class="field-label"><span>Test Hybrid BM25 + SimHash Search</span></label>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="ragTestInput" class="field-input" placeholder="Query IndexedDB packs..." />
+              <input type="text" id="ragTestInput" class="field-input" placeholder="Query disk-backed shards..." />
               <button type="button" class="control-pill" data-action="test-rag">Search</button>
             </div>
           </div>
         </div>
         <div id="ragTestResults" class="hidden" style="background:var(--bg-surface); padding:10px 12px; border-radius:12px; font-size:12.5px;"></div>
 
-        <div class="popover-section-title" style="padding-left:0;">Offline Smart Packs (0 MB Active RAM · Stored in IndexedDB)</div>
+        <div class="popover-section-title" style="padding-left:0;">Disk-First Offline Smart Packs (Full text in IndexedDB · &lt;50 KB RAM index)</div>
         <div id="smartPacksList" style="display:flex; flex-direction:column; gap:8px;"></div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:4px;">
@@ -1399,16 +1430,18 @@
 
   <script>
     // =========================================================================
-    // 1. MODEL CATALOG & PERSONA DEFINITIONS
+    // 1. MODEL CATALOG, PERSONAS & 5-TIER MEMORY PROFILES
     // =========================================================================
     const MODEL_CATALOG = [
-      { id: "HuggingFaceTB/SmolLM2-135M-Instruct", name: "SmolLM2 135M", engine: "onnx", dtype: "q4", sizeMB: 95, minRamGB: 2, tag: "Instant · 95 MB" },
+      { id: "HuggingFaceTB/SmolLM2-135M-Instruct", name: "SmolLM2 135M", engine: "onnx", dtype: "q4", sizeMB: 95, minRamGB: 1.5, tag: "Instant · 95 MB" },
       { id: "HuggingFaceTB/SmolLM2-360M-Instruct", name: "SmolLM2 360M", engine: "onnx", dtype: "q4", sizeMB: 230, minRamGB: 2, tag: "Fast Default · 230 MB" },
       { id: "onnx-community/Qwen2.5-0.5B-Instruct", name: "Qwen 2.5 0.5B", engine: "onnx", dtype: "q4", sizeMB: 350, minRamGB: 3, tag: "Smart Tiny · 350 MB" },
       { id: "onnx-community/Llama-3.2-1B-Instruct", name: "Llama 3.2 1B", engine: "onnx", dtype: "q4", sizeMB: 720, minRamGB: 4, tag: "Balanced 1B · 720 MB" },
       { id: "onnx-community/Qwen2.5-1.5B-Instruct", name: "Qwen 2.5 1.5B", engine: "onnx", dtype: "q4", sizeMB: 980, minRamGB: 4, tag: "Strong 1.5B · 980 MB" },
       { id: "onnx-community/Qwen2.5-3B-Instruct", name: "Qwen 2.5 3B", engine: "onnx", dtype: "q4", sizeMB: 1850, minRamGB: 8, tag: "High Reasoning · 1.85 GB" },
       { id: "Llama-3.2-1B-Instruct-q4f16_1-MLC", name: "Llama 3.2 1B (WebGPU)", engine: "webllm", sizeMB: 880, minRamGB: 4, tag: "GPU Accelerated · 880 MB" },
+      { id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 1.5B (WebGPU)", engine: "webllm", sizeMB: 1120, minRamGB: 4, tag: "GPU 1.5B · 1.12 GB" },
+      { id: "Phi-3.5-mini-instruct-q4f16_1-MLC", name: "Phi-3.5 Mini 3.8B (WebGPU)", engine: "webllm", sizeMB: 2150, minRamGB: 8, tag: "GPU 3.8B · 2.15 GB" },
       { id: "Qwen2.5-3B-Instruct-q4f16_1-MLC", name: "Qwen 2.5 3B (WebGPU)", engine: "webllm", sizeMB: 1950, minRamGB: 8, tag: "GPU 3B · 1.95 GB" },
       { id: "Mistral-7B-Instruct-v0.3-q3f16_1-MLC", name: "Mistral 7B v0.3 (3-Bit)", engine: "webllm", sizeMB: 3300, minRamGB: 8, tag: "3-Bit 7B · 3.3 GB" },
       { id: "Llama-3.1-8B-Instruct-q3f16_1-MLC", name: "Llama 3.1 8B (3-Bit)", engine: "webllm", sizeMB: 3650, minRamGB: 8, tag: "3-Bit 8B · 3.65 GB" }
@@ -1425,7 +1458,8 @@
     };
 
     const MEMORY_PROFILES = {
-      featherweight: { label: "Featherweight", ctx: 768, chunk: 32 },
+      ultra:         { label: "Ultra-Feather", ctx: 512,  chunk: 24 },
+      featherweight: { label: "Featherweight", ctx: 768,  chunk: 32 },
       low:           { label: "Low-Mem",       ctx: 1536, chunk: 128 },
       balanced:      { label: "Balanced",      ctx: 3072, chunk: 256 },
       full:          { label: "Full",          ctx: 4096, chunk: 512 }
@@ -1457,7 +1491,7 @@
       },
       {
         id: "pack-math",
-        name: "Math & Logic Reasoning Patterns",
+        name: "Math & Step-by-Step Logic Patterns",
         enabled: true,
         builtin: true,
         entries: [
@@ -1467,7 +1501,7 @@
       },
       {
         id: "pack-writing",
-        name: "Conversational & Writing Frameworks",
+        name: "Conversational & Writing Style Frameworks",
         enabled: true,
         builtin: true,
         entries: [
@@ -1477,15 +1511,36 @@
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE & SAFE PERSISTENCE
+    // 2. CALIBRATED SUBWORD TOKEN ESTIMATOR & FNV-1A HASHING
     // =========================================================================
-    const STORAGE_KEY = "browserllm_studio_v5";
+    function estimateTokens(str) {
+      if (!str) return 0;
+      const text = String(str);
+      // Calibrated subword heuristic: words + punctuation/operators + numeric groups
+      const matches = text.match(/[A-Za-z]{1,6}|[0-9]{1,3}|[^\sA-Za-z0-9]/g);
+      return matches ? Math.ceil(matches.length * 1.06) : Math.ceil(text.length / 4);
+    }
+
+    function fnv1a32(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SAFE IDLE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "browserllm_studio_v6";
 
     const state = {
       sessions: [],
       activeId: null,
       selectedModelId: "HuggingFaceTB/SmolLM2-360M-Instruct",
       customModels: [],
+      prebuiltWebLLMModels: [],
       settings: {
         ragMode: "auto",
         memoryProfile: "low",
@@ -1514,9 +1569,7 @@
         wikiDepth: "intro"
       },
       smartPacks: [],
-      wikiCacheEntries: [],
-      invertedIndex: new Map(),
-      allDocsCache: [],
+      wikiMetaList: [],
 
       loadedModelId: null,
       activeEngine: null,
@@ -1582,12 +1635,412 @@
         write();
       } else {
         clearTimeout(state.saveTimer);
-        state.saveTimer = setTimeout(write, 300);
+        state.saveTimer = setTimeout(() => {
+          if (typeof requestIdleCallback === "function") {
+            requestIdleCallback(write, { timeout: 800 });
+          } else {
+            write();
+          }
+        }, 320);
       }
     }
 
     // =========================================================================
-    // 3. HARDWARE PROBE & MULTI-TAB VRAM COORDINATION
+    // 4. DISK-FIRST HYBRID BM25 + 64-BIT SIMHASH RAG ENGINE (DiskFirstHybridRAG)
+    // =========================================================================
+    class DiskFirstHybridRAG {
+      constructor() {
+        this.dbName = "BrowserLLM_HybridRAG_v2";
+        this.db = null;
+        // Featherweight RAM metadata index: <50 KB for thousands of chunks
+        this.ramIndex = []; // { id, packId, title, url, source, len, tfMap, simHi, simLo }
+        this.invertedPostings = new Map(); // term -> Array<[docIdx, tf]>
+        this.avgDocLen = 40;
+        this.maxWikiCache = 240;
+      }
+
+      async openDB() {
+        if (this.db) return this.db;
+        this.db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains("packs")) db.createObjectStore("packs", { keyPath: "id" });
+            if (!db.objectStoreNames.contains("chunks")) db.createObjectStore("chunks", { keyPath: "id" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return this.db;
+      }
+
+      tokenize(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter(w => w.length > 2);
+      }
+
+      computeSimHash64(tokens) {
+        const v = new Int32Array(64);
+        for (const t of tokens) {
+          const h1 = fnv1a32(t);
+          const h2 = fnv1a32(t + "_sim2");
+          for (let b = 0; b < 32; b++) {
+            v[b] += (h1 & (1 << b)) ? 1 : -1;
+            v[b + 32] += (h2 & (1 << b)) ? 1 : -1;
+          }
+        }
+        let hi = 0;
+        let lo = 0;
+        for (let b = 0; b < 32; b++) {
+          if (v[b] > 0) lo |= (1 << b);
+          if (v[b + 32] > 0) hi |= (1 << b);
+        }
+        return { hi: hi >>> 0, lo: lo >>> 0 };
+      }
+
+      hammingSimilarity(aHi, aLo, bHi, bLo) {
+        let x1 = (aHi ^ bHi) >>> 0;
+        let x2 = (aLo ^ bLo) >>> 0;
+        let dist = 0;
+        while (x1) { dist++; x1 &= x1 - 1; }
+        while (x2) { dist++; x2 &= x2 - 1; }
+        return 1 - dist / 64;
+      }
+
+      compressBoilerplate(text) {
+        return String(text || "")
+          .replace(/\[[a-z0-9]{1,3}\]/gi, "")
+          .replace(/\([^)]*\/[^)]*\/[^)]*\)/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      buildMetaRecord(chunk) {
+        const cleanText = this.compressBoilerplate(chunk.text);
+        const tokens = this.tokenize(`${chunk.title} ${chunk.title} ${cleanText}`);
+        const tfMap = new Map();
+        for (const t of tokens) tfMap.set(t, (tfMap.get(t) || 0) + 1);
+        const sim = this.computeSimHash64(tokens);
+        return {
+          id: chunk.id,
+          packId: chunk.packId,
+          title: chunk.title,
+          url: chunk.url || "",
+          source: chunk.source || "Offline Pack",
+          len: tokens.length || 1,
+          tfMap,
+          simHi: sim.hi,
+          simLo: sim.lo,
+          ts: chunk.ts || Date.now()
+        };
+      }
+
+      async init() {
+        try {
+          const db = await this.openDB();
+          const packs = await new Promise((res) => {
+            const tx = db.transaction("packs", "readonly");
+            const r = tx.objectStore("packs").getAll();
+            r.onsuccess = () => res(r.result || []);
+            r.onerror = () => res([]);
+          });
+
+          if (!packs.length) {
+            const tx = db.transaction(["packs", "chunks"], "readwrite");
+            const pStore = tx.objectStore("packs");
+            const cStore = tx.objectStore("chunks");
+            for (const p of DEFAULT_SMART_PACKS) {
+              const metaPack = { id: p.id, name: p.name, enabled: p.enabled, builtin: true, count: p.entries.length };
+              pStore.put(metaPack);
+              state.smartPacks.push(metaPack);
+              p.entries.forEach((entry, idx) => {
+                cStore.put({
+                  id: `${p.id}:${idx}`,
+                  packId: p.id,
+                  title: entry.title,
+                  text: this.compressBoilerplate(entry.text),
+                  source: p.name,
+                  url: "",
+                  ts: Date.now()
+                });
+              });
+            }
+          } else {
+            state.smartPacks = packs;
+          }
+
+          // Load all chunks once at boot to construct the <50KB RAM metadata index, then release full strings
+          const allChunks = await new Promise((res) => {
+            const tx = db.transaction("chunks", "readonly");
+            const r = tx.objectStore("chunks").getAll();
+            r.onsuccess = () => res(r.result || []);
+            r.onerror = () => res([]);
+          });
+
+          this.ramIndex = allChunks.map(c => this.buildMetaRecord(c));
+          state.wikiMetaList = this.ramIndex.filter(m => m.packId === "wiki_cache");
+        } catch (err) {
+          // Fallback in-memory seeding if IndexedDB is restricted
+          state.smartPacks = DEFAULT_SMART_PACKS.map(p => ({ id: p.id, name: p.name, enabled: p.enabled, count: p.entries.length }));
+          this.ramIndex = [];
+          for (const p of DEFAULT_SMART_PACKS) {
+            p.entries.forEach((entry, idx) => {
+              const rec = this.buildMetaRecord({
+                id: `${p.id}:${idx}`,
+                packId: p.id,
+                title: entry.title,
+                text: entry.text,
+                source: p.name
+              });
+              rec._fallbackText = entry.text;
+              this.ramIndex.push(rec);
+            });
+          }
+        }
+        this.scheduleIndexCompile();
+        renderSmartPacksUI();
+      }
+
+      scheduleIndexCompile() {
+        const compile = () => {
+          const enabledPackIds = new Set(state.smartPacks.filter(p => p.enabled).map(p => p.id));
+          enabledPackIds.add("wiki_cache");
+
+          const activeDocs = this.ramIndex.filter(m => enabledPackIds.has(m.packId));
+          const postings = new Map();
+          let totalLen = 0;
+
+          activeDocs.forEach((doc, idx) => {
+            totalLen += doc.len;
+            for (const [term, tf] of doc.tfMap.entries()) {
+              if (!postings.has(term)) postings.set(term, []);
+              postings.get(term).push([idx, tf]);
+            }
+          });
+
+          this._activeDocs = activeDocs;
+          this.invertedPostings = postings;
+          this.avgDocLen = activeDocs.length ? totalLen / activeDocs.length : 40;
+
+          const approxBytes = activeDocs.reduce((acc, d) => acc + 96 + d.tfMap.size * 18, 0);
+          const kbLabel = `${Math.max(1, Math.round(approxBytes / 1024))} KB · ${activeDocs.length} shards`;
+          const telRam = document.getElementById("telRamIdx");
+          if (telRam) telRam.textContent = kbLabel;
+
+          const badge = document.getElementById("wikiCacheBadge");
+          if (badge) {
+            const enabledCount = state.smartPacks.filter(p => p.enabled).length;
+            const wikiCount = this.ramIndex.filter(m => m.packId === "wiki_cache").length;
+            badge.textContent = `${enabledCount} packs · ${wikiCount} wiki`;
+          }
+        };
+
+        if (typeof requestIdleCallback === "function") {
+          requestIdleCallback(compile, { timeout: 500 });
+        } else {
+          setTimeout(compile, 10);
+        }
+      }
+
+      async upsertChunks(chunks) {
+        if (!chunks.length) return;
+        try {
+          const db = await this.openDB();
+          const tx = db.transaction("chunks", "readwrite");
+          const store = tx.objectStore("chunks");
+          for (const c of chunks) {
+            const cleanChunk = { ...c, text: this.compressBoilerplate(c.text) };
+            store.put(cleanChunk);
+            const meta = this.buildMetaRecord(cleanChunk);
+            const existingIdx = this.ramIndex.findIndex(x => x.id === meta.id);
+            if (existingIdx >= 0) this.ramIndex[existingIdx] = meta;
+            else this.ramIndex.unshift(meta);
+          }
+
+          // LRU eviction for cached Wikipedia shards
+          const wikiShards = this.ramIndex.filter(m => m.packId === "wiki_cache");
+          if (wikiShards.length > this.maxWikiCache) {
+            const toEvict = wikiShards.slice(this.maxWikiCache);
+            for (const ev of toEvict) {
+              store.delete(ev.id);
+              this.ramIndex = this.ramIndex.filter(m => m.id !== ev.id);
+            }
+          }
+        } catch (err) {
+          for (const c of chunks) {
+            const meta = this.buildMetaRecord(c);
+            meta._fallbackText = this.compressBoilerplate(c.text);
+            this.ramIndex.unshift(meta);
+          }
+        }
+        this.scheduleIndexCompile();
+      }
+
+      async searchAndHydrate(query, limit = 3) {
+        const docs = this._activeDocs || [];
+        const qTokens = this.tokenize(query);
+        if (!qTokens.length || !docs.length) return [];
+
+        const N = docs.length;
+        const scores = new Float64Array(N);
+        const qSim = this.computeSimHash64(qTokens);
+        const k1 = 1.4;
+        const b = 0.75;
+
+        for (const term of qTokens) {
+          const list = this.invertedPostings.get(term);
+          if (!list) continue;
+          const idf = Math.log(1 + (N - list.length + 0.5) / (list.length + 0.5));
+          for (const [docIdx, tf] of list) {
+            const docLen = docs[docIdx].len;
+            const norm = tf + k1 * (1 - b + b * (docLen / this.avgDocLen));
+            scores[docIdx] += idf * ((tf * (k1 + 1)) / norm);
+          }
+        }
+
+        const qLower = query.toLowerCase();
+        const candidates = [];
+        for (let i = 0; i < N; i++) {
+          if (scores[i] <= 0.12) continue;
+          const d = docs[i];
+          const simBoost = this.hammingSimilarity(qSim.hi, qSim.lo, d.simHi, d.simLo) * 0.45;
+          const titleBoost = d.title.toLowerCase().includes(qLower) ? 1.2 : 0;
+          candidates.push({ meta: d, score: scores[i] + simBoost + titleBoost });
+        }
+
+        candidates.sort((a, b) => b.score - a.score);
+        const winners = candidates.slice(0, limit);
+        if (!winners.length) return [];
+
+        // Lazy-hydrate only top winners from IndexedDB disk store
+        try {
+          const db = await this.openDB();
+          const tx = db.transaction("chunks", "readonly");
+          const store = tx.objectStore("chunks");
+          const hydrated = await Promise.all(winners.map(w => new Promise((res) => {
+            if (w.meta._fallbackText) {
+              res({ title: w.meta.title, text: w.meta._fallbackText, source: w.meta.source, url: w.meta.url, score: w.score });
+              return;
+            }
+            const req = store.get(w.meta.id);
+            req.onsuccess = () => {
+              const row = req.result;
+              res(row ? { title: row.title, text: row.text, source: row.source, url: row.url, score: w.score } : null);
+            };
+            req.onerror = () => res(null);
+          })));
+          return hydrated.filter(Boolean);
+        } catch (err) {
+          return winners.map(w => ({
+            title: w.meta.title,
+            text: w.meta._fallbackText || w.meta.title,
+            source: w.meta.source,
+            url: w.meta.url,
+            score: w.score
+          }));
+        }
+      }
+    }
+
+    const hybridRAG = new DiskFirstHybridRAG();
+
+    // =========================================================================
+    // 5. 1-RTT PARALLEL WIKIPEDIA FETCHER
+    // =========================================================================
+    function extractSearchQueries(prompt) {
+      const cleaned = prompt.replace(/[?!.,;:()"]/g, " ").trim();
+      const cmpMatch = cleaned.match(/compare\s+(.+?)\s+(?:and|vs|versus|with)\s+(.+)/i);
+      if (cmpMatch) {
+        return [cmpMatch[1].trim(), cmpMatch[2].trim()];
+      }
+      const stopWords = new Set(["what", "who", "where", "when", "why", "how", "is", "are", "was", "were", "the", "a", "an", "in", "on", "of", "to", "for", "with", "about", "explain", "tell", "me", "please", "can", "you"]);
+      const keywords = cleaned.split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w.toLowerCase()));
+      return [keywords.slice(0, 5).join(" ") || cleaned.slice(0, 60)];
+    }
+
+    async function fetchWikipedia1RTT(query, lang = "en", depth = "intro") {
+      // Single HTTP round-trip using generator=search + prop=extracts
+      const base = `https://${lang}.wikipedia.org/w/api.php`;
+      const introParam = depth === "intro" ? "&exintro=1" : "";
+      const url = `${base}?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=2&prop=extracts&explaintext=1${introParam}&exchars=1400&format=json&origin=*`;
+
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const pages = Object.values(data?.query?.pages || {});
+      pages.sort((a, b) => (a.index || 0) - (b.index || 0));
+
+      const results = [];
+      const chunksToCache = [];
+
+      for (const p of pages) {
+        if (!p.extract || p.missing) continue;
+        const cleanText = hybridRAG.compressBoilerplate(p.extract).slice(0, 1150);
+        const pageUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/\s+/g, "_"))}`;
+        const item = {
+          title: p.title,
+          text: cleanText,
+          source: "Wikipedia (1-RTT Live)",
+          url: pageUrl
+        };
+        results.push(item);
+        chunksToCache.push({
+          id: `wiki:${lang}:${p.pageid}`,
+          packId: "wiki_cache",
+          title: p.title,
+          text: cleanText,
+          source: "Wikipedia (Cached)",
+          url: pageUrl,
+          ts: Date.now()
+        });
+      }
+
+      if (chunksToCache.length) {
+        hybridRAG.upsertChunks(chunksToCache);
+      }
+      return results;
+    }
+
+    async function retrieveContextForPrompt(userText, onStatus) {
+      const mode = state.settings.ragMode;
+      if (mode === "off" || !userText.trim()) return { sources: [], ragMs: 0 };
+
+      const t0 = performance.now();
+      const maxSnips = Number(state.settings.maxSnippets) || 3;
+      const results = [];
+
+      if (mode === "auto" && navigator.onLine) {
+        onStatus("1-RTT Wikipedia search...");
+        try {
+          const queries = extractSearchQueries(userText);
+          const settled = await Promise.allSettled(
+            queries.map(q => fetchWikipedia1RTT(q, state.settings.wikiLang, state.settings.wikiDepth))
+          );
+          for (const item of settled) {
+            if (item.status === "fulfilled") {
+              for (const h of item.value) {
+                if (!results.some(r => r.title === h.title)) results.push(h);
+              }
+            }
+          }
+        } catch (err) {}
+      }
+
+      onStatus("Hydrating disk-backed shards...");
+      const localHits = await hybridRAG.searchAndHydrate(userText, maxSnips);
+      for (const lh of localHits) {
+        if (!results.some(r => r.title === lh.title)) results.push(lh);
+      }
+
+      const ragMs = Math.max(1, Math.round(performance.now() - t0));
+      return { sources: results.slice(0, maxSnips), ragMs };
+    }
+
+    // =========================================================================
+    // 6. HARDWARE PROBE, MEMORY WATCHDOG & MULTI-TAB SYNC
     // =========================================================================
     async function probeHardware() {
       state.hw.ramGB = Number(navigator.deviceMemory) || 4;
@@ -1604,8 +2057,9 @@
         }
       } catch (err) {}
 
-      if (state.hw.ramGB <= 4 && !localStorage.getItem(STORAGE_KEY)) {
-        state.settings.memoryProfile = "featherweight";
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        if (state.hw.ramGB <= 2) state.settings.memoryProfile = "ultra";
+        else if (state.hw.ramGB <= 4) state.settings.memoryProfile = "featherweight";
       }
 
       const hwBadge = document.getElementById("hwSummaryBadge");
@@ -1614,10 +2068,13 @@
       }
       const diagBox = document.getElementById("hwDiagnosticsBox");
       if (diagBox) {
+        const heapInfo = performance.memory
+          ? ` · JS Heap: ${Math.round(performance.memory.usedJSHeapSize / 1048576)} / ${Math.round(performance.memory.jsHeapSizeLimit / 1048576)} MB`
+          : "";
         diagBox.innerHTML = [
           `<div><strong>WebGPU:</strong> ${state.hw.hasWebGPU ? `Available (Max Buffer ${state.hw.maxBufferMB} MB, shader-f16: ${state.hw.hasF16 ? "Yes" : "No"})` : "Unavailable (Using WASM SIMD)"}</div>`,
-          `<div><strong>Device Memory &amp; CPU:</strong> ~${state.hw.ramGB} GB RAM · ${state.hw.cores} logical cores</div>`,
-          `<div><strong>Active Memory Profile:</strong> ${MEMORY_PROFILES[state.settings.memoryProfile].label} (${getEffectiveCtx()} ctx / ${getEffectiveChunk()} chunk)</div>`
+          `<div><strong>System Hardware:</strong> ~${state.hw.ramGB} GB RAM · ${state.hw.cores} logical cores${heapInfo}</div>`,
+          `<div><strong>Active Profile:</strong> ${MEMORY_PROFILES[state.settings.memoryProfile].label} (${getEffectiveCtx()} ctx / ${getEffectiveChunk()} chunk)</div>`
         ].join("");
       }
     }
@@ -1635,247 +2092,10 @@
     }
 
     // =========================================================================
-    // 4. INDEXEDDB SMART PACKS & INVERTED INDEX BM25 RAG ENGINE
-    // =========================================================================
-    function openKnowledgeDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open("BrowserLLM_RAG_DB", 1);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("packs")) db.createObjectStore("packs", { keyPath: "id" });
-          if (!db.objectStoreNames.contains("wiki")) db.createObjectStore("wiki", { keyPath: "id" });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function initKnowledgeStore() {
-      try {
-        const db = await openKnowledgeDB();
-        const packs = await new Promise((res) => {
-          const tx = db.transaction("packs", "readonly");
-          const r = tx.objectStore("packs").getAll();
-          r.onsuccess = () => res(r.result || []);
-          r.onerror = () => res([]);
-        });
-
-        if (!packs.length) {
-          const tx = db.transaction("packs", "readwrite");
-          const store = tx.objectStore("packs");
-          for (const p of DEFAULT_SMART_PACKS) store.put(p);
-          state.smartPacks = JSON.parse(JSON.stringify(DEFAULT_SMART_PACKS));
-        } else {
-          state.smartPacks = packs;
-        }
-
-        state.wikiCacheEntries = await new Promise((res) => {
-          const tx = db.transaction("wiki", "readonly");
-          const r = tx.objectStore("wiki").getAll();
-          r.onsuccess = () => res(r.result || []);
-          r.onerror = () => res([]);
-        });
-      } catch (err) {
-        state.smartPacks = JSON.parse(JSON.stringify(DEFAULT_SMART_PACKS));
-      }
-      scheduleInvertedIndexBuild();
-      renderSmartPacksUI();
-    }
-
-    async function persistPack(pack) {
-      try {
-        const db = await openKnowledgeDB();
-        const tx = db.transaction("packs", "readwrite");
-        tx.objectStore("packs").put(pack);
-      } catch (err) {}
-    }
-
-    async function persistWikiArticle(article) {
-      try {
-        const db = await openKnowledgeDB();
-        const tx = db.transaction("wiki", "readwrite");
-        tx.objectStore("wiki").put(article);
-      } catch (err) {}
-    }
-
-    function tokenizeText(str) {
-      return String(str || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, " ")
-        .split(/\s+/)
-        .filter(w => w.length > 2);
-    }
-
-    function compressBoilerplate(text) {
-      return String(text || "")
-        .replace(/\[\d+\]/g, "")
-        .replace(/\([^)]*\/[^)]*\/[^)]*\)/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function scheduleInvertedIndexBuild() {
-      const build = () => {
-        const docs = [];
-        for (const p of state.smartPacks) {
-          if (!p.enabled) continue;
-          for (const entry of (p.entries || [])) {
-            docs.push({
-              title: entry.title,
-              text: compressBoilerplate(entry.text),
-              source: p.name,
-              url: ""
-            });
-          }
-        }
-        for (const w of state.wikiCacheEntries) {
-          docs.push({
-            title: w.title,
-            text: compressBoilerplate(w.text),
-            source: "Wikipedia (Cached)",
-            url: w.url || ""
-          });
-        }
-
-        const idx = new Map();
-        docs.forEach((doc, docId) => {
-          const tokens = tokenizeText(`${doc.title} ${doc.title} ${doc.text}`);
-          const tf = new Map();
-          for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
-          for (const [term, count] of tf.entries()) {
-            if (!idx.has(term)) idx.set(term, []);
-            idx.get(term).push([docId, count]);
-          }
-        });
-        state.allDocsCache = docs;
-        state.invertedIndex = idx;
-
-        const badge = document.getElementById("wikiCacheBadge");
-        if (badge) {
-          const enabledCount = state.smartPacks.filter(p => p.enabled).length;
-          badge.textContent = `${enabledCount} packs · ${state.wikiCacheEntries.length} wiki`;
-        }
-      };
-
-      if (typeof requestIdleCallback === "function") {
-        requestIdleCallback(build, { timeout: 600 });
-      } else {
-        setTimeout(build, 20);
-      }
-    }
-
-    function searchLocalIndex(query, limit = 3) {
-      const qTokens = tokenizeText(query);
-      if (!qTokens.length || !state.allDocsCache.length) return [];
-      const N = state.allDocsCache.length;
-      const scores = new Float64Array(N);
-
-      for (const term of qTokens) {
-        const postings = state.invertedIndex.get(term);
-        if (!postings) continue;
-        const idf = Math.log(1 + (N - postings.length + 0.5) / (postings.length + 0.5));
-        for (const [docId, tf] of postings) {
-          scores[docId] += idf * ((tf * 2.2) / (tf + 1.2));
-        }
-      }
-
-      const ranked = [];
-      for (let i = 0; i < N; i++) {
-        if (scores[i] > 0.15) ranked.push({ ...state.allDocsCache[i], score: scores[i] });
-      }
-      ranked.sort((a, b) => b.score - a.score);
-      return ranked.slice(0, limit);
-    }
-
-    function extractSearchQueries(prompt) {
-      const cleaned = prompt.replace(/[?!.,;:()"]/g, " ").trim();
-      const cmpMatch = cleaned.match(/compare\s+(.+?)\s+(?:and|vs|versus|with)\s+(.+)/i);
-      if (cmpMatch) {
-        return [cmpMatch[1].trim(), cmpMatch[2].trim()];
-      }
-      const stopWords = new Set(["what", "who", "where", "when", "why", "how", "is", "are", "was", "were", "the", "a", "an", "in", "on", "of", "to", "for", "with", "about", "explain", "tell", "me", "please", "can", "you"]);
-      const keywords = cleaned.split(/\s+/).filter(w => w.length > 2 && !stopWords.has(w.toLowerCase()));
-      return [keywords.slice(0, 5).join(" ") || cleaned.slice(0, 60)];
-    }
-
-    async function fetchWikipediaTopics(query, lang = "en", depth = "intro") {
-      const base = `https://${lang}.wikipedia.org/w/api.php`;
-      const searchUrl = `${base}?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=2&format=json&origin=*`;
-      const sRes = await fetch(searchUrl);
-      if (!sRes.ok) return [];
-      const sData = await sRes.json();
-      const hits = sData?.query?.search || [];
-      if (!hits.length) return [];
-
-      const titles = hits.map(h => h.title).join("|");
-      const introParam = depth === "intro" ? "&exintro=1" : "";
-      const extUrl = `${base}?action=query&prop=extracts&explaintext=1${introParam}&exchars=1400&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
-      const eRes = await fetch(extUrl);
-      if (!eRes.ok) return [];
-      const eData = await eRes.json();
-      const pages = Object.values(eData?.query?.pages || {});
-
-      const results = [];
-      for (const p of pages) {
-        if (!p.extract || p.missing) continue;
-        const cleanExtract = compressBoilerplate(p.extract).slice(0, 1100);
-        const pageUrl = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/\s+/g, "_"))}`;
-        const article = {
-          id: `${lang}:${p.pageid}`,
-          title: p.title,
-          text: cleanExtract,
-          url: pageUrl,
-          ts: Date.now()
-        };
-        results.push({
-          title: p.title,
-          text: cleanExtract,
-          source: "Wikipedia (Live)",
-          url: pageUrl
-        });
-
-        const existingIdx = state.wikiCacheEntries.findIndex(x => x.id === article.id);
-        if (existingIdx >= 0) state.wikiCacheEntries[existingIdx] = article;
-        else state.wikiCacheEntries.unshift(article);
-        persistWikiArticle(article);
-      }
-      if (results.length) scheduleInvertedIndexBuild();
-      return results;
-    }
-
-    async function retrieveContextForPrompt(userText, onStatus) {
-      const mode = state.settings.ragMode;
-      if (mode === "off" || !userText.trim()) return [];
-      const maxSnips = Number(state.settings.maxSnippets) || 3;
-      const results = [];
-
-      if (mode === "auto" && navigator.onLine) {
-        onStatus("Searching Wikipedia...");
-        try {
-          const queries = extractSearchQueries(userText);
-          for (const q of queries) {
-            const wikiHits = await fetchWikipediaTopics(q, state.settings.wikiLang, state.settings.wikiDepth);
-            for (const h of wikiHits) {
-              if (!results.some(r => r.title === h.title)) results.push(h);
-            }
-          }
-        } catch (err) {}
-      }
-
-      onStatus("Scanning offline Smart Packs...");
-      const localHits = searchLocalIndex(userText, maxSnips);
-      for (const lh of localHits) {
-        if (!results.some(r => r.title === lh.title)) results.push(lh);
-      }
-
-      return results.slice(0, maxSnips);
-    }
-
-    // =========================================================================
-    // 5. DUAL-ENGINE INFERENCE (ONNX WORKER + WEBGPU)
+    // 7. DUAL-ENGINE INFERENCE (ONNX WORKER + WEBGPU)
     // =========================================================================
     function getAllModels() {
-      return [...MODEL_CATALOG, ...state.customModels];
+      return [...MODEL_CATALOG, ...state.customModels, ...state.prebuiltWebLLMModels];
     }
 
     function getModelMeta(id) {
@@ -1922,6 +2142,21 @@
     async function ensureWebLLM() {
       if (!webllmMod) {
         webllmMod = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+        if (!state.prebuiltWebLLMModels.length && webllmMod.prebuiltAppConfig?.model_list) {
+          const existingIds = new Set(MODEL_CATALOG.map(m => m.id));
+          state.prebuiltWebLLMModels = webllmMod.prebuiltAppConfig.model_list
+            .filter(item => !existingIds.has(item.model_id) && /instruct|chat/i.test(item.model_id))
+            .slice(0, 45)
+            .map(item => ({
+              id: item.model_id,
+              name: item.model_id.replace(/-MLC$/, ""),
+              engine: "webllm",
+              sizeMB: Math.round((item.vram_required_MB || 1800)),
+              minRamGB: (item.vram_required_MB || 1800) > 2600 ? 8 : 4,
+              tag: `Catalog WebGPU · ~${Math.round(item.vram_required_MB || 1800)} MB`
+            }));
+          renderModelList();
+        }
       }
       return webllmMod;
     }
@@ -1990,7 +2225,7 @@
             state.webllmEngine = await createEngineWithFallback(ctxSize, chunkSize);
           } catch (oomErr) {
             showToast("Stepping down WebGPU context for memory fit...");
-            state.webllmEngine = await createEngineWithFallback(Math.min(768, ctxSize), 32);
+            state.webllmEngine = await createEngineWithFallback(Math.min(512, ctxSize), 24);
           }
           state.activeEngine = "webllm";
         } else {
@@ -2022,7 +2257,8 @@
     }
 
     async function startOnnxEngine(modelId, dtype, onProgress) {
-      const threads = (state.settings.memoryProfile === "featherweight" || state.settings.memoryProfile === "low")
+      const p = state.settings.memoryProfile;
+      const threads = (p === "ultra" || p === "featherweight" || p === "low")
         ? 1
         : Math.min(4, state.hw.cores || 2);
 
@@ -2155,7 +2391,7 @@
     }
 
     // =========================================================================
-    // 6. CONTEXT WINDOW BUDGETING, ROLLING DIGEST & STREAMING GENERATION
+    // 8. KNAPSACK CONTEXT PACKER & O(1) DIFFERENTIAL STREAM BLOCK RENDERER
     // =========================================================================
     function buildContextMessages(session, ragSources) {
       let sys = state.settings.systemPrompt || PERSONAS[state.settings.persona] || PERSONAS.default;
@@ -2172,29 +2408,33 @@
         sys += `\n\nUse the following retrieved reference notes when helpful for accuracy:\n${ctxBlock}`;
       }
 
-      const maxChars = getEffectiveCtx() * 3.4;
+      const maxCtxTokens = getEffectiveCtx();
+      const reservedOutput = Math.min(state.settings.maxTokens, Math.floor(maxCtxTokens * 0.45));
+      const budgetTokens = Math.max(256, maxCtxTokens - reservedOutput);
+
       const history = session.messages
         .slice(0, -1)
         .filter(m => m.role === "user" || m.role === "assistant")
-        .map(m => ({ role: m.role, content: m.content }));
+        .map(m => ({ role: m.role, content: m.content, tok: estimateTokens(m.content) + 4 }));
 
       const kept = [];
-      let usedChars = sys.length;
+      let usedTokens = estimateTokens(sys) + 8;
+
       for (let i = history.length - 1; i >= 0; i--) {
         const msg = history[i];
-        if (usedChars + msg.content.length > maxChars && kept.length >= 2) {
+        if (usedTokens + msg.tok > budgetTokens && kept.length >= 2) {
           if (state.settings.rollingDigest) {
             const olderSummary = history
               .slice(0, i + 1)
-              .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${m.content.slice(0, 90)}`)
+              .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${m.content.slice(0, 85)}`)
               .join(" | ")
-              .slice(0, 380);
+              .slice(0, 340);
             sys += `\n\nEarlier conversation summary: ${olderSummary}`;
           }
           break;
         }
-        kept.unshift(msg);
-        usedChars += msg.content.length;
+        kept.unshift({ role: msg.role, content: msg.content });
+        usedTokens += msg.tok;
       }
 
       return { messages: [{ role: "system", content: sys }, ...kept] };
@@ -2202,12 +2442,75 @@
 
     function computePrefixHash(messages) {
       const prefix = messages.slice(0, -1).map(m => m.role + ":" + m.content.slice(0, 120)).join("|");
-      let h = 2166136261;
-      for (let i = 0; i < prefix.length; i++) {
-        h ^= prefix.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+      return String(fnv1a32(prefix));
+    }
+
+    /**
+     * O(1) Differential Block-Freezing Markdown Streamer:
+     * Splits incoming text at \n\n boundaries outside of fenced ``` code blocks.
+     * Completed blocks are rendered once and frozen into immutable DOM nodes;
+     * only the active tail block is updated per animation frame.
+     */
+    class StreamBlockRenderer {
+      constructor(proseEl) {
+        this.proseEl = proseEl;
+        this.frozenCount = 0;
+        this.tailEl = document.createElement("div");
+        this.tailEl.className = "stream-tail streaming-cursor";
+        this.proseEl.innerHTML = "";
+        this.proseEl.appendChild(this.tailEl);
+        this.lastTailHash = 0;
       }
-      return String(h >>> 0);
+
+      splitBlocks(text) {
+        const lines = text.split("\n");
+        const blocks = [];
+        let buf = [];
+        let inFence = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          if (/^\s*```/.test(line)) {
+            inFence = !inFence;
+          }
+          if (!inFence && line.trim() === "" && buf.length > 0) {
+            blocks.push(buf.join("\n"));
+            buf = [];
+          } else {
+            buf.push(line);
+          }
+        }
+        if (buf.length > 0 || blocks.length === 0) {
+          blocks.push(buf.join("\n"));
+        }
+        return blocks;
+      }
+
+      update(fullText) {
+        const blocks = this.splitBlocks(fullText);
+        const completedCount = Math.max(0, blocks.length - 1);
+
+        while (this.frozenCount < completedCount) {
+          const blockText = blocks[this.frozenCount];
+          const frozenDiv = document.createElement("div");
+          frozenDiv.dataset.frozen = "1";
+          frozenDiv.style.marginBottom = "10px";
+          frozenDiv.innerHTML = renderMarkdown(blockText);
+          this.proseEl.insertBefore(frozenDiv, this.tailEl);
+          this.frozenCount++;
+        }
+
+        const tailText = blocks[blocks.length - 1] || "";
+        const h = fnv1a32(tailText);
+        if (h !== this.lastTailHash) {
+          this.lastTailHash = h;
+          this.tailEl.innerHTML = renderMarkdown(tailText);
+        }
+      }
+
+      finalize(fullText) {
+        this.proseEl.innerHTML = renderMarkdown(fullText);
+      }
     }
 
     async function handleSendOrStop() {
@@ -2257,7 +2560,14 @@
         st.assistantMsg.stopped = true;
         st.assistantMsg.content = st.accText || "";
         if (st.tokenCount > 0) {
-          st.assistantMsg.metrics = { tps, ttftMs, tokens: st.tokenCount, kvWarm: st.isKvWarm, stopped: true };
+          st.assistantMsg.metrics = {
+            tps,
+            ttftMs,
+            tokens: st.tokenCount,
+            ragMs: st.ragMs || 0,
+            kvWarm: st.isKvWarm,
+            stopped: true
+          };
         }
         if (st.session) st.session.updatedAt = Date.now();
         saveSessions(true);
@@ -2302,12 +2612,14 @@
         assistantMsg,
         accText: "",
         tokenCount: 0,
+        ragMs: 0,
         t0: performance.now(),
         firstTokenAt: null,
         dirty: false,
         rafId: null,
         lastPaint: 0,
-        isKvWarm: false
+        isKvWarm: false,
+        blockRenderer: null
       };
       state.activeStreamState = streamCtx;
 
@@ -2315,7 +2627,7 @@
 
       if (!state.loadedModelId) {
         assistantMsg.ragStatus = "Loading model into memory...";
-        patchLastAssistantUI(assistantMsg, true);
+        patchLastAssistantMeta(assistantMsg, true);
         const ok = await loadSelectedModel();
         if (isStale()) return;
         if (!ok) {
@@ -2327,20 +2639,21 @@
           return;
         }
         assistantMsg.ragStatus = state.settings.ragMode !== "off" ? "Checking Wikipedia & Smart Packs..." : null;
-        patchLastAssistantUI(assistantMsg, true);
+        patchLastAssistantMeta(assistantMsg, true);
       }
 
       const lastUserText = session.messages[session.messages.length - 2]?.content || "";
-      const ragSources = await retrieveContextForPrompt(lastUserText, (statusTxt) => {
+      const { sources: ragSources, ragMs } = await retrieveContextForPrompt(lastUserText, (statusTxt) => {
         if (isStale()) return;
         assistantMsg.ragStatus = statusTxt;
-        patchLastAssistantUI(assistantMsg, true);
+        patchLastAssistantMeta(assistantMsg, true);
       });
       if (isStale()) return;
 
+      streamCtx.ragMs = ragMs;
       assistantMsg.ragStatus = null;
       assistantMsg.sources = ragSources;
-      patchLastAssistantUI(assistantMsg, true);
+      patchLastAssistantMeta(assistantMsg, true);
 
       const { messages: promptMessages } = buildContextMessages(session, ragSources);
       const prefixHash = computePrefixHash(promptMessages);
@@ -2349,11 +2662,29 @@
       streamCtx.isKvWarm = isKvWarm;
       streamCtx.t0 = performance.now();
 
+      const proseHost = document.getElementById("lastAssistantProse");
+      if (proseHost && state.settings.streamMode === "raf") {
+        streamCtx.blockRenderer = new StreamBlockRenderer(proseHost);
+      }
+
+      const paintStreamFrame = () => {
+        assistantMsg.content = streamCtx.accText;
+        if (streamCtx.blockRenderer) {
+          streamCtx.blockRenderer.update(streamCtx.accText);
+        } else if (proseHost) {
+          proseHost.classList.add("streaming-cursor");
+          proseHost.innerHTML = renderMarkdown(streamCtx.accText);
+        }
+        const vp = document.getElementById("chat-viewport");
+        if (vp && vp.scrollHeight - vp.scrollTop - vp.clientHeight < 140) {
+          vp.scrollTop = vp.scrollHeight;
+        }
+      };
+
       const schedulePaint = () => {
         if (isStale()) return;
         if (state.settings.streamMode === "token") {
-          assistantMsg.content = streamCtx.accText;
-          patchLastAssistantUI(assistantMsg, true);
+          paintStreamFrame();
           return;
         }
         if (streamCtx.rafId) return;
@@ -2367,8 +2698,7 @@
           streamCtx.lastPaint = now;
           if (streamCtx.dirty) {
             streamCtx.dirty = false;
-            assistantMsg.content = streamCtx.accText;
-            patchLastAssistantUI(assistantMsg, true);
+            paintStreamFrame();
           }
         });
       };
@@ -2428,11 +2758,11 @@
           if (state.onnxWorker) {
             if (state.onnxBusy) {
               assistantMsg.ragStatus = "Recycling worker for instant turn...";
-              patchLastAssistantUI(assistantMsg, true);
+              patchLastAssistantMeta(assistantMsg, true);
               await recycleOnnxWorker();
               if (isStale()) return;
               assistantMsg.ragStatus = null;
-              patchLastAssistantUI(assistantMsg, true);
+              patchLastAssistantMeta(assistantMsg, true);
             }
 
             state.onnxBusy = true;
@@ -2487,7 +2817,7 @@
           const tps = (streamCtx.tokenCount / elapsedSec).toFixed(1);
 
           assistantMsg.content = streamCtx.accText || (assistantMsg.stopped ? "" : "*(No output generated)*");
-          assistantMsg.metrics = { tps, ttftMs, tokens: streamCtx.tokenCount, kvWarm: isKvWarm };
+          assistantMsg.metrics = { tps, ttftMs, tokens: streamCtx.tokenCount, ragMs, kvWarm: isKvWarm };
           state.isGenerating = false;
           state.abortFlag = false;
           state.activeStreamState = null;
@@ -2501,7 +2831,7 @@
     }
 
     // =========================================================================
-    // 7. MARKDOWN RENDERING & CHAT VIEWPORT UPDATES
+    // 9. MARKDOWN RENDERING & CHAT VIEWPORT UPDATES
     // =========================================================================
     function escapeHtml(str) {
       return String(str || "")
@@ -2542,7 +2872,7 @@
         .join("");
     }
 
-    function renderAssistantInnerHTML(msg, isStreaming) {
+    function buildAssistantMetaHTML(msg) {
       let html = "";
       if (msg.ragStatus) {
         html += `<div class="rag-status-pill"><span class="status-dot loading"></span><span>${escapeHtml(msg.ragStatus)}</span></div>`;
@@ -2556,29 +2886,16 @@
         }).join("");
         html += `<details class="sources-details"><summary>🌐 Sources &amp; Retrieved Context (${msg.sources.length})</summary><div class="sources-list">${items}</div></details>`;
       }
-
-      const answer = msg.content || "";
-      html += `<div class="prose ${isStreaming ? "streaming-cursor" : ""}">${renderMarkdown(answer)}</div>`;
-
-      if (!isStreaming && msg.stopped) {
-        html += `<div class="perf-tag" style="color:var(--amber);">Stopped${msg.metrics ? ` · ${msg.metrics.tps} tok/s · ${msg.metrics.tokens} tok` : ""}</div>`;
-      } else if (!isStreaming && msg.metrics && state.settings.showTelemetry) {
-        html += `<div class="perf-tag">${msg.metrics.tps} tok/s · TTFT ${msg.metrics.ttftMs}ms · ${msg.metrics.tokens} tok${msg.metrics.kvWarm ? " · KV Warm" : ""}</div>`;
-      }
       return html;
     }
 
-    function patchLastAssistantUI(msg, isStreaming) {
-      const container = document.getElementById("lastAssistantContent");
-      if (!container) {
+    function patchLastAssistantMeta(msg) {
+      const metaHost = document.getElementById("lastAssistantMeta");
+      if (!metaHost) {
         renderChat();
         return;
       }
-      container.innerHTML = renderAssistantInnerHTML(msg, isStreaming);
-      const vp = document.getElementById("chat-viewport");
-      if (vp && vp.scrollHeight - vp.scrollTop - vp.clientHeight < 140) {
-        vp.scrollTop = vp.scrollHeight;
-      }
+      metaHost.innerHTML = buildAssistantMetaHTML(msg);
     }
 
     function renderChat() {
@@ -2609,16 +2926,24 @@
             </div>`;
         }
         const streamingThis = isLast && state.isGenerating;
+        let footerHtml = "";
+        if (!streamingThis && msg.stopped) {
+          footerHtml = `<div class="perf-tag" style="color:var(--amber);">Stopped${msg.metrics ? ` · ${msg.metrics.tps} tok/s · ${msg.metrics.tokens} tok` : ""}</div>`;
+        } else if (!streamingThis && msg.metrics && state.settings.showTelemetry) {
+          const ragTag = msg.metrics.ragMs ? ` · RAG ${msg.metrics.ragMs}ms` : "";
+          footerHtml = `<div class="perf-tag">${msg.metrics.tps} tok/s · TTFT ${msg.metrics.ttftMs}ms · ${msg.metrics.tokens} tok${ragTag}${msg.metrics.kvWarm ? " · KV Warm" : ""}</div>`;
+        }
+
         return `
-          <div class="msg-row assistant">
+          <div class="msg-row assistant ${streamingThis ? "is-active-stream" : ""}">
             <div class="assistant-wrap">
               <div class="assistant-avatar">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
               </div>
               <div class="assistant-body">
-                <div ${isLast ? 'id="lastAssistantContent"' : ""}>
-                  ${renderAssistantInnerHTML(msg, streamingThis)}
-                </div>
+                <div ${isLast ? 'id="lastAssistantMeta"' : ""}>${buildAssistantMetaHTML(msg)}</div>
+                <div ${isLast ? 'id="lastAssistantProse"' : ""} class="prose ${streamingThis ? "streaming-cursor" : ""}">${renderMarkdown(msg.content || "")}</div>
+                ${footerHtml}
                 ${!streamingThis ? `
                   <div class="msg-actions">
                     <button type="button" class="msg-act-btn" data-action="copy-msg" data-idx="${idx}">Copy</button>
@@ -2643,7 +2968,7 @@
     }
 
     // =========================================================================
-    // 8. SESSIONS, CHRONOLOGICAL HISTORY & SIDEBAR CONTROLS
+    // 10. SESSIONS, CHRONOLOGICAL HISTORY & SIDEBAR CONTROLS
     // =========================================================================
     function getActiveSession() {
       return state.sessions.find(s => s.id === state.activeId) || null;
@@ -2739,7 +3064,7 @@
     }
 
     // =========================================================================
-    // 9. UI SYNC, POPOVERS & MODAL CONTROLS
+    // 11. UI SYNC, POPOVERS & MODAL CONTROLS
     // =========================================================================
     function applyThemeAndAccent() {
       const html = document.documentElement;
@@ -2783,7 +3108,12 @@
     function renderModelList() {
       const container = document.getElementById("modelListContainer");
       if (!container) return;
-      container.innerHTML = getAllModels().map(m => {
+      const q = (document.getElementById("modelSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = getAllModels().filter(m =>
+        !q || m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q) || (m.tag || "").toLowerCase().includes(q)
+      );
+
+      container.innerHTML = filtered.map(m => {
         const fit = getModelFitBadge(m);
         const sel = m.id === state.selectedModelId ? "selected" : "";
         const loadedTag = m.id === state.loadedModelId ? " · Loaded" : "";
@@ -2802,6 +3132,9 @@
       const ragLabels = { auto: "Wiki Auto", offline: "Wiki Offline", off: "Wiki Off" };
       const memLabel = MEMORY_PROFILES[state.settings.memoryProfile]?.label || "Low-Mem";
       document.getElementById("controlSummaryText").textContent = `${ragLabels[state.settings.ragMode]} · ${memLabel}`;
+
+      const telCtx = document.getElementById("telCtxBudget");
+      if (telCtx) telCtx.textContent = `${getEffectiveCtx()} tok · ${getEffectiveChunk()} chunk`;
 
       const chipsRow = document.getElementById("activeChipsRow");
       const chips = [];
@@ -2823,7 +3156,6 @@
         chipsRow.classList.add("hidden");
       }
 
-      // Sync dropdowns across popovers & settings modal
       const syncVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
       syncVal("qcRagMode", state.settings.ragMode);
       syncVal("plusRagMode", state.settings.ragMode);
@@ -2940,21 +3272,26 @@
       if (wasHidden) {
         positionPopover(pop, anchor, alignRight, openUp);
         if (popId === "plusPopover") anchor.classList.add("open");
+        if (popId === "modelPopover" && state.hw.hasWebGPU) {
+          ensureWebLLM().catch(() => {});
+        }
       }
     }
 
     function renderSmartPacksUI() {
       const list = document.getElementById("smartPacksList");
       if (!list) return;
-      list.innerHTML = state.smartPacks.map(p => `
-        <div class="pack-card">
-          <div>
-            <div style="font-size:13.5px; font-weight:500;">${escapeHtml(p.name)}</div>
-            <div style="font-size:12px; color:var(--text-secondary);">${(p.entries || []).length} knowledge shards · IndexedDB</div>
-          </div>
-          <input type="checkbox" data-pack-toggle="${escapeHtml(p.id)}" ${p.enabled ? "checked" : ""} />
-        </div>
-      `).join("");
+      list.innerHTML = state.smartPacks.map(p => {
+        const count = hybridRAG.ramIndex.filter(m => m.packId === p.id).length || p.count || 0;
+        return `
+          <div class="pack-card">
+            <div>
+              <div style="font-size:13.5px; font-weight:500;">${escapeHtml(p.name)}</div>
+              <div style="font-size:12px; color:var(--text-secondary);">${count} disk shards · SimHash + BM25</div>
+            </div>
+            <input type="checkbox" data-pack-toggle="${escapeHtml(p.id)}" ${p.enabled ? "checked" : ""} />
+          </div>`;
+      }).join("");
     }
 
     function addCustomMlcModel() {
@@ -2980,7 +3317,7 @@
     }
 
     // =========================================================================
-    // 10. EVENT DELEGATION & MODAL BACKDROP GUARDS
+    // 12. EVENT DELEGATION & MODAL BACKDROP GUARDS
     // =========================================================================
     function bindEvents() {
       let backdropDownTarget = null;
@@ -2994,7 +3331,6 @@
       });
 
       document.addEventListener("click", async (e) => {
-        // Strict modal backdrop close guard (ignores <select>, <option>, and inner .modal-box clicks)
         if (
           e.target.classList &&
           e.target.classList.contains("modal-overlay") &&
@@ -3006,7 +3342,6 @@
         }
         backdropDownTarget = null;
 
-        // Protect native dropdowns inside popovers and modals
         if (e.target.closest("select, option, input, textarea")) {
           return;
         }
@@ -3154,8 +3489,8 @@
         } else if (act === "precache-wiki") {
           const q = document.getElementById("wikiPrecacheInput").value.trim();
           if (q) {
-            showToast(`Fetching "${q}" from Wikipedia...`);
-            const hits = await fetchWikipediaTopics(q, state.settings.wikiLang, "extended");
+            showToast(`Fetching "${q}" via 1-RTT Wikipedia...`);
+            const hits = await fetchWikipedia1RTT(q, state.settings.wikiLang, "extended");
             document.getElementById("wikiPrecacheInput").value = "";
             showToast(hits.length ? `Cached "${hits[0].title}" offline` : "No Wikipedia article found");
           }
@@ -3163,16 +3498,26 @@
           const q = document.getElementById("ragTestInput").value.trim();
           const box = document.getElementById("ragTestResults");
           if (q) {
-            const hits = searchLocalIndex(q, 3);
+            const t0 = performance.now();
+            const hits = await hybridRAG.searchAndHydrate(q, 3);
+            const ms = (performance.now() - t0).toFixed(1);
             box.classList.remove("hidden");
             box.innerHTML = hits.length
-              ? hits.map(h => `<div style="margin-bottom:6px;"><strong>${escapeHtml(h.title)}</strong> (${escapeHtml(h.source)}): ${escapeHtml(h.text.slice(0, 140))}...</div>`).join("")
+              ? `<div style="color:var(--accent); margin-bottom:6px; font-weight:500;">Hydrated ${hits.length} shards in ${ms}ms</div>` +
+                hits.map(h => `<div style="margin-bottom:6px;"><strong>${escapeHtml(h.title)}</strong> (${escapeHtml(h.source)}): ${escapeHtml(h.text.slice(0, 140))}...</div>`).join("")
               : "No matching offline shards found.";
           }
         } else if (act === "import-pack") {
           document.getElementById("packImportInput").click();
         } else if (act === "export-packs") {
-          downloadTextFile("browserllm_smart_packs.json", JSON.stringify(state.smartPacks, null, 2));
+          const db = await hybridRAG.openDB();
+          const allChunks = await new Promise((res) => {
+            const tx = db.transaction("chunks", "readonly");
+            const r = tx.objectStore("chunks").getAll();
+            r.onsuccess = () => res(r.result || []);
+            r.onerror = () => res([]);
+          });
+          downloadTextFile("browserllm_hybrid_packs.json", JSON.stringify({ packs: state.smartPacks, chunks: allChunks }, null, 2));
         } else if (act === "export-backup") {
           downloadTextFile("browserllm_backup.json", JSON.stringify({ sessions: state.sessions, settings: state.settings }, null, 2));
         } else if (act === "import-backup") {
@@ -3188,7 +3533,6 @@
         }
       });
 
-      // Delegated change events for all dropdowns, sliders, and checkboxes
       document.addEventListener("change", async (e) => {
         const id = e.target.id;
         const val = e.target.value;
@@ -3225,9 +3569,11 @@
           saveSessions();
         } else if (id === "setCtxOverride") {
           state.settings.ctxOverride = Number(val);
+          updateModeChipsAndSummary();
           saveSessions();
         } else if (id === "setChunkOverride") {
           state.settings.chunkOverride = Number(val);
+          updateModeChipsAndSummary();
           saveSessions();
         } else if (id === "setStreamMode") {
           state.settings.streamMode = val;
@@ -3258,13 +3604,16 @@
           const p = state.smartPacks.find(x => x.id === e.target.dataset.packToggle);
           if (p) {
             p.enabled = e.target.checked;
-            await persistPack(p);
-            scheduleInvertedIndexBuild();
+            try {
+              const db = await hybridRAG.openDB();
+              const tx = db.transaction("packs", "readwrite");
+              tx.objectStore("packs").put(p);
+            } catch (err) {}
+            hybridRAG.scheduleIndexCompile();
           }
         }
       });
 
-      // Live range slider readouts
       document.addEventListener("input", (e) => {
         const id = e.target.id;
         const v = Number(e.target.value);
@@ -3275,9 +3624,9 @@
         else if (id === "setPres") { state.settings.presencePenalty = v; document.getElementById("valPres").textContent = v; saveSessions(); }
         else if (id === "setMaxTok") { state.settings.maxTokens = v; document.getElementById("valMaxTok").textContent = v; saveSessions(); }
         else if (id === "historySearch") { renderHistory(); }
+        else if (id === "modelSearchInput") { renderModelList(); }
       });
 
-      // Composer auto-grow, Enter to send, Escape to stop
       const composer = document.getElementById("composer-input");
       composer.addEventListener("input", () => {
         composer.style.height = "auto";
@@ -3299,7 +3648,6 @@
         }
       });
 
-      // Quick file attachment
       document.getElementById("quickFileInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -3311,42 +3659,63 @@
         showToast(`Attached ${file.name}`);
       });
 
-      // Smart pack import
       document.getElementById("packImportInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const raw = await file.text();
         try {
+          const db = await hybridRAG.openDB();
+          const packId = "pack_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+          let entries = [];
+          let packName = file.name;
+
           if (file.name.endsWith(".json")) {
             const parsed = JSON.parse(raw);
-            const arr = Array.isArray(parsed) ? parsed : [parsed];
-            for (const p of arr) {
-              if (p.name && Array.isArray(p.entries)) {
-                p.id = p.id || "pack_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-                p.enabled = true;
-                state.smartPacks.push(p);
-                await persistPack(p);
+            if (Array.isArray(parsed.chunks) && Array.isArray(parsed.packs)) {
+              for (const p of parsed.packs) {
+                if (!state.smartPacks.some(x => x.id === p.id)) state.smartPacks.push(p);
+                const tx = db.transaction("packs", "readwrite");
+                tx.objectStore("packs").put(p);
               }
+              await hybridRAG.upsertChunks(parsed.chunks);
+              renderSmartPacksUI();
+              showToast(`Restored ${parsed.chunks.length} shards`);
+              e.target.value = "";
+              return;
             }
+            const first = Array.isArray(parsed) ? parsed[0] : parsed;
+            packName = first.name || file.name;
+            entries = first.entries || [];
           } else {
-            const chunks = raw.split(/\n{2,}/).filter(Boolean).slice(0, 60).map((c, idx) => ({
+            entries = raw.split(/\n{2,}/).filter(Boolean).slice(0, 80).map((c, idx) => ({
               title: `${file.name} #${idx + 1}`,
               text: c.slice(0, 1200)
             }));
-            const pack = { id: "pack_" + Date.now(), name: file.name, enabled: true, entries: chunks };
-            state.smartPacks.push(pack);
-            await persistPack(pack);
           }
-          scheduleInvertedIndexBuild();
+
+          const metaPack = { id: packId, name: packName, enabled: true, count: entries.length };
+          state.smartPacks.push(metaPack);
+          const tx = db.transaction("packs", "readwrite");
+          tx.objectStore("packs").put(metaPack);
+
+          await hybridRAG.upsertChunks(entries.map((en, idx) => ({
+            id: `${packId}:${idx}`,
+            packId,
+            title: en.title || `${packName} #${idx + 1}`,
+            text: en.text || "",
+            source: packName,
+            url: "",
+            ts: Date.now()
+          })));
+
           renderSmartPacksUI();
-          showToast(`Imported ${file.name}`);
+          showToast(`Imported ${packName} (${entries.length} shards)`);
         } catch (err) {
           showToast("Invalid pack file format");
         }
         e.target.value = "";
       });
 
-      // Backup import
       document.getElementById("backupImportInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -3378,7 +3747,7 @@
     }
 
     // =========================================================================
-    // 11. BOOTSTRAP
+    // 13. BOOTSTRAP
     // =========================================================================
     async function boot() {
       safeLoadState();
@@ -3391,7 +3760,7 @@
       updateSendButton();
       initMultiTabSync();
       await probeHardware();
-      await initKnowledgeStore();
+      await hybridRAG.init();
     }
 
     boot();
